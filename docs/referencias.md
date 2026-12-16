@@ -4,4 +4,4 @@ Origem de cada tecnologia, técnica, algoritmo, modelo, dataset e mídia de terc
 
 | Item | Onde é usado | Referência pública | Licença | Consultado em |
 |---|---|---|---|---|
-| <tecnologia, técnica ou dataset> | <spec ou ADR> | <link da documentação, especificação, artigo ou repositório> | <licença> | <AAAA-MM-DD> |
+| CARLA 1.0, simulador de direção | `docs/produto/visao.md`, ambiente simulado e gabarito | https://github.com/carla-simulator/carla e https://carla-ue5.readthedocs.io/en/latest/ | Código MIT, conteúdo CC-BY, Unreal Engine com termos próprios | 2026-12-16 |
