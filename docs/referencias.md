@@ -31,3 +31,9 @@ Origem de cada tecnologia, técnica, algoritmo, modelo, dataset e mídia de terc
 | NumPy | `docs/adr/0005-busca-por-texto-e-vetorial.md`, comparação de vetores | https://numpy.org/ | BSD-3-Clause | 2026-12-17 |
 | Qdrant | `docs/adr/0005-busca-por-texto-e-vetorial.md`, candidato da etapa 4 | https://github.com/qdrant/qdrant | Apache-2.0 | 2026-12-17 |
 | pgvector | `docs/adr/0005-busca-por-texto-e-vetorial.md`, comparação da etapa 4 | https://github.com/pgvector/pgvector | PostgreSQL License | 2026-12-17 |
+| Protocol Buffers | `docs/adr/0006-contrato-da-visao.md`, contrato da visão | https://protobuf.dev/ | BSD-3-Clause | 2026-12-17 |
+| Buf | `docs/adr/0006-contrato-da-visao.md`, verificação do contrato no CI | https://github.com/bufbuild/buf | Apache-2.0 | 2026-12-17 |
+| gRPC | `docs/adr/0006-contrato-da-visao.md`, visão como serviço na etapa 3 | https://github.com/grpc/grpc | Apache-2.0 | 2026-12-17 |
+| OpenAPI | `docs/adr/0006-contrato-da-visao.md`, API do núcleo na etapa 3 | https://github.com/OAI/OpenAPI-Specification | Apache-2.0 | 2026-12-17 |
+| ONNX e ONNX Runtime | `docs/adr/0006-contrato-da-visao.md`, execução dos modelos a partir da etapa 1 | https://github.com/onnx/onnx e https://github.com/microsoft/onnxruntime | ONNX Apache-2.0, ONNX Runtime MIT | 2026-12-17 |
+| `safetensors` | `docs/adr/0006-contrato-da-visao.md`, formato dos pesos | https://github.com/huggingface/safetensors | Apache-2.0 | 2026-12-17 |
