@@ -1,0 +1,198 @@
+# Spec v0.2.0, primeiro veículo encontrado
+
+Status: Aprovada
+Classificação: Post, idealização
+Data: 2026-12-17
+Branch: `feature/primeiro-veiculo`
+Depende de: spec 0.1.0 entregue e cota de GPU liberada na AWS
+
+## Objetivo
+Encontrar, num vídeo simulado, um SUV com carga no teto a partir de uma frase como "SUV cinza com caixa no teto". O resultado é um vídeo com o veículo destacado e a explicação do que bateu, do que divergiu e do que não foi observado. É o vídeo do post de idealização.
+
+A spec também responde cedo ao que pode mudar o resto do projeto: o que o CARLA consegue simular e quanto custa.
+
+## Ordem do trabalho
+1. **Parte 1, teste do CARLA.** Sobe a AWS, responde às perguntas da seção 1 e **para**. O autor vê o resultado e decide se segue, usa o plano B ou muda a spec.
+2. **Parte 2, o produto.** Gera os cenários, processa, busca, mede e publica.
+
+A parte 2 não começa sem a decisão do autor.
+
+## Escopo
+### 1. Teste do CARLA
+| Id | Pergunta | Passa se | Se não passar |
+|---|---|---|---|
+| T-01 | Quanto tempo leva gravar 8 câmeras em 1080p, a 10 quadros por segundo? | Até 5 vezes a duração do cenário | Mede com 4 e 2 câmeras, e o tamanho do cenário do MVP é revisto |
+| T-02 | Uma caixa presa ao teto aparece bem, e o SigLIP 2 a distingue do teto vazio? | Acerta 85% em 100 recortes, metade com caixa, com o veículo a partir de 96 pixels de largura | Plano B |
+| T-03 | Dá para pôr uma placa fictícia diferente em cada veículo e lê-la a olho de perto? | Funciona em pelo menos 10 modelos | Registra, e a 0.6.0 e a meta de placa do MVP são revistas |
+| T-04 | Dá para mudar rodas, fumê, sujeira e adesivos? | Registra quais funcionam e em quais modelos | O roadmap muda |
+| T-05 | A mesma semente repete as rotas? | Posição de cada veículo igual, com diferença de até 10 centímetros em todo quadro | Cenário é gravado de uma vez só, sem repetir partes |
+| T-06 | As placas que já vêm nos veículos podem ser confundidas com reais? | Nenhuma segue os formatos brasileiros nem identifica um país | O modelo fica fora dos vídeos publicados |
+
+O resultado entra no changelog com imagens de exemplo em `docs/midia/`.
+
+**Plano B.** Se a T-02 falhar, a busca fica em carroceria e cor, como "SUV cinza". Os parecidos passam a diferir do procurado em uma das duas, e a referência de tipo e cor sai da comparação, porque seria o próprio sistema. As demais metas não mudam.
+
+### 2. AWS, em `infra/`
+Conforme a ADR 0008:
+- Terraform com a máquina g6.2xlarge sob demanda, bucket temporário, permissões mínimas, e estado remoto num bucket próprio;
+- imagem oficial do CARLA fixada pelo hash, sem porta aberta para a internet;
+- encerramento automático em 6 horas ou após 30 minutos sem trabalho;
+- alerta de orçamento de US$ 20 por mês, contando o gasto antes de créditos, para um crédito na conta não esconder o consumo;
+- comandos `argos cloud estimate`, `up`, `fetch`, `down` e `leftovers`. O `up` mostra a conta e o custo e só segue com confirmação. O `down` recusa apagar antes de o `fetch` conferir os hashes;
+- runbook em `docs/operacao/carla-na-aws.md`.
+
+**Teto de gasto desta spec: US$ 15.** Ao se aproximar dele, o trabalho para e o autor decide.
+
+### 3. Gerador de cenários, no contexto `evaluation`
+A definição de cada cenário é um arquivo versionado, e a semente decide o resto.
+
+| Item | Valor |
+|---|---|
+| Câmera | 1, fixa, 1920x1080, 10 quadros por segundo |
+| Duração | 60 segundos |
+| Veículos | Pelo menos 12 |
+| Procurado | Um Nissan Patrol ou Kia Niro com uma caixa ou mala no teto |
+| Parecidos | Pelo menos 2 do mesmo modelo e cor, sem carga, 1 SUV de outra cor com carga e 1 carro da mesma cor que não é SUV |
+| Clima e luz | Sol, nublado, chuva e noite, em partes iguais |
+| Validação | 8 cenários, para ajustar limites |
+| Avaliação | 20 cenários, fixados antes da primeira medição |
+
+O gabarito traz, por quadro, a caixa, a identidade, a parte visível, o modelo, a cor e a carga de cada veículo.
+
+### 4. Visão, no contexto `vision`
+- Leitura do vídeo, RF-DETR sem ajuste, OC-SORT e formação de passagens, conforme a ADR 0004.
+- Comparação dos tamanhos Nano, Small e Medium, e do OC-SORT com o ByteTrack, **só nos cenários de validação**. A avaliação usa a combinação escolhida.
+- Até 5 recortes por passagem e o SigLIP 2 para observar carroceria, cor e carga no teto, conforme a ADR 0005. A precisão numérica de cada modelo é escolhida medindo o acerto.
+- Índice em SQLite, em `data/`.
+- Pesos baixados por comando, com origem, licença e hash no manifesto. O hash é conferido antes de abrir o arquivo.
+
+### 5. Busca, no contexto `matching`
+- Vocabulário em português e inglês para tipo, carroceria, cor e carga no teto.
+- Cada característica sai como bateu, divergiu ou não observada, com a confiança e o motivo. Parte do texto não reconhecida é mostrada à parte.
+- A semelhança do texto inteiro só desempata.
+- Comando `argos search "<texto>"`, com a lista de candidatos no terminal e em JSON, e opção de gerar o vídeo com o veículo destacado.
+
+### 6. Contrato
+`docs/contratos/vision/v1/`, em Protocol Buffers, com as mensagens da ADR 0006 e **todas** as características da visão do produto. Uma característica ainda sem suporte volta como não observada, com esse motivo. O Buf confere estilo e compatibilidade no CI, e o CI falha se os tipos gerados estiverem desatualizados.
+
+### 7. Avaliação
+- `argos evaluate` processa os 20 cenários, faz a busca em português e em inglês e compara com o gabarito.
+- As mesmas buscas são feitas pelas duas referências simples: só tipo, carroceria e cor, e só a semelhança do texto inteiro.
+- Cada execução vai para o MLflow com os campos obrigatórios de geração e de avaliação, e o resumo público entra no repositório em `vision/evaluation-results/`.
+
+### 8. Divulgação
+- Vídeo curto e GIF em `docs/midia/`, gerados pelo sistema, sem montagem no resultado.
+- READMEs com o que o projeto já faz, os números medidos, como repetir e a origem dos modelos.
+- Vitrine e referências atualizadas.
+
+**Avisos que entram no README nesta spec:**
+1. Medir em simulação não prova que o sistema funcionaria numa rua de verdade.
+2. Os vídeos são gerados no CARLA, com crédito e licença CC-BY 4.0.
+3. O aviso de uso e de direitos do Unreal Engine, com o texto da seção 7(a) do contrato da Epic. Ele também aparece nos créditos do vídeo.
+
+O aviso sobre treino fica para a 0.3.0, porque esta spec não treina nada, e o das placas fictícias, para a 0.6.0, com a primeira leitura.
+
+## Fora do escopo
+- Treino ou ajuste de modelo, ONNX e DVC, que entram na 0.3.0.
+- Van como tipo próprio. Nesta spec ela pode sair como carro ou caminhão, e o relatório mostra isso à parte.
+- Leitura de placa, danos, rodas e as demais características.
+- Busca entre câmeras, foto, serviço gRPC e painel.
+- Borrão, que entra com o primeiro vídeo real, pela ADR 0011.
+- Os 30 cenários do MVP.
+
+## Metas
+São propostas, ainda sem medição. Depois da aprovação, só mudam em versão nova da spec, antes da avaliação.
+
+Contam os veículos com pelo menos 64 pixels de largura e metade visível. Os menores aparecem no relatório, sem meta. Na busca contam todos os cenários.
+
+| Medida | Meta |
+|---|---|
+| Busca, veículo certo em primeiro lugar | 16 de 20 cenários, em cada idioma |
+| Busca, veículo certo entre os cinco primeiros | 19 de 20 cenários, em cada idioma |
+| Detecção de veículo, AP50 | 0,90 |
+| Rastreamento, HOTA | 0,70 |
+| Passagens partidas ou misturadas | No máximo 10% |
+| Carroceria, quando observada | 85% de acerto |
+| Cor, quando observada | 85% de acerto |
+| Carga no teto, quando observada | 85% de acerto, na média entre com e sem carga |
+| Características não observadas | No máximo 20% em cada uma |
+| Velocidade na RTX 4060 | Pelo menos 10 quadros por segundo, tempo real para uma câmera |
+| Memória de vídeo | Pico de até 7 GB |
+| Tempo da busca, sobre vídeo já processado | Até 2 segundos no p95 |
+
+A velocidade também é comparada com os 80 quadros por segundo do MVP, que é o alvo das próximas specs e não desta. Vinte cenários são poucos: um erro muda o resultado em 5 pontos, e o README diz o tamanho da amostra.
+
+## Critérios de aceite
+| Id | Critério | Como verificar |
+|---|---|---|
+| CA-01 | As perguntas T-01 a T-06 têm resposta, com evidência, e a decisão do autor está registrada antes da parte 2 | Changelog |
+| CA-02 | O custo aparece antes do `up`, que só segue com confirmação | Teste e execução registrada |
+| CA-03 | A máquina se encerra sozinha por tempo e por ociosidade | Teste real com limites curtos |
+| CA-04 | O `down` recusa apagar se um arquivo não foi baixado ou tem hash diferente | Teste |
+| CA-05 | Depois do `down`, só restam o bucket de estado e o alerta de orçamento | `argos cloud leftovers` |
+| CA-06 | O gasto total da spec fica em até US$ 15, com estimado e real no changelog | Console de custos |
+| CA-07 | Cada cenário tem vídeo, gabarito e entrada no manifesto, e cumpre a tabela da seção 3 | Teste que lê os 28 cenários |
+| CA-08 | Nenhum cenário aparece na validação e na avaliação, e o conjunto de avaliação foi fixado em commit anterior à primeira medição | Teste e histórico do git |
+| CA-09 | A visão não lê o gabarito | Teste de arquitetura e execução com o gabarito ausente |
+| CA-10 | Modelo com hash diferente é recusado | Teste |
+| CA-11 | Frases em português e em inglês viram as mesmas características, e o trecho não reconhecido é informado | Teste com pelo menos 20 frases |
+| CA-12 | Uma busca com placa ou dano responde não observado, com o motivo "ainda não suportada" | Teste |
+| CA-13 | As metas da tabela são atingidas no conjunto de avaliação | `argos evaluate` |
+| CA-14 | A busca coloca o veículo certo em primeiro lugar em mais cenários que cada referência simples | `argos evaluate` |
+| CA-15 | Repetir a avaliação dá a mesma ordem de candidatos e as mesmas métricas de acerto | Duas execuções comparadas |
+| CA-16 | O contrato passa no Buf, e o JSON da busca é válido por ele | CI e teste |
+| CA-17 | Nenhuma placa do gabarito aparece em log, erro, MLflow ou resumo público. Se a T-03 não permitir placa própria, o teste usa uma placa de exemplo na busca | Teste |
+| CA-18 | O vídeo publicado mostra o veículo destacado, a confiança e as três comparações, sem placa que pareça real | Revisão do autor, quadro a quadro |
+| CA-19 | O README tem os três avisos, os números com o tamanho da amostra e o caminho do resumo que os comprova | Revisão no PR |
+| CA-20 | A verificação completa passa, e o PR está com todos os checks verdes | Comandos e página do PR |
+
+**Se uma meta não for atingida**, o resultado é registrado como está, e o autor decide entre corrigir, escrever uma versão nova da spec ou aceitar por escrito. A avaliação não é repetida com limites ajustados sobre ela.
+
+## Dependências novas
+| Dependência | Uso | Licença |
+|---|---|---|
+| `rfdetr` e `trackers` | Detecção e rastreamento | Apache-2.0 |
+| `torch` e `torchvision` | Execução dos modelos | BSD-3-Clause |
+| `transformers` | SigLIP 2 | Apache-2.0 |
+| `av` | Leitura e gravação de vídeo | BSD-3-Clause. O pacote traz o FFmpeg, e a variante é conferida na implementação, pela ADR 0003 |
+| `numpy` | Comparação de vetores | BSD-3-Clause |
+| `protobuf` e `grpcio-tools` | Tipos do contrato | BSD-3-Clause e Apache-2.0 |
+| `carla` | Só no gerador, em grupo separado | MIT |
+| Buf e Terraform | Ferramentas executadas à parte | Apache-2.0 e BUSL-1.1 |
+
+As bibliotecas de GPU ficam num grupo próprio do `uv`. O CI roda os testes de unidade com falsos controlados nas portas. Os testes com modelos reais levam o marcador `integration` e rodam na máquina do autor.
+
+## Impacto em contrato e schema
+- Novo: `docs/contratos/vision/v1/`, primeira versão.
+- O manifesto de dados passa a usar os campos de cenário, semente e uso, já previstos na 0.1.0.
+- Novo esquema do índice em SQLite, com versão gravada no arquivo.
+- O glossário ganha o termo carroceria, `body_style`.
+
+## Impacto em segurança
+Entram as mitigações P-03, P-04, P-07, C-02, C-04, L-04 e N-01 a N-05 do modelo de ameaças, que é atualizado com os arquivos e testes. A P-04 traz ao README e à saída da linha de comando o aviso de que o projeto não é para uso real.
+
+## O que observar
+- Gasto e máquina ligada, pelo `argos cloud leftovers` ao fim de cada sessão.
+- Tempo por etapa do processamento, para saber o que otimizar na 0.3.0.
+- Acerto separado por clima e luz.
+
+## Verificação
+A verificação da 0.1.0, mais:
+```
+uv run pytest -m integration
+uv run argos evaluate
+buf lint
+buf format --diff --exit-code
+terraform -chdir=infra fmt -check -recursive
+terraform -chdir=infra validate
+```
+O fluxo real: buscar "SUV cinza com caixa no teto" num cenário de avaliação, conferir o vídeo e repetir em inglês.
+
+## Ações do autor
+1. Entrar na AWS com sessão temporária antes de cada sessão de geração.
+2. Confirmar o custo de cada `up`.
+3. Decidir depois da parte 1.
+4. Conferir quadro a quadro o vídeo antes de publicar.
+
+## Changelog
+Preenchido na entrega.

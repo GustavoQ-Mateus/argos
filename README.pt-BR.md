@@ -4,6 +4,6 @@ Encontra um veículo denunciado nas câmeras de monitoramento próximas pelas ca
 
 > Estado: planejamento. Ainda não há código funcionando.
 
-Projeto open source de estudo, sem cliente e sem uso real. Não identifica pessoas, e placas e rostos são borrados em tudo o que é publicado.
+Projeto open source de estudo, sem cliente e sem uso real. Não identifica pessoas. Placas e rostos são cobertos em todo vídeo real publicado, e os vídeos simulados usam placas fictícias.
 
 [English version](README.md)

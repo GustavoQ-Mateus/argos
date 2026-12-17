@@ -4,4 +4,54 @@ Origem de cada tecnologia, técnica, algoritmo, modelo, dataset e mídia de terc
 
 | Item | Onde é usado | Referência pública | Licença | Consultado em |
 |---|---|---|---|---|
-| <tecnologia, técnica ou dataset> | <spec ou ADR> | <link da documentação, especificação, artigo ou repositório> | <licença> | <AAAA-MM-DD> |
+| CARLA 1.0, simulador de direção | `docs/produto/visao.md` e `docs/adr/0008-carla-e-aws.md`, ambiente simulado e gabarito | https://github.com/carla-simulator/carla e https://carla-ue5.readthedocs.io/en/latest/ | Código MIT, conteúdo CC-BY, Unreal Engine com termos próprios | 2026-12-16 |
+| Modelo C4, diagramas de arquitetura | `docs/arquitetura/c4.md` | https://c4model.com/ | CC-BY 4.0 | 2026-12-16 |
+| RF-DETR | `docs/arquitetura/requisitos-nao-funcionais.md` e `docs/adr/0004-detector-e-rastreador.md`, detector | https://github.com/roboflow/rf-detr e https://rfdetr.roboflow.com/latest/learn/benchmarks/ | Apache-2.0 nos tamanhos Nano, Small, Medium e Large | 2026-12-16 |
+| Preço da instância g6.2xlarge | `docs/arquitetura/requisitos-nao-funcionais.md` e `docs/adr/0008-carla-e-aws.md`, estimativa de custo | https://instances.vantage.sh/aws/ec2/g6.2xlarge | Só consulta | 2026-12-16 |
+| Arquitetura hexagonal | `docs/adr/0001-estilo-de-arquitetura.md` | https://alistair.cockburn.us/hexagonal-architecture/ | Só consulta | 2026-12-16 |
+| Monólito primeiro | `docs/adr/0001-estilo-de-arquitetura.md` | https://martinfowler.com/bliki/MonolithFirst.html | Só consulta | 2026-12-16 |
+| Contexto delimitado | `docs/adr/0001-estilo-de-arquitetura.md` | https://martinfowler.com/bliki/BoundedContext.html | Só consulta | 2026-12-16 |
+| Python 3.13 | `docs/adr/0002-linguagens.md` | https://devguide.python.org/versions/ | PSF License | 2026-12-17 |
+| PyTorch | `docs/adr/0002-linguagens.md`, base dos modelos | https://pypi.org/project/torch/ | BSD-3-Clause no código próprio, com partes em Apache-2.0, MIT e outras permissivas | 2026-12-17 |
+| `fast-plate-ocr`, leitura de placa | `docs/adr/0002-linguagens.md` | https://pypi.org/project/fast-plate-ocr/ | MIT | 2026-12-17 |
+| .NET 10 e ASP.NET Core | `docs/adr/0002-linguagens.md`, núcleo | https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core | MIT | 2026-12-17 |
+| TypeScript e React | `docs/adr/0002-linguagens.md`, painel | https://react.dev/learn/typescript | TypeScript Apache-2.0, React MIT | 2026-12-17 |
+| Go | `docs/adr/0002-linguagens.md`, ingestão | https://go.dev/doc/effective_go#concurrency | BSD-3-Clause | 2026-12-17 |
+| Licença MIT | `docs/adr/0003-licenca.md`, licença do projeto | https://opensource.org/license/mit | Só consulta | 2026-12-17 |
+| Definição de código aberto da OSI | `docs/adr/0003-licenca.md` | https://opensource.org/osd | Só consulta | 2026-12-17 |
+| CC-BY 4.0 | `docs/adr/0003-licenca.md`, mídia gerada no CARLA | https://creativecommons.org/licenses/by/4.0/ | Só consulta | 2026-12-17 |
+| `trackers` | `docs/adr/0004-detector-e-rastreador.md`, biblioteca de rastreamento | https://github.com/roboflow/trackers | Apache-2.0 | 2026-12-17 |
+| OC-SORT | `docs/adr/0004-detector-e-rastreador.md`, rastreador | https://arxiv.org/abs/2203.14360 e https://github.com/noahcao/OC_SORT | MIT no código dos autores | 2026-12-17 |
+| ByteTrack | `docs/adr/0004-detector-e-rastreador.md`, comparação | https://arxiv.org/abs/2110.06864 e https://github.com/FoundationVision/ByteTrack | MIT no código dos autores | 2026-12-17 |
+| HOTA, métrica de rastreamento | `docs/adr/0004-detector-e-rastreador.md` | https://arxiv.org/abs/2009.07736 | Só consulta | 2026-12-17 |
+| D-FINE | `docs/adr/0004-detector-e-rastreador.md`, substituto do detector | https://github.com/Peterande/D-FINE | Apache-2.0 | 2026-12-17 |
+| SigLIP 2 Base, entrada de 256 pixels | `docs/adr/0005-busca-por-texto-e-vetorial.md`, busca por texto e observação de características | https://arxiv.org/abs/2502.14786 e https://huggingface.co/google/siglip2-base-patch16-256 | Apache-2.0 | 2026-12-17 |
+| Estudo sobre atributos e relações em modelos de visão e linguagem | `docs/adr/0005-busca-por-texto-e-vetorial.md` | https://arxiv.org/abs/2210.01936 | Só consulta | 2026-12-17 |
+| SQLite | `docs/adr/0005-busca-por-texto-e-vetorial.md`, índice de passagens | https://www.sqlite.org/ | Domínio público | 2026-12-17 |
+| NumPy | `docs/adr/0005-busca-por-texto-e-vetorial.md`, comparação de vetores | https://numpy.org/ | BSD-3-Clause | 2026-12-17 |
+| Qdrant | `docs/adr/0005-busca-por-texto-e-vetorial.md`, candidato da etapa 4 | https://github.com/qdrant/qdrant | Apache-2.0 | 2026-12-17 |
+| pgvector | `docs/adr/0005-busca-por-texto-e-vetorial.md`, comparação da etapa 4 | https://github.com/pgvector/pgvector | PostgreSQL License | 2026-12-17 |
+| Protocol Buffers | `docs/adr/0006-contrato-da-visao.md`, contrato da visão | https://protobuf.dev/ | BSD-3-Clause | 2026-12-17 |
+| Buf | `docs/adr/0006-contrato-da-visao.md`, verificação do contrato no CI | https://github.com/bufbuild/buf | Apache-2.0 | 2026-12-17 |
+| gRPC | `docs/adr/0006-contrato-da-visao.md`, visão como serviço na etapa 3 | https://github.com/grpc/grpc | Apache-2.0 | 2026-12-17 |
+| OpenAPI | `docs/adr/0006-contrato-da-visao.md`, API do núcleo na etapa 3 | https://github.com/OAI/OpenAPI-Specification | Apache-2.0 | 2026-12-17 |
+| ONNX e ONNX Runtime | `docs/adr/0006-contrato-da-visao.md`, execução dos modelos a partir da etapa 1 | https://github.com/onnx/onnx e https://github.com/microsoft/onnxruntime | ONNX Apache-2.0, ONNX Runtime MIT | 2026-12-17 |
+| `safetensors` | `docs/adr/0006-contrato-da-visao.md`, formato dos pesos | https://github.com/huggingface/safetensors | Apache-2.0 | 2026-12-17 |
+| Contrato do Unreal Engine, atualizações 22 e 23 | `docs/adr/0007-dados-e-pesos.md`, uso e publicação das imagens do CARLA | https://www.unrealengine.com/en-US/eula/unreal e https://www.unrealengine.com/en-US/eula-change-log/unreal | Termos próprios da Epic. A 22 foi lida pelo autor, e a 23 só pelo registro de mudanças | 2026-12-17 |
+| VeRi-776 | `docs/adr/0007-dados-e-pesos.md`, avaliação opcional na etapa 2 | https://vehiclereid.github.io/VeRi/ | Uso não comercial, a pedido | 2026-12-17 |
+| CARLA ReID, da Sekilab | `docs/adr/0007-dados-e-pesos.md`, treino opcional na etapa 2 | https://github.com/sekilab/VehicleReIdentificationDataset | Repositório Apache-2.0, imagens sem licença própria declarada | 2026-12-17 |
+| Fichas de modelo | `docs/adr/0007-dados-e-pesos.md`, formato da publicação | https://arxiv.org/abs/1810.03993 | Só consulta | 2026-12-17 |
+| Amazon EC2, S3, Budgets e Session Manager | `docs/adr/0008-carla-e-aws.md`, geração de vídeo e treino | https://docs.aws.amazon.com/ | Serviço pago, termos da AWS | 2026-12-17 |
+| Terraform e provedor da AWS | `docs/adr/0008-carla-e-aws.md`, infraestrutura | https://github.com/hashicorp/terraform e https://github.com/hashicorp/terraform-provider-aws | Terraform BUSL-1.1, provedor MPL-2.0 | 2026-12-17 |
+| MLflow | `docs/adr/0009-experimentos-e-metadados.md`, registro de experimentos | https://github.com/mlflow/mlflow | Apache-2.0 | 2026-12-17 |
+| DVC | `docs/adr/0009-experimentos-e-metadados.md`, versão dos dados a partir da etapa 1 | https://github.com/iterative/dvc | Apache-2.0 | 2026-12-17 |
+| SHA-256, FIPS 180-4 | `docs/adr/0009-experimentos-e-metadados.md`, hash do manifesto | https://csrc.nist.gov/pubs/fips/180-4/upd1/final | Só consulta | 2026-12-17 |
+| PostgreSQL | `docs/adr/0010-banco-do-nucleo.md`, banco do núcleo na etapa 3 | https://www.postgresql.org/ | PostgreSQL License | 2026-12-17 |
+| PostGIS | `docs/adr/0010-banco-do-nucleo.md`, ruas do OpenStreetMap depois do MVP | https://postgis.net/ | GPL-2.0 ou posterior, usado como extensão do servidor | 2026-12-17 |
+| Entity Framework Core e Npgsql | `docs/adr/0010-banco-do-nucleo.md`, acesso ao banco | https://github.com/dotnet/efcore e https://github.com/npgsql/efcore.pg | EF Core MIT, Npgsql PostgreSQL License | 2026-12-17 |
+| Testcontainers para .NET | `docs/adr/0010-banco-do-nucleo.md`, testes de integração | https://github.com/testcontainers/testcontainers-dotnet | MIT | 2026-12-17 |
+| STRIDE e modelagem de ameaças da OWASP | `docs/seguranca/modelo-de-ameacas.md` | https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats e https://owasp.org/www-community/Threat_Modeling | Só consulta | 2026-12-17 |
+| OWASP ASVS | `docs/seguranca/modelo-de-ameacas.md`, checklist da etapa 3 | https://owasp.org/www-project-application-security-verification-standard/ | CC-BY-SA, só consulta | 2026-12-17 |
+| LGPD, Lei 13.709 de 2018 | `docs/seguranca/modelo-de-ameacas.md` e `docs/adr/0011-placa-visivel-e-borrao.md`, privacidade | https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html | Texto público | 2026-12-17 |
+| LINDDUN | `docs/seguranca/modelo-de-ameacas.md`, ameaças de privacidade | https://linddun.org/ | Só consulta | 2026-12-17 |
+| Reconhecimento de imagens borradas e pixeladas | `docs/seguranca/modelo-de-ameacas.md`, regra do borrão | https://arxiv.org/abs/1609.00408 | Só consulta | 2026-12-17 |
