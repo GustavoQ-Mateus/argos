@@ -227,7 +227,7 @@ Todo projeto do autor é escrito do zero, só com conhecimento público. Nada ve
 - A arquitetura nasce dos requisitos deste projeto. Nunca reproduz, nem de memória, a arquitetura, a cadeia de serviços, os fluxos, as configurações, os parâmetros ou o roadmap de sistemas de empregadores ou clientes do autor.
 - Nenhum código, documento, dado, print, vídeo, credencial ou configuração de empregador ou cliente entra no repositório, nem como exemplo.
 - README, vitrine, commits, issues e posts falam só deste projeto. Nunca citam empregador, emprego anterior ou frases como "já fiz isso no trabalho".
-- Mídia publicada é própria, sintética ou de licença livre que permita o uso, com placas de veículo e rostos borrados.
+- Mídia publicada é própria, sintética ou de licença livre que permita o uso. Vídeo ou imagem real sai com placas de veículo e rostos cobertos. Mídia simulada pode mostrar a placa, desde que ela seja claramente fictícia.
 - Dúvida sobre a origem de uma ideia, para e pergunta ao autor antes de seguir.
 
 ## 18. Desempenho e escala

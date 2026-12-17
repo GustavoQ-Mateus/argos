@@ -50,3 +50,8 @@ Origem de cada tecnologia, técnica, algoritmo, modelo, dataset e mídia de terc
 | PostGIS | `docs/adr/0010-banco-do-nucleo.md`, ruas do OpenStreetMap depois do MVP | https://postgis.net/ | GPL-2.0 ou posterior, usado como extensão do servidor | 2026-12-17 |
 | Entity Framework Core e Npgsql | `docs/adr/0010-banco-do-nucleo.md`, acesso ao banco | https://github.com/dotnet/efcore e https://github.com/npgsql/efcore.pg | EF Core MIT, Npgsql PostgreSQL License | 2026-12-17 |
 | Testcontainers para .NET | `docs/adr/0010-banco-do-nucleo.md`, testes de integração | https://github.com/testcontainers/testcontainers-dotnet | MIT | 2026-12-17 |
+| STRIDE e modelagem de ameaças da OWASP | `docs/seguranca/modelo-de-ameacas.md` | https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats e https://owasp.org/www-community/Threat_Modeling | Só consulta | 2026-12-17 |
+| OWASP ASVS | `docs/seguranca/modelo-de-ameacas.md`, checklist da etapa 3 | https://owasp.org/www-project-application-security-verification-standard/ | CC-BY-SA, só consulta | 2026-12-17 |
+| LGPD, Lei 13.709 de 2018 | `docs/seguranca/modelo-de-ameacas.md` e `docs/adr/0011-placa-visivel-e-borrao.md`, privacidade | https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html | Texto público | 2026-12-17 |
+| LINDDUN | `docs/seguranca/modelo-de-ameacas.md`, ameaças de privacidade | https://linddun.org/ | Só consulta | 2026-12-17 |
+| Reconhecimento de imagens borradas e pixeladas | `docs/seguranca/modelo-de-ameacas.md`, regra do borrão | https://arxiv.org/abs/1609.00408 | Só consulta | 2026-12-17 |

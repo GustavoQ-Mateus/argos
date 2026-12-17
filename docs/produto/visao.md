@@ -118,7 +118,7 @@ Para o MVP fechar:
 O conjunto de avaliação é fixado antes da primeira medição e nunca entra no treino. Se uma meta precisar mudar, ela muda numa versão nova da spec, antes da avaliação, com o motivo registrado.
 
 ### Validação complementar em vídeo real
-O autor grava uma simulação com o próprio veículo para ver como o sistema se comporta fora do CARLA. É um teste combinado, sem denúncia nem investigação de verdade, e não conta nas metas do MVP. O vídeo original fica fora do repositório. O que for publicado sai com todas as placas e rostos borrados, inclusive a placa do autor.
+O autor grava uma simulação com o próprio veículo para ver como o sistema se comporta fora do CARLA. É um teste combinado, sem denúncia nem investigação de verdade, e não conta nas metas do MVP. O vídeo original fica fora do repositório. O que for publicado desse vídeo sai com todas as placas e rostos cobertos, inclusive a placa do autor.
 
 ## Vigilância contínua
 Entra na etapa 4. O veículo procurado fica numa lista, e cada passagem por uma câmera é comparada com ela, pela placa e pelas características. Se bater, o operador recebe um alerta e confirma ou descarta. Só depois da confirmação ele pode acionar o departamento, e esse acionamento é simulado na tela.
@@ -150,7 +150,9 @@ Nunca entram, em nenhuma etapa:
 - conexão com a polícia ou com sistemas e bases de órgãos públicos.
 
 ## Privacidade
-A placa é tratada como dado pessoal, mesmo quando é fictícia. Tudo o que o projeto publica sai com placas e rostos borrados. Vídeo de terceiros só é publicado se a licença permitir. O modelo de ameaças detalha o tratamento, a retenção e o descarte.
+A placa fica visível dentro do sistema, porque a visão precisa lê-la e o operador precisa conferi-la. Ela é tratada como dado pessoal no prazo de descarte e nos logs, mesmo quando é fictícia.
+
+Os vídeos do CARLA são publicados com a placa visível, porque tudo neles é simulado e as placas são claramente fictícias. O vídeo real, inclusive o do autor, só é publicado com placas e rostos cobertos, depois de uma conferência quadro a quadro. Vídeo de terceiros só é publicado se a licença permitir. O modelo de ameaças detalha o tratamento, a retenção e o descarte.
 
 ## Aviso
 Projeto de estudo, de código aberto, sem cliente, sem fins comerciais e sem vínculo com órgão público ou empresa. Ele não deve ser usado para vigilância nem para decisões sobre pessoas ou veículos reais.

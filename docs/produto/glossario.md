@@ -52,6 +52,7 @@ Nomes de classes, módulos, tabelas, eventos e rotas vêm da coluna **No código
 | Placa parcial | `PartialPlate` | Placa com caracteres desconhecidos, na denúncia ou na leitura |
 | Leitura de placa | `PlateReading` | Texto lido de uma passagem, com a confiança de cada caractere |
 | Placa legível | `legible_plate` | Placa que atende ao tamanho mínimo e ao ângulo máximo definidos na spec da placa |
+| Placa fictícia | `fictitious_plate` | Placa dos cenários simulados, feita para não ser confundida com uma real |
 | Placa trocada | `swapped_plate` | O veículo é o procurado, mas usa outra placa |
 | Clonagem | `cloned_plate` | Outro veículo usa a placa do procurado |
 | Aviso de clonagem | `CloningWarning` | Aviso de que a placa bate e a aparência diverge muito. É suspeita, não conclusão |
@@ -65,7 +66,7 @@ Nomes de classes, módulos, tabelas, eventos e rotas vêm da coluna **No código
 | Característica observada | `ObservedFeature` | Característica extraída de um rastro, com a confiança, ou marcada como não observada |
 | Assinatura de aparência | `AppearanceSignature` | Vetor numérico que resume a aparência do veículo e permite comparar passagens e fotos |
 | Reidentificação | `reidentification` | Reconhecer o mesmo veículo em câmeras diferentes pela aparência |
-| Borrão | `redaction` | Tornar placas e rostos ilegíveis antes de um vídeo ou imagem sair do sistema |
+| Borrão | `redaction` | Cobrir placas e rostos de um vídeo real na exportação para publicação. Não se aplica ao painel nem aos vídeos do CARLA |
 
 ## Busca e comparação, contexto `matching`
 | Termo | No código | Definição |

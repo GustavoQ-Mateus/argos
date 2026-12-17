@@ -66,7 +66,8 @@ Os 30 cenários somam 2 horas e meia de simulação. Com a geração 5 vezes mai
 | Credencial da AWS | Nenhuma chave de longa duração no repositório nem no CI | Revisão do Terraform e do CI |
 | Vídeo, dataset e modelo no git | Nenhum | Teste que falha se houver arquivo rastreado nessas pastas |
 | Placa em log | Nenhuma | Teste que procura a placa do cenário nos logs |
-| Placas e rostos no que é publicado | Todos borrados | Conferência quadro a quadro antes de publicar |
+| Placas e rostos em vídeo real publicado | Todos cobertos | Conferência quadro a quadro antes de publicar |
+| Placas em vídeo simulado publicado | Todas claramente fictícias | Conferência das placas dos veículos do cenário |
 | Acesso ao MVP | Só pela própria máquina, porque o login entra na etapa 4 | Teste que confere o endereço em que os serviços escutam |
 
 O modelo de ameaças define a retenção e o descarte dos dados.

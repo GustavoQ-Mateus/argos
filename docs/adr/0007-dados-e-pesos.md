@@ -2,6 +2,7 @@
 
 Status: Aceita
 Data: 2026-12-17
+Substituída em parte por: ADR 0011, no cuidado com as placas dos cenários e no borrão dos trechos do CARLA
 
 ## Contexto
 O Argos treina modelos próprios a partir da etapa 1 e publica os pesos. Para isso, cada imagem usada precisa permitir treino e publicação. Os datasets mais usados nessa área têm imagens de rua reais, com licença restrita a pesquisa ou a uso não comercial, e quase nunca dizem se os pesos treinados com eles podem ser publicados.
