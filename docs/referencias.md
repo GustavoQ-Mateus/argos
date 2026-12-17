@@ -43,3 +43,6 @@ Origem de cada tecnologia, técnica, algoritmo, modelo, dataset e mídia de terc
 | Fichas de modelo | `docs/adr/0007-dados-e-pesos.md`, formato da publicação | https://arxiv.org/abs/1810.03993 | Só consulta | 2026-12-17 |
 | Amazon EC2, S3, Budgets e Session Manager | `docs/adr/0008-carla-e-aws.md`, geração de vídeo e treino | https://docs.aws.amazon.com/ | Serviço pago, termos da AWS | 2026-12-17 |
 | Terraform e provedor da AWS | `docs/adr/0008-carla-e-aws.md`, infraestrutura | https://github.com/hashicorp/terraform e https://github.com/hashicorp/terraform-provider-aws | Terraform BUSL-1.1, provedor MPL-2.0 | 2026-12-17 |
+| MLflow | `docs/adr/0009-experimentos-e-metadados.md`, registro de experimentos | https://github.com/mlflow/mlflow | Apache-2.0 | 2026-12-17 |
+| DVC | `docs/adr/0009-experimentos-e-metadados.md`, versão dos dados a partir da etapa 1 | https://github.com/iterative/dvc | Apache-2.0 | 2026-12-17 |
+| SHA-256, FIPS 180-4 | `docs/adr/0009-experimentos-e-metadados.md`, hash do manifesto | https://csrc.nist.gov/pubs/fips/180-4/upd1/final | Só consulta | 2026-12-17 |
