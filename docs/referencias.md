@@ -11,3 +11,9 @@ Origem de cada tecnologia, técnica, algoritmo, modelo, dataset e mídia de terc
 | Arquitetura hexagonal | `docs/adr/0001-estilo-de-arquitetura.md` | https://alistair.cockburn.us/hexagonal-architecture/ | Só consulta | 2026-12-16 |
 | Monólito primeiro | `docs/adr/0001-estilo-de-arquitetura.md` | https://martinfowler.com/bliki/MonolithFirst.html | Só consulta | 2026-12-16 |
 | Contexto delimitado | `docs/adr/0001-estilo-de-arquitetura.md` | https://martinfowler.com/bliki/BoundedContext.html | Só consulta | 2026-12-16 |
+| Python 3.13 | `docs/adr/0002-linguagens.md` | https://devguide.python.org/versions/ | PSF License | 2026-12-17 |
+| PyTorch | `docs/adr/0002-linguagens.md`, base dos modelos | https://pypi.org/project/torch/ | BSD-3-Clause no código próprio, com partes em Apache-2.0, MIT e outras permissivas | 2026-12-17 |
+| `fast-plate-ocr`, leitura de placa | `docs/adr/0002-linguagens.md` | https://pypi.org/project/fast-plate-ocr/ | MIT | 2026-12-17 |
+| .NET 10 e ASP.NET Core | `docs/adr/0002-linguagens.md`, núcleo | https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core | MIT | 2026-12-17 |
+| TypeScript e React | `docs/adr/0002-linguagens.md`, painel | https://react.dev/learn/typescript | TypeScript Apache-2.0, React MIT | 2026-12-17 |
+| Go | `docs/adr/0002-linguagens.md`, ingestão | https://go.dev/doc/effective_go#concurrency | BSD-3-Clause | 2026-12-17 |
