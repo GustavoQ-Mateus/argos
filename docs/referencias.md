@@ -17,3 +17,6 @@ Origem de cada tecnologia, técnica, algoritmo, modelo, dataset e mídia de terc
 | .NET 10 e ASP.NET Core | `docs/adr/0002-linguagens.md`, núcleo | https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core | MIT | 2026-12-17 |
 | TypeScript e React | `docs/adr/0002-linguagens.md`, painel | https://react.dev/learn/typescript | TypeScript Apache-2.0, React MIT | 2026-12-17 |
 | Go | `docs/adr/0002-linguagens.md`, ingestão | https://go.dev/doc/effective_go#concurrency | BSD-3-Clause | 2026-12-17 |
+| Licença MIT | `docs/adr/0003-licenca.md`, licença do projeto | https://opensource.org/license/mit | Só consulta | 2026-12-17 |
+| Definição de código aberto da OSI | `docs/adr/0003-licenca.md` | https://opensource.org/osd | Só consulta | 2026-12-17 |
+| CC-BY 4.0 | `docs/adr/0003-licenca.md`, mídia gerada no CARLA | https://creativecommons.org/licenses/by/4.0/ | Só consulta | 2026-12-17 |
