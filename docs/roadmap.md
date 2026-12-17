@@ -65,7 +65,7 @@ O contrato aceita todas desde a 0.2.0. Antes da spec indicada, a resposta é "n�
 
 | Característica | Spec | Depende de |
 |---|---|---|
-| Tipo e cor | 0.2.0 | Van como tipo próprio só na 0.3.0 |
+| Tipo, carroceria e cor | 0.2.0 | Van como tipo próprio só na 0.3.0 |
 | Carga no teto | 0.2.0 | Teste no CARLA. Se falhar, passa para a 0.4.0 |
 | Marca e modelo | 0.4.0 | Só os modelos do catálogo do CARLA |
 | Rodas e fumê | 0.4.0 | O CARLA não documenta a troca. Testado na 0.2.0 |

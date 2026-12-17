@@ -33,6 +33,7 @@ Nomes de classes, módulos, tabelas, eventos e rotas vêm da coluna **No código
 | Descrição do veículo | `VehicleDescription` | Conjunto de características, informado na denúncia ou observado por uma câmera |
 | Tipo | `VehicleType` | Carro, moto, caminhão, ônibus, van ou utilitário |
 | Utilitário | `utility` | Picape ou veículo leve de carga. SUV conta como carro |
+| Carroceria | `body_style` | Formato do carro, como SUV, hatch ou sedã. Só vale para o tipo carro |
 | Marca, modelo e cor | `make`, `model`, `color` | Fabricante, nome do modelo e cor predominante |
 | Dano | `Damage` | Alteração na forma ou na superfície, como risco, amassado, ferrugem ou vidro trincado, com a posição no veículo |
 | Defeito | `Defect` | Algo que não funciona, como uma lanterna queimada |
