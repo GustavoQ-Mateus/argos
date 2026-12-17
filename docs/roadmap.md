@@ -4,7 +4,7 @@ Status: Aprovada
 
 Specs da 0.1.0 até a etapa 5. Cada spec só começa depois que a anterior foi entregue, e o escopo é fechado quando ela é escrita. Até o MVP, a ordem é firme. Depois dele, a ordem e os números são previsão.
 
-A classificação segue a seção 2 do `AGENTS.md`: `Post` vira publicação, `Agrupa` vai junto com a próxima e `Interno` não vira publicação. Cada etapa tem um post principal.
+A classificação segue a seção 2 do `AGENTS.md`: `Post` vira publicação, `Agrupa` vai junto com a próxima e `Interno` não vira publicação. Cada etapa termina num post principal, e uma spec intermediária também pode ser `Post` quando entrega algo que se explica sozinho.
 
 ## Até o MVP
 | Spec | Nome | Entrega | Classificação |
@@ -17,7 +17,7 @@ A classificação segue a seção 2 do `AGENTS.md`: `Post` vira publicação, `A
 | Spec | Nome | Entrega | Classificação |
 |---|---|---|---|
 | 0.3.0 | Detector próprio | Conjunto de treino do CARLA, RF-DETR ajustado com a classe van, modelo em ONNX com teste de equivalência e DVC | Agrupa |
-| 0.4.0 | Características de aparência | Marca, modelo, rodas, fumê, acessórios, adesivos e outras cargas, informados por campo ou por texto | Agrupa |
+| 0.4.0 | Características de aparência | Marca, modelo, rodas, fumê, acessórios, adesivos e outras cargas, informados por campo ou por texto | Post |
 | 0.5.0 | Danos e peças | Danos, peças faltando ou de outra cor, lanterna queimada e estado geral, com dados que passem na conferência da ADR 0007 | Agrupa |
 | 0.6.0 | Leitura de placa | Detector de placa treinado no CARLA, leitura completa e parcial, e placa somada às outras características | Post, etapa 1 |
 
@@ -25,8 +25,8 @@ A classificação segue a seção 2 do `AGENTS.md`: `Post` vira publicação, `A
 
 | Spec | Nome | Entrega | Classificação |
 |---|---|---|---|
-| 0.7.0 | Reconhecimento entre câmeras | Cenários com duas câmeras, assinatura de aparência treinada no CARLA e acerto medido pelo gabarito | Post, etapa 2 |
-| 0.8.0 | Busca por foto | Consulta a partir de uma foto do veículo, junto com texto e características | Agrupa |
+| 0.7.0 | Reconhecimento entre câmeras | Cenários com duas câmeras, assinatura de aparência treinada no CARLA e acerto medido pelo gabarito | Agrupa |
+| 0.8.0 | Busca por foto | Consulta a partir de uma foto do veículo, junto com texto e características. O post mostra também o reconhecimento entre câmeras da 0.7.0 | Post, etapa 2 |
 
 **Etapa 3, busca imediata no mapa**
 
@@ -42,7 +42,7 @@ A classificação segue a seção 2 do `AGENTS.md`: `Post` vira publicação, `A
 
 | Spec | Nome | Entrega | Classificação |
 |---|---|---|---|
-| 1.1.0 | Vídeo real | Teste combinado com o veículo do autor, borrão de placas e rostos na exportação e comparação com a simulação | Agrupa |
+| 1.1.0 | Vídeo real | Teste combinado com o veículo do autor, borrão de placas e rostos na exportação e comparação com a simulação | Post |
 | 2.0.0 | Câmeras ao vivo | Ingestão em Go, com conexão, reconexão e distribuição de quadros, e eventos no Kafka. É versão principal porque muda a forma de conversar com a visão | Agrupa |
 | 2.1.0 | Acesso e auditoria | Login por OIDC com Keycloak, perfis, permissão em cada operação e trilha de auditoria | Interno |
 | 2.2.0 | Lista de procurados | Vigilância contínua, alertas, acionamento simulado, revisão do prazo de 1 hora e escolha do banco vetorial | Agrupa |

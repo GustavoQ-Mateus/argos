@@ -2,7 +2,7 @@
 
 Status: Aprovada
 
-Nomes de classes, módulos, tabelas, eventos e rotas vêm da coluna **No código**. Termo novo entra aqui antes de entrar no código. Os contextos são a proposta para a ADR 0001 e podem mudar com ela.
+Nomes de classes, módulos, tabelas, eventos e rotas vêm da coluna **No código**. Termo novo entra aqui antes de entrar no código. Os contextos seguem a ADR 0001.
 
 ## Pares que se confundem
 | Use | Para | Não confunda com |

@@ -1,6 +1,6 @@
 # Argos, regras de desenvolvimento
 
-A partir de uma denúncia com o veículo, o local e o horário, encontra o veículo nas câmeras de monitoramento próximas por todas as características dele e acompanha o caminho de câmera em câmera, avisando as próximas antes de ele chegar. Feito para estudo e demonstração, sem cliente e sem uso real. Projeto open source de portfólio, licença <MIT | AGPL-3.0>.
+A partir de uma denúncia com o veículo, o local e o horário, encontra o veículo nas câmeras de monitoramento próximas por todas as características dele e acompanha o caminho de câmera em câmera, avisando as próximas antes de ele chegar. Feito para estudo e demonstração, sem cliente e sem uso real. Projeto open source de portfólio, licença MIT.
 
 Este arquivo vale para qualquer agente de IA e para qualquer pessoa que contribua. Ele é a base comum dos projetos do autor. Cada projeto preenche os campos entre `< >`, apaga as seções de linguagem que não usa e acrescenta só o que for próprio dele.
 
@@ -57,7 +57,7 @@ Regras:
 - README e vitrine só afirmam o que existe no código. Número só entra se foi medido em teste, benchmark ou documento do repositório.
 
 ## 3. Arquitetura
-- O estilo do projeto está na ADR 0001: <monolito modular | serviços por contexto | orientado a eventos> com <Clean Architecture | Hexagonal>.
+- O estilo do projeto está na ADR 0001: duas aplicações, a visão em Python e o núcleo em C#, cada uma um monólito modular com arquitetura hexagonal. Elas conversam só pelo contrato.
 - Regra de dependência: o domínio não conhece framework, banco, fila, HTTP nem nuvem. Quem conhece tecnologia é a borda, por meio de portas e adaptadores.
 - DDD tático só onde há regra de negócio de verdade. Agregados protegem invariantes, entidades têm identidade, objetos de valor são imutáveis e eventos de domínio contam o que aconteceu. Módulo que é só cadastro fica simples, sem cerimônia.
 - CQRS, Event Sourcing, Saga e mensageria entram quando o problema pede e uma ADR justifica. Padrão sem necessidade é o canhão para matar formiga.
@@ -175,13 +175,12 @@ O mesmo rigor vale para projeto público e privado.
 ## 13. Commits
 - Conventional Commits em uma linha: `tipo(escopo): descrição`.
 - Tipos: feat, fix, refactor, test, docs, chore, build, ci, perf.
-- Escopos: <lista de módulos do projeto>.
+- Escopos: `vision`, `matching`, `evaluation`, `incidents`, `routing`, `surveillance`, `platform`, `cli`, `web`, `ingestion`, `infra`, `contracts` e `deps`. Mudança que não é de um módulo vai sem escopo.
 - Descrição no imperativo, minúscula e sem ponto final.
 - Um commit por unidade lógica de mudança.
 - Nunca incluir `Co-Authored-By` de IA, a linha "Generated with" nem qualquer referência a Claude, Anthropic, Codex ou OpenAI, seja em commit, PR, código ou documento.
 
 ## 14. Regras por linguagem
-Apague as seções que o projeto não usa.
 
 C#
 - `PascalCase` para tipos, métodos, propriedades e constantes, `camelCase` para locais e parâmetros, `_camelCase` para campos privados, prefixo `I` em interface e sufixo `Async` em método assíncrono.
