@@ -46,3 +46,7 @@ Origem de cada tecnologia, técnica, algoritmo, modelo, dataset e mídia de terc
 | MLflow | `docs/adr/0009-experimentos-e-metadados.md`, registro de experimentos | https://github.com/mlflow/mlflow | Apache-2.0 | 2026-12-17 |
 | DVC | `docs/adr/0009-experimentos-e-metadados.md`, versão dos dados a partir da etapa 1 | https://github.com/iterative/dvc | Apache-2.0 | 2026-12-17 |
 | SHA-256, FIPS 180-4 | `docs/adr/0009-experimentos-e-metadados.md`, hash do manifesto | https://csrc.nist.gov/pubs/fips/180-4/upd1/final | Só consulta | 2026-12-17 |
+| PostgreSQL | `docs/adr/0010-banco-do-nucleo.md`, banco do núcleo na etapa 3 | https://www.postgresql.org/ | PostgreSQL License | 2026-12-17 |
+| PostGIS | `docs/adr/0010-banco-do-nucleo.md`, ruas do OpenStreetMap depois do MVP | https://postgis.net/ | GPL-2.0 ou posterior, usado como extensão do servidor | 2026-12-17 |
+| Entity Framework Core e Npgsql | `docs/adr/0010-banco-do-nucleo.md`, acesso ao banco | https://github.com/dotnet/efcore e https://github.com/npgsql/efcore.pg | EF Core MIT, Npgsql PostgreSQL License | 2026-12-17 |
+| Testcontainers para .NET | `docs/adr/0010-banco-do-nucleo.md`, testes de integração | https://github.com/testcontainers/testcontainers-dotnet | MIT | 2026-12-17 |
