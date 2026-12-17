@@ -52,7 +52,7 @@ Regras do formato:
 ### 4. Os modelos começam em PyTorch e passam para ONNX
 | Momento | Formato | Motivo |
 |---|---|---|
-| 0.2.0 | PyTorch, em meia precisão | É como o RF-DETR e o SigLIP 2 são publicados. Serve de referência de acerto e de velocidade |
+| 0.2.0 | PyTorch, com a precisão escolhida por modelo depois de medir o acerto | É como o RF-DETR e o SigLIP 2 são publicados. O SigLIP 2 pode perder qualidade em meia precisão, conforme o artigo do RF-DETR. Serve de referência de acerto e de velocidade |
 | A partir da etapa 1 | ONNX, executado pelo ONNX Runtime na GPU | É o formato dos modelos próprios que o projeto publica, e funciona em Python, C# e Go |
 | Só se a meta de vazão falhar | TensorRT | Pode ser mais rápido, mas o arquivo depende da GPU e da versão instalada |
 
@@ -91,6 +91,7 @@ Todo arquivo de modelo tem o hash conferido antes de ser carregado. Para os peso
 - gRPC no ASP.NET Core, https://learn.microsoft.com/en-us/aspnet/core/grpc/
 - OpenAPI, https://github.com/OAI/OpenAPI-Specification
 - ONNX, https://github.com/onnx/onnx
+- RF-DETR, artigo com o resultado do SigLIP 2 em meia precisão, https://arxiv.org/abs/2511.09554
 - RF-DETR em ONNX, https://rfdetr.roboflow.com/latest/exports/onnx/
 - ONNX Runtime em GPU, https://onnxruntime.ai/docs/execution-providers/CUDA-ExecutionProvider.html
 - TensorRT, https://docs.nvidia.com/tensorrt/
