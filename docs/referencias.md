@@ -4,10 +4,10 @@ Origem de cada tecnologia, técnica, algoritmo, modelo, dataset e mídia de terc
 
 | Item | Onde é usado | Referência pública | Licença | Consultado em |
 |---|---|---|---|---|
-| CARLA 1.0, simulador de direção | `docs/produto/visao.md`, ambiente simulado e gabarito | https://github.com/carla-simulator/carla e https://carla-ue5.readthedocs.io/en/latest/ | Código MIT, conteúdo CC-BY, Unreal Engine com termos próprios | 2026-12-16 |
+| CARLA 1.0, simulador de direção | `docs/produto/visao.md` e `docs/adr/0008-carla-e-aws.md`, ambiente simulado e gabarito | https://github.com/carla-simulator/carla e https://carla-ue5.readthedocs.io/en/latest/ | Código MIT, conteúdo CC-BY, Unreal Engine com termos próprios | 2026-12-16 |
 | Modelo C4, diagramas de arquitetura | `docs/arquitetura/c4.md` | https://c4model.com/ | CC-BY 4.0 | 2026-12-16 |
 | RF-DETR | `docs/arquitetura/requisitos-nao-funcionais.md` e `docs/adr/0004-detector-e-rastreador.md`, detector | https://github.com/roboflow/rf-detr e https://rfdetr.roboflow.com/latest/learn/benchmarks/ | Apache-2.0 nos tamanhos Nano, Small, Medium e Large | 2026-12-16 |
-| Preço da instância g6.2xlarge | `docs/arquitetura/requisitos-nao-funcionais.md`, estimativa de custo | https://instances.vantage.sh/aws/ec2/g6.2xlarge | Só consulta | 2026-12-16 |
+| Preço da instância g6.2xlarge | `docs/arquitetura/requisitos-nao-funcionais.md` e `docs/adr/0008-carla-e-aws.md`, estimativa de custo | https://instances.vantage.sh/aws/ec2/g6.2xlarge | Só consulta | 2026-12-16 |
 | Arquitetura hexagonal | `docs/adr/0001-estilo-de-arquitetura.md` | https://alistair.cockburn.us/hexagonal-architecture/ | Só consulta | 2026-12-16 |
 | Monólito primeiro | `docs/adr/0001-estilo-de-arquitetura.md` | https://martinfowler.com/bliki/MonolithFirst.html | Só consulta | 2026-12-16 |
 | Contexto delimitado | `docs/adr/0001-estilo-de-arquitetura.md` | https://martinfowler.com/bliki/BoundedContext.html | Só consulta | 2026-12-16 |
@@ -41,3 +41,5 @@ Origem de cada tecnologia, técnica, algoritmo, modelo, dataset e mídia de terc
 | VeRi-776 | `docs/adr/0007-dados-e-pesos.md`, avaliação opcional na etapa 2 | https://vehiclereid.github.io/VeRi/ | Uso não comercial, a pedido | 2026-12-17 |
 | CARLA ReID, da Sekilab | `docs/adr/0007-dados-e-pesos.md`, treino opcional na etapa 2 | https://github.com/sekilab/VehicleReIdentificationDataset | Repositório Apache-2.0, imagens sem licença própria declarada | 2026-12-17 |
 | Fichas de modelo | `docs/adr/0007-dados-e-pesos.md`, formato da publicação | https://arxiv.org/abs/1810.03993 | Só consulta | 2026-12-17 |
+| Amazon EC2, S3, Budgets e Session Manager | `docs/adr/0008-carla-e-aws.md`, geração de vídeo e treino | https://docs.aws.amazon.com/ | Serviço pago, termos da AWS | 2026-12-17 |
+| Terraform e provedor da AWS | `docs/adr/0008-carla-e-aws.md`, infraestrutura | https://github.com/hashicorp/terraform e https://github.com/hashicorp/terraform-provider-aws | Terraform BUSL-1.1, provedor MPL-2.0 | 2026-12-17 |

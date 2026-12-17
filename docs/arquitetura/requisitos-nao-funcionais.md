@@ -54,7 +54,7 @@ O atraso é fixo para a avaliação dar sempre o mesmo resultado. Ele só vale s
 | Velocidade da geração | Até 5 vezes a duração do cenário, com as 8 câmeras | Medição no começo da spec 0.2.0 |
 | Custo dos 30 cenários | Até US$ 15 | Estimativa antes do `apply` e custo real depois, na spec |
 | Gasto mensal na AWS | Alerta em US$ 20 | Alerta de orçamento no Terraform |
-| Interrupção da máquina spot | Perde no máximo um cenário na geração e 15 minutos no treino | Teste de retomada descrito no runbook |
+| Queda ou fim da sessão na nuvem | Perde no máximo um cenário na geração e 15 minutos no treino | Teste de retomada descrito no runbook |
 | Nada ligado depois do uso | Nenhum recurso do projeto ativo após o `destroy` | Comando de verificação no runbook |
 
 Os 30 cenários somam 2 horas e meia de simulação. Com a geração 5 vezes mais lenta, são 12 horas e meia de máquina, cerca de US$ 12 pelo preço sob demanda de US$ 0,98 por hora da g6.2xlarge, mais o disco. Se a geração for mais lenta que isso, o custo passa da meta, e o tamanho do cenário é revisto antes de fixar o conjunto de avaliação.
