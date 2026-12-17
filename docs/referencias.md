@@ -6,7 +6,7 @@ Origem de cada tecnologia, técnica, algoritmo, modelo, dataset e mídia de terc
 |---|---|---|---|---|
 | CARLA 1.0, simulador de direção | `docs/produto/visao.md`, ambiente simulado e gabarito | https://github.com/carla-simulator/carla e https://carla-ue5.readthedocs.io/en/latest/ | Código MIT, conteúdo CC-BY, Unreal Engine com termos próprios | 2026-12-16 |
 | Modelo C4, diagramas de arquitetura | `docs/arquitetura/c4.md` | https://c4model.com/ | CC-BY 4.0 | 2026-12-16 |
-| RF-DETR, latência de referência da detecção | `docs/arquitetura/requisitos-nao-funcionais.md` | https://github.com/roboflow/rf-detr e https://rfdetr.roboflow.com/latest/learn/benchmarks/ | Apache-2.0 nos tamanhos Nano, Small, Medium e Large | 2026-12-16 |
+| RF-DETR | `docs/arquitetura/requisitos-nao-funcionais.md` e `docs/adr/0004-detector-e-rastreador.md`, detector | https://github.com/roboflow/rf-detr e https://rfdetr.roboflow.com/latest/learn/benchmarks/ | Apache-2.0 nos tamanhos Nano, Small, Medium e Large | 2026-12-16 |
 | Preço da instância g6.2xlarge | `docs/arquitetura/requisitos-nao-funcionais.md`, estimativa de custo | https://instances.vantage.sh/aws/ec2/g6.2xlarge | Só consulta | 2026-12-16 |
 | Arquitetura hexagonal | `docs/adr/0001-estilo-de-arquitetura.md` | https://alistair.cockburn.us/hexagonal-architecture/ | Só consulta | 2026-12-16 |
 | Monólito primeiro | `docs/adr/0001-estilo-de-arquitetura.md` | https://martinfowler.com/bliki/MonolithFirst.html | Só consulta | 2026-12-16 |
@@ -20,3 +20,8 @@ Origem de cada tecnologia, técnica, algoritmo, modelo, dataset e mídia de terc
 | Licença MIT | `docs/adr/0003-licenca.md`, licença do projeto | https://opensource.org/license/mit | Só consulta | 2026-12-17 |
 | Definição de código aberto da OSI | `docs/adr/0003-licenca.md` | https://opensource.org/osd | Só consulta | 2026-12-17 |
 | CC-BY 4.0 | `docs/adr/0003-licenca.md`, mídia gerada no CARLA | https://creativecommons.org/licenses/by/4.0/ | Só consulta | 2026-12-17 |
+| `trackers` | `docs/adr/0004-detector-e-rastreador.md`, biblioteca de rastreamento | https://github.com/roboflow/trackers | Apache-2.0 | 2026-12-17 |
+| OC-SORT | `docs/adr/0004-detector-e-rastreador.md`, rastreador | https://arxiv.org/abs/2203.14360 e https://github.com/noahcao/OC_SORT | MIT no código dos autores | 2026-12-17 |
+| ByteTrack | `docs/adr/0004-detector-e-rastreador.md`, comparação | https://arxiv.org/abs/2110.06864 e https://github.com/FoundationVision/ByteTrack | MIT no código dos autores | 2026-12-17 |
+| HOTA, métrica de rastreamento | `docs/adr/0004-detector-e-rastreador.md` | https://arxiv.org/abs/2009.07736 | Só consulta | 2026-12-17 |
+| D-FINE | `docs/adr/0004-detector-e-rastreador.md`, substituto do detector | https://github.com/Peterande/D-FINE | Apache-2.0 | 2026-12-17 |
