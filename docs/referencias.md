@@ -25,3 +25,9 @@ Origem de cada tecnologia, técnica, algoritmo, modelo, dataset e mídia de terc
 | ByteTrack | `docs/adr/0004-detector-e-rastreador.md`, comparação | https://arxiv.org/abs/2110.06864 e https://github.com/FoundationVision/ByteTrack | MIT no código dos autores | 2026-12-17 |
 | HOTA, métrica de rastreamento | `docs/adr/0004-detector-e-rastreador.md` | https://arxiv.org/abs/2009.07736 | Só consulta | 2026-12-17 |
 | D-FINE | `docs/adr/0004-detector-e-rastreador.md`, substituto do detector | https://github.com/Peterande/D-FINE | Apache-2.0 | 2026-12-17 |
+| SigLIP 2 Base, entrada de 256 pixels | `docs/adr/0005-busca-por-texto-e-vetorial.md`, busca por texto e observação de características | https://arxiv.org/abs/2502.14786 e https://huggingface.co/google/siglip2-base-patch16-256 | Apache-2.0 | 2026-12-17 |
+| Estudo sobre atributos e relações em modelos de visão e linguagem | `docs/adr/0005-busca-por-texto-e-vetorial.md` | https://arxiv.org/abs/2210.01936 | Só consulta | 2026-12-17 |
+| SQLite | `docs/adr/0005-busca-por-texto-e-vetorial.md`, índice de passagens | https://www.sqlite.org/ | Domínio público | 2026-12-17 |
+| NumPy | `docs/adr/0005-busca-por-texto-e-vetorial.md`, comparação de vetores | https://numpy.org/ | BSD-3-Clause | 2026-12-17 |
+| Qdrant | `docs/adr/0005-busca-por-texto-e-vetorial.md`, candidato da etapa 4 | https://github.com/qdrant/qdrant | Apache-2.0 | 2026-12-17 |
+| pgvector | `docs/adr/0005-busca-por-texto-e-vetorial.md`, comparação da etapa 4 | https://github.com/pgvector/pgvector | PostgreSQL License | 2026-12-17 |
