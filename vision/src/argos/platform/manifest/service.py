@@ -80,6 +80,8 @@ def add_file(
     existing = next((candidate for candidate in manifest.files if candidate.path == path), None)
     if existing is not None and existing.sha256 != entry.sha256:
         raise ManifestError("path_already_registered_with_other_content", f"already registered: {path}")
+    if existing is not None and existing.model_copy(update={"recorded_at": entry.recorded_at}) != entry:
+        raise ManifestError("path_already_registered_with_other_metadata", f"already registered: {path}")
     if existing is not None:
         return existing
     write_manifest(manifest.model_copy(update={"files": (*manifest.files, entry)}), manifest_path)

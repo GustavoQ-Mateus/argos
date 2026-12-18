@@ -119,6 +119,42 @@ def test_add_with_same_content_twice_keeps_one_entry(manifest_path: Path, data_d
 @pytest.mark.parametrize(
     "changes",
     [
+        {"origin": "somewhere else"},
+        {"license": "MIT"},
+        {"source_url": "https://example.org/other"},
+        {"scenario": "town-2", "seed": 1},
+        {"scenario": "town-1", "seed": 2, "usage": "training"},
+    ],
+)
+def test_add_refuses_the_same_content_with_other_metadata_and_changes_nothing(
+    manifest_path: Path, data_dir: Path, changes: dict[str, object]
+) -> None:
+    file = data_dir / "videos" / "a.bin"
+    first = entry(source_url="https://example.org/a", scenario="town-1", seed=1, usage="evaluation")
+    register(manifest_path, data_dir, file, first)
+    before = manifest_path.read_bytes()
+
+    with pytest.raises(ManifestError) as error:
+        register(manifest_path, data_dir, file, replace(first, **changes))
+
+    assert error.value.code == "path_already_registered_with_other_metadata"
+    assert manifest_path.read_bytes() == before
+
+
+def test_add_with_everything_equal_is_accepted_and_changes_nothing(manifest_path: Path, data_dir: Path) -> None:
+    file = data_dir / "videos" / "a.bin"
+    first = entry(source_url="https://example.org/a", scenario="town-1", seed=1, usage="evaluation")
+    register(manifest_path, data_dir, file, first)
+    before = manifest_path.read_bytes()
+
+    register(manifest_path, data_dir, file, replace(first))
+
+    assert manifest_path.read_bytes() == before
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
         {"origin": ""},
         {"license": "  "},
         {"scenario": "town-1"},
