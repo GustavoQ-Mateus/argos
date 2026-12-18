@@ -48,6 +48,15 @@ def tags_of(metadata: RunMetadata) -> dict[str, str]:
     return {TAG_PREFIX + name: value for name, value in tags.items()}
 
 
+def record_duration(client: MlflowClient, run_id: str, started: float) -> Exception | None:
+    try:
+        client.log_metric(run_id, DURATION_METRIC, time.perf_counter() - started)
+    except Exception as error:
+        structlog.get_logger().error("experiment_duration_not_recorded", error_type=type(error).__name__)
+        return error
+    return None
+
+
 @dataclass(frozen=True, slots=True)
 class RunHandle:
     run_id: str
@@ -69,16 +78,22 @@ class ExperimentTracker:
         started = time.perf_counter()
         status = FINISHED
         try:
-            bind_run_id(run_id)
-            client.log_param(run_id, "seed", metadata.seed)
-            for name, value in metadata.parameters.items():
-                client.log_param(run_id, name, value)
-            yield RunHandle(run_id, client)
-        except BaseException:
-            status = FAILED
-            raise
+            duration_error: Exception | None = None
+            try:
+                bind_run_id(run_id)
+                client.log_param(run_id, "seed", metadata.seed)
+                for name, value in metadata.parameters.items():
+                    client.log_param(run_id, name, value)
+                yield RunHandle(run_id, client)
+            except BaseException:
+                status = FAILED
+                raise
+            finally:
+                duration_error = record_duration(client, run_id, started)
+            if duration_error is not None:
+                status = FAILED
+                raise duration_error
         finally:
-            client.log_metric(run_id, DURATION_METRIC, time.perf_counter() - started)
             client.set_terminated(run_id, status, int(time.time() * MILLISECONDS_PER_SECOND))
             structlog.get_logger().info("experiment_finished", status=status)
 

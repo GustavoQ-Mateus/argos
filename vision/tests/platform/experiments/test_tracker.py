@@ -1,6 +1,7 @@
 import sqlite3
 from contextlib import closing
 from pathlib import Path
+from typing import Any
 
 import pytest
 from mlflow import MlflowClient
@@ -103,6 +104,39 @@ def test_run_refused_by_mlflow_while_starting_is_marked_failed_with_its_duration
     recorded = only_run(tmp_path)
     assert recorded.info.status == "FAILED"
     assert recorded.data.metrics["duration_seconds"] >= 0.0
+
+
+def fail_duration_metric(monkeypatch: pytest.MonkeyPatch) -> None:
+    original = MlflowClient.log_metric
+
+    def log_metric(self: MlflowClient, run_id: str, key: str, value: float, *args: Any, **options: Any) -> None:
+        if key == "duration_seconds":
+            raise MlflowException("duration refused")
+        original(self, run_id, key, value, *args, **options)
+
+    monkeypatch.setattr(MlflowClient, "log_metric", log_metric)
+
+
+def test_failing_duration_does_not_hide_the_original_error_and_the_run_is_still_closed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fail_duration_metric(monkeypatch)
+
+    with pytest.raises(RuntimeError, match="boom"), ExperimentTracker(tmp_path).run(metadata()):
+        raise RuntimeError("boom")
+
+    assert only_run(tmp_path).info.status == "FAILED"
+
+
+def test_failing_duration_after_a_good_run_is_reported_and_the_run_is_marked_failed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fail_duration_metric(monkeypatch)
+
+    with pytest.raises(MlflowException, match="duration refused"), ExperimentTracker(tmp_path).run(metadata()):
+        pass
+
+    assert only_run(tmp_path).info.status == "FAILED"
 
 
 def test_run_id_is_exposed_to_the_caller(tmp_path: Path) -> None:
