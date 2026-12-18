@@ -1,6 +1,5 @@
 import logging
 import sys
-import warnings
 from collections.abc import MutableMapping
 from pathlib import Path
 from typing import Any, cast
@@ -72,7 +71,6 @@ def configure_logging(level: str) -> None:
     root.setLevel(numeric_level)
     for name in QUIET_LIBRARIES:
         logging.getLogger(name).setLevel(max(numeric_level, logging.WARNING))
-    warnings.simplefilter("default")
     logging.captureWarnings(True)
 
 

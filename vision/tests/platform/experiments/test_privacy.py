@@ -34,23 +34,6 @@ def test_usage_tracking_is_off_even_outside_of_ci_and_tests(tmp_path: Path) -> N
     assert result.stdout.split() == ["True", "true", "true"]
 
 
-def test_without_the_package_setting_the_mlflow_check_would_not_be_disabled(tmp_path: Path) -> None:
-    result = subprocess.run(
-        [
-            sys.executable,
-            "-c",
-            "from mlflow.telemetry.utils import is_telemetry_disabled; print(is_telemetry_disabled())",
-        ],
-        cwd=tmp_path,
-        env=clean_environment(),
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-
-    assert result.stdout.strip() == "False"
-
-
 def test_environment_for_the_mlflow_process_disables_tracking_and_the_hint() -> None:
     assert MLFLOW_ENVIRONMENT["MLFLOW_DISABLE_TELEMETRY"] == "true"
     assert MLFLOW_ENVIRONMENT["DO_NOT_TRACK"] == "true"

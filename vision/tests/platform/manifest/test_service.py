@@ -1,4 +1,5 @@
 import json
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -21,9 +22,7 @@ CONTENT_HASH = "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824
 
 
 def entry(**changes: object) -> NewEntry:
-    values: dict[str, object] = {"origin": "generated here", "license": "CC-BY-4.0"}
-    values.update(changes)
-    return NewEntry(**values)  # pyright: ignore[reportArgumentType]
+    return replace(NewEntry("generated here", "CC-BY-4.0"), **changes)
 
 
 @pytest.fixture
