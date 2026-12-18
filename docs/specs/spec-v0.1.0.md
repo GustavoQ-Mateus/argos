@@ -1,6 +1,6 @@
 # Spec v0.1.0, alicerce
 
-Status: Aprovada
+Status: Entregue
 Classificação: Interno
 Data: 2026-12-17
 Branch: `feature/alicerce`
@@ -191,7 +191,7 @@ O comando de licenças foi definido na implementação e também está na seçã
 4. Criar a tag `v0.1.0` e a release, ou autorizar a orquestradora a criar.
 
 ## Changelog
-Implementação de 2026-12-18, pela sessão orquestradora com uma implementadora. Handoff em `docs/handoff-0.1.0-vision.md` e relatório em `docs/relatorio-0.1.0-vision.md`.
+Entrega de 2026-12-18, pela sessão orquestradora com uma implementadora. Handoff em `docs/handoff-0.1.0-vision.md` e relatório em `docs/relatorio-0.1.0-vision.md`.
 
 ### O que entrou
 - `vision/`: projeto `uv` em Python 3.13, contextos `vision`, `matching` e `evaluation` vazios, `platform` com configuração, logs em JSON, registro de experimentos e manifesto de dados, e a linha de comando `argos`.
@@ -209,7 +209,7 @@ Implementação de 2026-12-18, pela sessão orquestradora com uma implementadora
 Exemplo do `data add` nos READMEs com o caminho certo a partir de `vision/`. Pelo `/code-review`: `ARGOS_DATA_DIR` em branco é recusado; a execução sempre termina no MLflow, mesmo se gravar a duração falhar; o mesmo arquivo com outros metadados é recusado; erro de arquivo e `.env` fora de UTF-8 viram log em JSON com código estável; experimento apagado na tela do MLflow é recusado com aviso.
 
 ### Verificação dos critérios
-Windows 11, 257 testes passando, 95% de cobertura.
+Windows 11 e CI do PR #3, 257 testes passando, 95% de cobertura.
 
 | Id | Resultado | Evidência |
 |---|---|---|
@@ -227,7 +227,7 @@ Windows 11, 257 testes passando, 95% de cobertura.
 | CA-12 | Passou | `test_ui.py` e `test_privacy.py`. Conferência manual: só `127.0.0.1` escutando |
 | CA-13 | Passou | `tests/repository/test_tracked_files.py` |
 | CA-14 | Passou | `tests/licenses/test_check_licenses.py` |
-| CA-15 | Passou no Windows. CI pendente | Verificação completa em `vision/`. A parte do CI fecha no PR |
-| CA-16 | Pendente | Fecha no PR e na proteção da `main`, depois do merge |
+| CA-15 | Passou | Verificação completa em `vision/` no Windows e job `lint-test` verde no PR #3 |
+| CA-16 | Passou no PR. Proteção pendente | `lint-test`, `segredos`, `vulnerabilidades`, `codeql-python` e `codeql-actions` verdes no PR #3. A proteção da `main` é ligada pelo autor depois do merge, com `scripts/configurar-repo.sh` |
 | CA-17 | Passou | `tests/repository/test_workflows.py` e busca nos workflows |
-| CA-18 | Passou | Arquivos presentes, READMEs com as mesmas seções e o aviso, nenhum `< >` para preencher. Revisão final no PR |
+| CA-18 | Passou | Arquivos presentes, READMEs com as mesmas seções e o aviso, nenhum `< >` para preencher. Conferido na revisão do PR |
