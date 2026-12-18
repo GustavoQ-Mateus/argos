@@ -137,3 +137,25 @@ def test_data_dir_that_cannot_be_created_is_refused(tmp_path: Path, monkeypatch:
         load_settings(root=tmp_path)
 
     assert "ARGOS_DATA_DIR" in str(error.value)
+
+
+@pytest.mark.parametrize("blank", ["", "   ", "\t"])
+def test_blank_data_dir_from_environment_is_refused_by_name(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, blank: str
+) -> None:
+    monkeypatch.setenv("ARGOS_DATA_DIR", blank)
+
+    with pytest.raises(ConfigurationError) as error:
+        load_settings(root=tmp_path)
+
+    assert [problem.variable for problem in error.value.problems] == ["ARGOS_DATA_DIR"]
+
+
+@pytest.mark.parametrize("line", ["ARGOS_DATA_DIR=", "ARGOS_DATA_DIR=   ", 'ARGOS_DATA_DIR=""'])
+def test_blank_data_dir_from_env_file_is_refused_by_name(tmp_path: Path, line: str) -> None:
+    write_env_file(tmp_path, line + "\n")
+
+    with pytest.raises(ConfigurationError) as error:
+        load_settings(root=tmp_path)
+
+    assert [problem.variable for problem in error.value.problems] == ["ARGOS_DATA_DIR"]

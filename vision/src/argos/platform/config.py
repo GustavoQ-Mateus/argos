@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
-from pydantic import ValidationError
+from pydantic import ValidationError, field_validator
 from pydantic_settings import BaseSettings, DotEnvSettingsSource, SettingsConfigDict
 
 ENV_PREFIX = "ARGOS_"
@@ -30,6 +30,13 @@ class Settings(BaseSettings):
 
     data_dir: Path = DEFAULT_DATA_DIR
     log_level: LogLevel = "INFO"
+
+    @field_validator("data_dir", mode="before")
+    @classmethod
+    def data_dir_must_not_be_blank(cls, value: object) -> object:
+        if isinstance(value, str) and not value.strip():
+            raise ValueError("data_dir must not be blank")
+        return value
 
 
 def known_variables() -> set[str]:
