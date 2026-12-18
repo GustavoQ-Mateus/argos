@@ -15,24 +15,24 @@ Ajustes passados pela orquestradora:
 - A duração é medida pelo próprio registro e gravada no fim, também quando a execução falha. A recusa do CA-06 vale para todos os outros campos.
 
 ## Critérios de aceite
-Comandos a partir de `vision/`, salvo indicação. A suíte inteira tem 229 testes, e todos passaram. Sem os 14 de integração, que o hook `Stop` pula, são 215.
+Comandos a partir de `vision/`, salvo indicação. A suíte inteira tem 232 testes, e todos passaram. Sem os 14 de integração, que o hook `Stop` pula, são 218.
 
 | Id | Resultado | Como foi verificado |
 |---|---|---|
-| CA-01 | Verificado | Clone novo fora da pasta do projeto, criado da branch local, sem `.env`. `uv sync --locked` instalou 116 pacotes, `uv run argos experiment smoke --seed 7` terminou com código 0 e `uv run argos data verify` também. No clone, `uv run pytest -q` deu 229 testes passando. **Não exercitado:** o download do Python 3.13, porque ele já estava no cache do uv desta máquina |
+| CA-01 | Verificado | Clone novo fora da pasta do projeto, criado da branch local, sem `.env`. `uv sync --locked` instalou 116 pacotes, `uv run argos experiment smoke --seed 7` terminou com código 0 e `uv run argos data verify` também. No clone, `uv run pytest -q` deu 229 testes passando (antes das últimas correções). Repeti o clone com `UV_CACHE_DIR` e `UV_PYTHON_INSTALL_DIR` vazios e `UV_PYTHON_PREFERENCE=only-managed`: o uv baixou o CPython 3.13.18, instalou os 116 pacotes e o `smoke` terminou com código 0 |
 | CA-02 | Verificado | `tests/platform/test_config.py` e `tests/cli/test_startup.py`: valor inválido e `ARGOS_` desconhecida, vindos do ambiente e do arquivo `.env`, encerram com código diferente de zero (2), com o nome da variável e sem o valor |
-| CA-03 | Verificado | `tests/platform/test_logs.py` e `test_real_smoke_process_writes_only_json_lines_and_leaves_no_stray_folders` em `tests/cli/test_experiment_commands.py`: processo real do `smoke` num banco novo, sem `CI` nem `PYTEST_CURRENT_TEST`, e cada linha da saída de erro é JSON com `level`, `timestamp` em UTC, `event` e `run_id` quando há |
+| CA-03 | Verificado | `tests/platform/test_logs.py` e `test_real_smoke_process_writes_only_json_lines_and_leaves_no_stray_folders` em `tests/cli/test_experiment_commands.py`: processo real do `smoke` num banco novo, sem `CI` nem `PYTEST_CURRENT_TEST`, e cada linha da saída de erro é JSON com `level`, `timestamp` em UTC, `event` e `run_id` quando há. **Limite:** isso vale para os comandos da própria linha de comando. O `experiment ui` repassa as linhas do servidor do MLflow, que não são JSON |
 | CA-04 | Verificado | `tests/platform/experiments/test_tracker.py` (integração, MLflow e SQLite reais) lê a execução e confere parâmetros, tags `argos.*`, `library.<nome>`, `duration_seconds` e o estado. `test_service.py` roda o `smoke` inteiro |
 | CA-05 | Verificado | `test_smoke.py` e `test_service.py`: mesma semente dá métricas idênticas, e sementes diferentes dão métricas diferentes. A duração fica fora da comparação |
 | CA-06 | Verificado | `test_metadata.py`: 21 casos, um por campo e forma de falha, e a recusa lista o campo. `test_refused_run_creates_nothing` e `test_smoke_is_refused...` confirmam que nenhuma pasta de dados é criada. A duração não é campo que o chamador informe, e há teste disso |
-| CA-07 | Verificado | `test_collectors.py` com repositório git temporário: arquivo alterado e arquivo novo contam como alteração. `test_tracker.py` confere as tags `git_dirty=true` e `publishable=false`, e que a execução termina normalmente |
+| CA-07 | Verificado | `test_collectors.py` com repositório git temporário: arquivo alterado e arquivo novo contam como alteração. `test_tracker.py` confere as tags `git_dirty=true` e `publishable=false`, e que a execução termina normalmente. Uma execução que falha, inclusive ao começar (recusa real do MLflow para um nome de parâmetro inválido), fica `FAILED` e com `duration_seconds` |
 | CA-08 | Verificado | `test_service.py` e `tests/cli/test_data_commands.py`: grava todos os campos obrigatórios, recusa arquivo fora de `data/` (inclusive `../` e pasta irmã com o mesmo prefixo), recusa o mesmo caminho com conteúdo diferente, e o manifesto passa pelo contrato |
 | CA-09 | Verificado | `data verify` falha, com código 1, e diz o caminho e o motivo (`changed` ou `missing`) de cada arquivo |
 | CA-10 | Verificado | `test_model.py`: mesmo hash com outra ordem de campos e de arquivos, e com LF ou CRLF. O hash do manifesto vazio bate com o SHA-256 da forma canônica escrita à mão no teste |
 | CA-11 | Verificado | `tests/architecture/test_import_rules.py`: os 5 contratos passam no pacote real, 17 casos proibidos quebram o contrato certo num pacote temporário, e o caso permitido passa. O `import-linter` cobriu tudo, sem contorno |
 | CA-12 | Verificado | `test_ui.py`, `test_privacy.py` e `test_experiment_commands.py` conferem os argumentos (`--host 127.0.0.1`) e as variáveis, em processo sem `CI`. Conferência manual: `uv run argos experiment ui --port 5057` abriu, `/health` respondeu 200 em `127.0.0.1`, e `Get-NetTCPConnection` mostrou um único `Listen`, em `127.0.0.1`. Encerrei a árvore de processos que abri |
 | CA-13 | Verificado | `tests/repository/test_tracked_files.py`: `git ls-files -- data` vazio e `data/` ignorado em qualquer nível |
-| CA-14 | Verificado | `tests/licenses/test_check_licenses.py`: lista reduzida rejeita o que a completa aceita, GPL, AGPL, UNKNOWN e não comercial falham, e a exceção deixa de valer se a licença muda. Sem o arquivo de exceções, o comando real sai com 1 e nomeia o pacote |
+| CA-14 | Verificado | `tests/licenses/test_check_licenses.py`: lista reduzida rejeita o que a completa aceita, GPL, AGPL, UNKNOWN e não comercial falham, inclusive "MIT OR GPL" e "GPL; MIT", e a exceção deixa de valer se a licença muda. Sem o arquivo de exceções, o comando real sai com 1 e nomeia os 8 pacotes esperados (7 no Linux, sem o `waitress`) |
 | CA-15 | Parcial | Windows: `ruff format --check`, `ruff check`, `pyright` (0 erros, strict, inclusive testes) e `pytest --cov` (94% de cobertura) passam. **Falta o CI**, que só roda no PR |
 | CA-16 | Não verificável aqui | Só no PR. Conferi que os ids dos jobs são `lint-test`, `segredos`, `vulnerabilidades`, `codeql-python` e `codeql-actions`, sem `name`, em `test_workflows.py`. O CI não rodou, então não sei se o Trivy acha algo no lockfile |
 | CA-17 | Verificado | `test_workflows.py` e busca nos workflows: toda ação por SHA de 40 caracteres, com a versão em comentário, e a imagem do gitleaks por hash. Nenhum `pull_request_target` |
@@ -41,7 +41,7 @@ Comandos a partir de `vision/`, salvo indicação. A suíte inteira tem 229 test
 Resto da verificação do handoff: `uv run python tools/check_licenses.py` passa (código 0), `uv run argos data verify` passa com o manifesto vazio, e `git status --short` está vazio. Nenhuma pasta `mlruns/` ou `mlartifacts/` apareceu fora de `data/mlflow/`.
 
 ## Comando de licenças
-`uv run python tools/check_licenses.py`, em `vision/`. Roda o `pip-licenses` (`--from=mixed`) e avalia cada pacote: "A OR B" e licenças separadas por `;` valem como alternativas, "A AND B" exige as duas. O arquivo `vision/license-exceptions.toml` guarda as exceções. Entrou na seção 15 do `AGENTS.md`, nos READMEs e no CI.
+`uv run python tools/check_licenses.py`, em `vision/`. Roda o `pip-licenses` (`--from=mixed`) e avalia cada pacote. Qualquer menção a GPL ou AGPL no metadado falha, mesmo ao lado de uma licença aceita, a menos que haja exceção. Fora isso, "A OR B" e termos separados por `;` valem como alternativas, e "A AND B" exige as duas. Termo com mais de 120 caracteres é texto livre e nunca conta como licença aceita. O arquivo `vision/license-exceptions.toml` guarda as exceções. Entrou na seção 15 do `AGENTS.md`, nos READMEs e no CI.
 
 ## Dependências diretas
 Versões resolvidas pelo `uv` no índice do PyPI e gravadas em `vision/uv.lock`, com `==` em `vision/pyproject.toml`.
@@ -63,7 +63,7 @@ Versões resolvidas pelo `uv` no índice do PyPI e gravadas em `vision/uv.lock`,
 | uv | 0.13.14 | https://docs.astral.sh/uv/ |
 | uv_build | `>=0.13.14,<0.14.0`, só para montar o pacote | https://pypi.org/project/uv-build/ |
 
-**Documentação.** O Context7 estava sem login. Em vez de abrir as páginas acima, li o comportamento no código e na ajuda das próprias versões instaladas: `mlflow ui --help`, a telemetria e a configuração de logs do MLflow, os contratos do `import-linter` e a validação de `format` do `jsonschema`. As páginas da tabela são a referência de cada pacote, não prova de que eu as li.
+**Documentação.** O Context7 estava sem login, e eu não abri a documentação oficial das versões, como o handoff pede em "Como trabalhar". Li o comportamento no código e na ajuda das próprias versões instaladas: `mlflow ui --help`, a telemetria e a configuração de logs do MLflow, os contratos do `import-linter` e a validação de `format` do `jsonschema`. As páginas da tabela são a referência de cada pacote, não prova de que eu as li.
 
 Ações do CI, conferidas no repositório oficial pela API do GitHub em 2026-12-18: `actions/checkout` v4.4.0 (`11d5960a...`), `astral-sh/setup-uv` v10.4.2 (`36300bab...`), `github/codeql-action` v4.39.7 (`536ab0cf...`, tag anotada seguida até o commit) e `aquasecurity/trivy-action` v0.36.0 (`ed142fd0...`, idem). A imagem `ghcr.io/gitleaks/gitleaks` v8.30.1 usa o digest do índice multiarquitetura, lido do registro. Mantive a linha v4 do checkout, que já era a usada. Há versões mais novas, como a v7.0.1, que o Renovate vai propor.
 
@@ -79,12 +79,12 @@ Cada uma está em `vision/license-exceptions.toml`, com o motivo.
 | waitress | ZPL 2.1 | Permissiva e compatível com a GPL. Só no Windows, exigida pelo MLflow |
 | matplotlib | licença própria | Baseada na PSF, também declarada no classificador |
 | numpy | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 | 0BSD e CC0-1.0 são permissivas. O `LICENSE.txt` cita ainda a `libgfortran`, GPL-3.0-or-later WITH GCC-exception-3.1 |
+| scipy | BSD License, com o texto de avisos | O texto lista a `libgfortran`, GPL-3.0-or-later WITH GCC-exception-3.1, coberta pela GCC Runtime Library Exception. É o caso único que o autor autorizou |
 
 ## Menções à GPL que o verificador não vê
-A lista é por inclusão, então uma GPL como licença do pacote seria barrada. As menções abaixo estão em avisos de componentes embutidos e **não são a licença do pacote**. Por decisão do autor, ficam registradas aqui, sem exceção nova, e ele vai revisar no terminal de planejamento:
-- **scipy:** a `libgfortran` (GPL-3.0-or-later WITH GCC-exception-3.1). O metadado diz "BSD License", então o verificador passa sem exceção. **A exceção autorizada para o scipy não foi criada, porque não é necessária.**
-- **numpy:** o mesmo caso, citado no motivo da exceção dele.
-- **matplotlib:** FreeType embutido, "FTL OR GPL-2.0-or-later". Vale a FTL.
+O verificador lê só o metadado do pacote, e qualquer GPL ou AGPL ali falha, salvo a exceção autorizada do scipy. As menções abaixo estão em avisos de componentes embutidos, fora do metadado, e **não são a licença do pacote**. Por decisão do autor, ficam registradas aqui, sem exceção nova, e ele vai revisar no terminal de planejamento:
+- **numpy:** a `libgfortran`, no `LICENSE.txt`. É o mesmo caso do scipy.
+- **matplotlib:** FreeType embutido, "FTL OR GPL-2.0-or-later". Vale a FTL. O texto do metadado cita a GPL, e por isso a exceção dele fala disso.
 - **pillow:** avisos de bibliotecas embutidas, entre elas scripts do xz sob GPL.
 - **pyarrow:** componente embutido com licença dupla "BSD ou GPLv2", aparentemente o zstd.
 - **gitdb:** arquivos de teste do git, sob GPL.
@@ -92,23 +92,24 @@ A lista é por inclusão, então uma GPL como licença do pacote seria barrada. 
 Todos chegam por dependência indireta do MLflow.
 
 ## Supressões de tipo
-Quatro, cada uma numa linha só, porque a biblioteca não tem tipos suficientes:
+Três, cada uma numa linha só, porque a biblioteca não tem tipos suficientes:
 - `src/argos/platform/config.py`: `Settings(_env_file=...)`, o parâmetro especial do `pydantic-settings` não aparece na assinatura gerada.
 - `tests/platform/manifest/support.py` e `test_contract.py`: `iter_errors` e `check_schema` do `jsonschema` têm tipo parcialmente desconhecido.
-- `tests/platform/manifest/test_service.py`: construção de `NewEntry` com campos opcionais montados por dicionário.
 
 ## Desvios do handoff e decisões minhas
 - **`.env.example`.** A escrita foi bloqueada pela regra de negação de leitura de `.env.*`, que vale também para a escrita. Não contornei. O autor criou o arquivo no commit `204e98c`, e a regra continua igual.
-- **Exceção do scipy não criada**, pelo motivo acima.
-- **Exceção do matplotlib.** Não estava na lista de GPL, mas o texto de licença dele é próprio e não bate com nenhuma da lista aceita.
+- **Exceção do matplotlib.** O texto de licença dele é próprio, não bate com a lista aceita e cita a GPL por causa do FreeType embutido.
+- **Documentação oficial não consultada**, como explicado na seção das dependências.
+- **Telemetria.** Tirei um teste de controle que importava o MLflow sem desligar a telemetria, porque o `import mlflow` já cria o cliente de telemetria nesse caso, e o teste enviaria dados de uso da máquina. O teste que fica confere que, com o pacote importado, a telemetria está desligada.
+- **Execução que falha ao começar.** O `try` do rastreador cobre os parâmetros e o `bind_run_id`, para a duração ser gravada e o estado ser `FAILED` também nesse caso. Isso nasceu da revisão final.
 - **Texto longo de licença** é comparado pelos primeiros 120 caracteres, com espaços reduzidos a um.
-- **Logs.** O MLflow instala um formato de log em texto próprio, que quebraria o CA-03. O processo da linha de comando define `MLFLOW_CONFIGURE_LOGGING=false`, e os logs da biblioteca passam pelo mesmo JSON. O servidor da tela, que é outro processo, mantém os logs dele. As variáveis do MLflow são definidas quando `argos.platform.experiments` é importado, antes do `import mlflow`. Exceções em log viram só `error_type`, sem mensagem nem traceback, e o diretório pessoal é trocado por `~`.
+- **Logs.** (Detalhe do CA-03.) O MLflow instala um formato de log em texto próprio, que quebraria o CA-03. O processo da linha de comando define `MLFLOW_CONFIGURE_LOGGING=false`, e os logs da biblioteca passam pelo mesmo JSON. O servidor da tela, que é outro processo, mantém os logs dele. As variáveis do MLflow são definidas quando `argos.platform.experiments` é importado, antes do `import mlflow`. Exceções em log viram só `error_type`, sem mensagem nem traceback, e o diretório pessoal é trocado por `~`.
 - **Tela do MLflow** com `--no-serve-artifacts --default-artifact-root`, para não criar `mlartifacts/` e não abrir o proxy de artefatos.
 - **`data add`** lê o caminho a partir da pasta onde o comando roda. Dentro de `vision/`, é `../data/<arquivo>`.
 - **Execução sem alteração.** Arquivo novo não rastreado conta como alteração sem commit.
 - **Testes** usam `--import-mode=importlib` e `pythonpath = ["."]`, para a pasta `tests/platform` não esconder o módulo `platform` da biblioteca padrão.
 - **Marcador `e2e`** registrado, mas ainda sem teste, porque o hook `Stop` já o menciona.
-- **Aviso sem efeito.** Um teste mostra um `ResourceWarning` de conexão SQLite não fechada, vinda do MLflow. Não falha nada.
+- **Avisos de bibliotecas.** Tirei o `warnings.simplefilter("default")`, que fazia o `smoke` imprimir um aviso de depreciação do SQLAlchemy a cada execução. O `ResourceWarning` que a suíte mostrava vinha de um teste meu, que não fechava a conexão SQLite, e foi corrigido.
 
 ## O que ficou em aberto ou precisa do autor
 1. **Revisar as menções à GPL** da seção acima, e decidir se a lista da ADR 0003 ganha as licenças das exceções. Hoje a lista aceita não muda.
@@ -116,5 +117,6 @@ Quatro, cada uma numa linha só, porque a biblioteca não tem tipos suficientes:
 3. **Antes do PR:** ligar o relato privado de vulnerabilidades em Settings, Security, porque `SECURITY.md` e o link dos modelos de issue dependem disso.
 4. **Depois do merge:** `scripts/configurar-repo.sh GustavoQ-Mateus/argos lint-test,segredos,vulnerabilidades,codeql-python,codeql-actions`. A lista é explícita, porque o script só detecta `lint-test`, `segredos` e `vulnerabilidades`. A conta ativa do `gh` conferida é `GustavoQ-Mateus`.
 5. **Tag `v0.1.0`** e release, e o changelog da spec, que eu não alterei, como o handoff pede.
-6. **Vitrine.** Escrevi "entrega no merge do PR" como data da última spec, porque a 0.1.0 só vira `Entregue` no merge.
-7. Os problemas de formatação de fim de linha (CRLF) que o git avisa no Windows são tratados pelo `.gitattributes` com `eol=lf`.
+6. **Lista "Verificação" da spec.** A spec pede que o comando de licenças entre nela, mas eu não posso editar specs. O comando é `uv run python tools/check_licenses.py`, e a orquestradora precisa acrescentá-lo.
+7. **Vitrine.** Escrevi "entrega no merge do PR" como data da última spec, porque a 0.1.0 só vira `Entregue` no merge.
+8. Os problemas de formatação de fim de linha (CRLF) que o git avisa no Windows são tratados pelo `.gitattributes` com `eol=lf`.
