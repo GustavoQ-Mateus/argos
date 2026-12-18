@@ -10,7 +10,7 @@ A classificação segue a seção 2 do `AGENTS.md`: `Post` vira publicação, `A
 | Spec | Nome | Entrega | Classificação |
 |---|---|---|---|
 | 0.1.0 | Alicerce | Projeto Python em `vision/`, ambiente com um comando, configuração validada, logs estruturados, lint, tipos e testes, teste de arquitetura, CI, registro de experimentos, manifesto de dados e arquivos de projeto aberto | Interno |
-| 0.2.0 | Primeiro veículo encontrado | Teste do CARLA na AWS, um cenário com gabarito, detecção, rastreamento e busca por texto de um SUV com carga no teto, com o veículo destacado no vídeo | Post, idealização |
+| 0.2.0 | Primeiro veículo encontrado | Teste do CARLA na AWS, um cenário com gabarito, detecção, rastreamento e busca por texto de um SUV com carga no teto, com o veículo destacado pelo player sobre o vídeo original, pela ADR 0012 | Post, idealização |
 
 **Etapa 1, busca completa num vídeo**
 
@@ -42,7 +42,7 @@ A classificação segue a seção 2 do `AGENTS.md`: `Post` vira publicação, `A
 
 | Spec | Nome | Entrega | Classificação |
 |---|---|---|---|
-| 1.1.0 | Vídeo real | Teste combinado com o veículo do autor, borrão de placas e rostos na exportação e comparação com a simulação | Post |
+| 1.1.0 | Vídeo real | Teste combinado com o veículo do autor, filmado por câmera parada enquanto ele passa, borrão de placas e rostos na exportação e comparação com a simulação. Nunca câmera presa num veículo em movimento, pela ADR 0012 | Post |
 | 2.0.0 | Câmeras ao vivo | Ingestão em Go, com conexão, reconexão e distribuição de quadros, e eventos no Kafka. É versão principal porque muda a forma de conversar com a visão | Agrupa |
 | 2.1.0 | Acesso e auditoria | Login por OIDC com Keycloak, perfis, permissão em cada operação e trilha de auditoria | Interno |
 | 2.2.0 | Lista de procurados | Vigilância contínua, alertas, acionamento simulado, revisão do prazo de 1 hora e escolha do banco vetorial | Agrupa |
@@ -53,7 +53,7 @@ A classificação segue a seção 2 do `AGENTS.md`: `Post` vira publicação, `A
 | Spec | Nome | Entrega | Classificação |
 |---|---|---|---|
 | 2.4.0 | Assistente | Resumo da ocorrência e respostas só com base nos registros, com avaliação das respostas. Só leitura | Agrupa |
-| 2.5.0 | Nuvem | Demonstração na AWS, criada e destruída por Terraform, com implantação por GitOps e runbook de incidente | Post, etapa 5 |
+| 2.5.0 | Nuvem | Demonstração na AWS, criada e destruída por Terraform, com implantação por GitOps e runbook de incidente. O HLS leva só o vídeo original, e o painel desenha as detecções por cima, pela ADR 0012 | Post, etapa 5 |
 
 **Ainda sem ordem**
 - **Ruas reais do OpenStreetMap**, com PostGIS, no grafo e no mapa.

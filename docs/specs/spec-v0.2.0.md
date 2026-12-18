@@ -3,11 +3,12 @@
 Status: Aprovada
 Classificação: Post, idealização
 Data: 2026-12-17
+Revisada em: 2026-12-18, pela ADR 0012, sem código escrito
 Branch: `feature/primeiro-veiculo`
 Depende de: spec 0.1.0 entregue e cota de GPU liberada na AWS
 
 ## Objetivo
-Encontrar, num vídeo simulado, um SUV com carga no teto a partir de uma frase como "SUV cinza com caixa no teto". O resultado é um vídeo com o veículo destacado e a explicação do que bateu, do que divergiu e do que não foi observado. É o vídeo do post de idealização.
+Encontrar, num vídeo simulado, um SUV com carga no teto a partir de uma frase como "SUV cinza com caixa no teto". O resultado é o vídeo original tocado num player que destaca o veículo e explica o que bateu, o que divergiu e o que não foi observado. A gravação da tela desse player é o vídeo do post de idealização.
 
 A spec também responde cedo ao que pode mudar o resto do projeto: o que o CARLA consegue simular e quanto custa.
 
@@ -70,7 +71,13 @@ O gabarito traz, por quadro, a caixa, a identidade, a parte visível, o modelo, 
 - Vocabulário em português e inglês para tipo, carroceria, cor e carga no teto.
 - Cada característica sai como bateu, divergiu ou não observada, com a confiança e o motivo. Parte do texto não reconhecida é mostrada à parte.
 - A semelhança do texto inteiro só desempata.
-- Comando `argos search "<texto>"`, com a lista de candidatos no terminal e em JSON, e opção de gerar o vídeo com o veículo destacado.
+- Comando `argos search "<texto>"`, com a lista de candidatos no terminal e em JSON, com as caixas e identidades de cada passagem.
+- Comando `argos play`, uma janela local feita com o `tkinter`, da biblioteca padrão do Python. Ela toca o vídeo original e desenha por cima a caixa, a identidade, a confiança e as três comparações, a partir do JSON da busca. Sem dependência nova. Nenhum comando grava a marcação num vídeo, pela ADR 0012.
+- A gravação de tela do `argos play` é o vídeo do post, então ele precisa ficar apresentável:
+  - janela de tamanho fixo, no formato do vídeo;
+  - nenhum elemento de depuração na tela;
+  - fonte legível para quem assiste no celular;
+  - caixa e textos com contraste sobre qualquer fundo do vídeo.
 
 ### 6. Contrato
 `docs/contratos/vision/v1/`, em Protocol Buffers, com as mensagens da ADR 0006 e **todas** as características da visão do produto. Uma característica ainda sem suporte volta como não observada, com esse motivo. O Buf confere estilo e compatibilidade no CI, e o CI falha se os tipos gerados estiverem desatualizados.
@@ -81,7 +88,7 @@ O gabarito traz, por quadro, a caixa, a identidade, a parte visível, o modelo, 
 - Cada execução vai para o MLflow com os campos obrigatórios de geração e de avaliação, e o resumo público entra no repositório em `vision/evaluation-results/`.
 
 ### 8. Divulgação
-- Vídeo curto e GIF em `docs/midia/`, gerados pelo sistema, sem montagem no resultado.
+- Vídeo curto e GIF em `docs/midia/`, gravados da tela do `argos play`, sem montagem no resultado.
 - READMEs com o que o projeto já faz, os números medidos, como repetir e a origem dos modelos.
 - Vitrine e referências atualizadas.
 
@@ -142,7 +149,7 @@ A velocidade também é comparada com os 80 quadros por segundo do MVP, que é o
 | CA-15 | Repetir a avaliação dá a mesma ordem de candidatos e as mesmas métricas de acerto | Duas execuções comparadas |
 | CA-16 | O contrato passa no Buf, e o JSON da busca é válido por ele | CI e teste |
 | CA-17 | Nenhuma placa do gabarito aparece em log, erro, MLflow ou resumo público. Se a T-03 não permitir placa própria, o teste usa uma placa de exemplo na busca | Teste |
-| CA-18 | O vídeo publicado mostra o veículo destacado, a confiança e as três comparações, sem placa que pareça real | Revisão do autor, quadro a quadro |
+| CA-18 | A gravação de tela publicada mostra o player com o veículo destacado, a confiança e as três comparações, sem placa que pareça real. O player cumpre os requisitos de apresentação da seção 5: janela fixa no formato do vídeo, sem elementos de depuração, fonte legível no celular e contraste sobre qualquer fundo. Nenhum arquivo de vídeo gerado pelo Argos tem marcação gravada nos quadros | Revisão do autor, quadro a quadro, e teste que confere que nenhum comando grava vídeo com marcação |
 | CA-19 | O README tem os três avisos, os números com o tamanho da amostra e o caminho do resumo que os comprova | Revisão no PR |
 | CA-20 | A verificação completa passa, e o PR está com todos os checks verdes | Comandos e página do PR |
 
