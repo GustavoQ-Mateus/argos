@@ -159,3 +159,13 @@ def test_blank_data_dir_from_env_file_is_refused_by_name(tmp_path: Path, line: s
         load_settings(root=tmp_path)
 
     assert [problem.variable for problem in error.value.problems] == ["ARGOS_DATA_DIR"]
+
+
+def test_env_file_that_is_not_utf8_is_refused_without_a_traceback(tmp_path: Path) -> None:
+    (tmp_path / ".env").write_bytes(b"ARGOS_LOG_LEVEL=\xff\xfe\x80\n")
+
+    with pytest.raises(ConfigurationError) as error:
+        load_settings(root=tmp_path)
+
+    assert [problem.variable for problem in error.value.problems] == [".env"]
+    assert str(tmp_path) not in str(error.value)

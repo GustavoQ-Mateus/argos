@@ -50,7 +50,11 @@ def ui(
     from argos.platform.experiments.ui import LOCAL_HOST, ui_arguments, ui_environment
 
     data_dir = settings_of(context).data_dir
-    artifacts_directory(data_dir).mkdir(parents=True, exist_ok=True)
+    try:
+        artifacts_directory(data_dir).mkdir(parents=True, exist_ok=True)
+    except OSError as error:
+        structlog.get_logger().error("data_dir_not_writable", error_type=type(error).__name__)
+        raise typer.Exit(FAILURE_EXIT_CODE) from error
     structlog.get_logger().info("experiment_ui_starting", address=f"http://{LOCAL_HOST}:{port}")
     try:
         completed = subprocess.run(ui_arguments(data_dir, port), env=ui_environment(os.environ), check=False)

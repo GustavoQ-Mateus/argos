@@ -48,6 +48,13 @@ def relative_data_path(data_dir: Path, file: Path) -> str:
     return relative.as_posix()
 
 
+def read_hash(file: Path, relative_path: str) -> str:
+    try:
+        return hash_file(file)
+    except OSError as error:
+        raise ManifestError("file_unreadable", f"cannot read: {relative_path}") from error
+
+
 def build_entry(path: str, sha256: str, new_entry: NewEntry, now: Callable[[], datetime]) -> ManifestFile:
     recorded_at = now().astimezone(UTC).replace(microsecond=0).strftime("%Y-%m-%dT%H:%M:%SZ")
     try:
@@ -75,7 +82,7 @@ def add_file(
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
 ) -> ManifestFile:
     path = relative_data_path(data_dir, file)
-    entry = build_entry(path, hash_file(file), new_entry, now)
+    entry = build_entry(path, read_hash(file, path), new_entry, now)
     manifest = read_manifest(manifest_path)
     existing = next((candidate for candidate in manifest.files if candidate.path == path), None)
     if existing is not None and existing.sha256 != entry.sha256:
@@ -88,12 +95,22 @@ def add_file(
     return entry
 
 
+def check_file(file: Path, entry: ManifestFile) -> VerificationProblem | None:
+    try:
+        digest = hash_file(file)
+    except OSError:
+        return VerificationProblem(entry.path, "unreadable")
+    return VerificationProblem(entry.path, "changed") if digest != entry.sha256 else None
+
+
 def verify_manifest(manifest: Manifest, data_dir: Path) -> list[VerificationProblem]:
     problems: list[VerificationProblem] = []
     for entry in sorted(manifest.files, key=lambda candidate: candidate.path):
         file = data_dir / entry.path
         if not file.is_file():
             problems.append(VerificationProblem(entry.path, "missing"))
-        elif hash_file(file) != entry.sha256:
-            problems.append(VerificationProblem(entry.path, "changed"))
+        else:
+            problem = check_file(file, entry)
+            if problem is not None:
+                problems.append(problem)
     return problems

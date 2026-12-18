@@ -7,6 +7,7 @@ from pydantic import ValidationError, field_validator
 from pydantic_settings import BaseSettings, DotEnvSettingsSource, SettingsConfigDict
 
 ENV_PREFIX = "ARGOS_"
+ENV_FILE_NAME = ".env"
 REPOSITORY_ROOT = Path(__file__).resolve().parents[4]
 DEFAULT_DATA_DIR = Path("data")
 LOG_LEVELS = ("DEBUG", "INFO", "WARNING", "ERROR")
@@ -45,7 +46,7 @@ def known_variables() -> set[str]:
 
 def unknown_variables(root: Path) -> list[ConfigurationProblem]:
     known = known_variables()
-    env_file = DotEnvSettingsSource(Settings, env_file=root / ".env", env_file_encoding="utf-8")
+    env_file = DotEnvSettingsSource(Settings, env_file=root / ENV_FILE_NAME, env_file_encoding="utf-8")
     names = {name.upper() for name in [*os.environ, *env_file.env_vars]}
     return [
         ConfigurationProblem(name, "unknown variable")
@@ -82,12 +83,16 @@ def data_dir_problem(data_dir: Path) -> ConfigurationProblem | None:
 
 
 def load_settings(root: Path = REPOSITORY_ROOT) -> Settings:
-    problems = unknown_variables(root)
+    problems: list[ConfigurationProblem] = []
     settings: Settings | None = None
     try:
-        settings = Settings(_env_file=root / ".env", _env_file_encoding="utf-8")  # pyright: ignore[reportCallIssue]
+        problems = unknown_variables(root)
+        settings = Settings(_env_file=root / ENV_FILE_NAME, _env_file_encoding="utf-8")  # pyright: ignore[reportCallIssue]
     except ValidationError as error:
         problems.extend(problems_from_validation(error))
+    except (UnicodeDecodeError, OSError) as error:
+        problem = ConfigurationProblem(ENV_FILE_NAME, "cannot be read as UTF-8 text")
+        raise ConfigurationError((problem,)) from error
     if settings is not None:
         data_dir = settings.data_dir if settings.data_dir.is_absolute() else root / settings.data_dir
         settings = settings.model_copy(update={"data_dir": data_dir})

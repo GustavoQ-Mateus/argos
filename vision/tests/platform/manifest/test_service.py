@@ -1,4 +1,5 @@
 import json
+import stat
 from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
@@ -207,3 +208,43 @@ def test_invalid_manifest_file_is_reported_as_manifest_error(tmp_path: Path) -> 
         read_manifest(path)
 
     assert error.value.code == "manifest_invalid"
+
+
+def refuse_to_read(_path: Path) -> str:
+    raise PermissionError("locked")
+
+
+def test_add_reports_an_unreadable_file_with_a_stable_code(
+    manifest_path: Path, data_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("argos.platform.manifest.service.hash_file", refuse_to_read)
+
+    with pytest.raises(ManifestError) as error:
+        register(manifest_path, data_dir, data_dir / "videos" / "a.bin")
+
+    assert error.value.code == "file_unreadable"
+    assert str(data_dir) not in error.value.message
+
+
+def test_add_reports_a_manifest_that_cannot_be_written_with_a_stable_code(manifest_path: Path, data_dir: Path) -> None:
+    manifest_path.chmod(stat.S_IREAD)
+
+    try:
+        with pytest.raises(ManifestError) as error:
+            register(manifest_path, data_dir, data_dir / "videos" / "a.bin")
+    finally:
+        manifest_path.chmod(stat.S_IREAD | stat.S_IWRITE)
+
+    assert error.value.code == "manifest_not_writable"
+    assert str(manifest_path.parent) not in error.value.message
+
+
+def test_verify_reports_an_unreadable_file_as_a_problem(
+    manifest_path: Path, data_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    register(manifest_path, data_dir, data_dir / "videos" / "a.bin")
+    monkeypatch.setattr("argos.platform.manifest.service.hash_file", refuse_to_read)
+
+    problems = verify_manifest(read_manifest(manifest_path), data_dir)
+
+    assert problems == [VerificationProblem("videos/a.bin", "unreadable")]

@@ -20,4 +20,7 @@ def read_manifest(path: Path = DEFAULT_MANIFEST_PATH) -> Manifest:
 
 def write_manifest(manifest: Manifest, path: Path = DEFAULT_MANIFEST_PATH) -> None:
     text = json.dumps(manifest.sorted_document(), indent=JSON_INDENT, sort_keys=True, ensure_ascii=False)
-    path.write_bytes((text + "\n").encode("utf-8"))
+    try:
+        path.write_bytes((text + "\n").encode("utf-8"))
+    except OSError as error:
+        raise ManifestError("manifest_not_writable", f"manifest file cannot be written: {path.name}") from error
