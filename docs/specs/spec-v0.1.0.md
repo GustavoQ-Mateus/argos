@@ -180,8 +180,9 @@ uv run pyright
 uv run pytest --cov
 uv run argos experiment smoke --seed 7
 uv run argos data verify
+uv run python tools/check_licenses.py
 ```
-O comando de licenças é definido na implementação e entra nesta lista e na seção 15 do `AGENTS.md`.
+O comando de licenças foi definido na implementação e também está na seção 15 do `AGENTS.md`.
 
 ## Ações do autor
 1. Antes do PR: ligar o relato privado de vulnerabilidades no GitHub, em Settings, Security.
@@ -190,4 +191,43 @@ O comando de licenças é definido na implementação e entra nesta lista e na s
 4. Criar a tag `v0.1.0` e a release, ou autorizar a orquestradora a criar.
 
 ## Changelog
-Preenchido na entrega.
+Implementação de 2026-12-18, pela sessão orquestradora com uma implementadora. Handoff em `docs/handoff-0.1.0-vision.md` e relatório em `docs/relatorio-0.1.0-vision.md`.
+
+### O que entrou
+- `vision/`: projeto `uv` em Python 3.13, contextos `vision`, `matching` e `evaluation` vazios, `platform` com configuração, logs em JSON, registro de experimentos e manifesto de dados, e a linha de comando `argos`.
+- Raiz: `docs/contratos/data-manifest.schema.json`, `ci-python.yml`, jobs de CodeQL no `seguranca.yml`, `.env.example`, `LICENSE`, `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, modelos de issue, READMEs, vitrine, referências, seção 15 do `AGENTS.md` e modelo de ameaças.
+
+### Decisões tomadas na implementação
+- A duração é medida pelo próprio registro e gravada no fim, também numa execução que falha. A recusa do CA-06 vale para os outros campos.
+- `nvidia-smi` instalado que falha ou estoura o tempo recusa a execução. Só a falta do programa grava `none`.
+- `matching` só importa o pacote `argos.vision`, nunca um submódulo dele.
+- Exceções de licença, por par pacote e licença, em `vision/license-exceptions.toml`: `cffi`, `huey`, `skops`, `pillow`, `waitress`, `matplotlib`, `numpy` e `scipy`. A GPL só passa nas bibliotecas do GCC embutidas no `numpy` e no `scipy`, que têm a exceção de uso do GCC.
+- Menções à GPL em componentes embutidos, com licença dupla ou em arquivos de teste, ficam registradas no relatório sem exceção nova, por decisão do autor.
+- `.env.example` criado pelo autor, porque a regra de permissão do Claude Code bloqueia esse arquivo para as sessões.
+
+### Correções da revisão
+Exemplo do `data add` nos READMEs com o caminho certo a partir de `vision/`. Pelo `/code-review`: `ARGOS_DATA_DIR` em branco é recusado; a execução sempre termina no MLflow, mesmo se gravar a duração falhar; o mesmo arquivo com outros metadados é recusado; erro de arquivo e `.env` fora de UTF-8 viram log em JSON com código estável; experimento apagado na tela do MLflow é recusado com aviso.
+
+### Verificação dos critérios
+Windows 11, 257 testes passando, 95% de cobertura.
+
+| Id | Resultado | Evidência |
+|---|---|---|
+| CA-01 | Passou | Clone novo, também com cache do `uv` e Python vazios: `uv sync --locked` e `smoke --seed 7` sem `.env` |
+| CA-02 | Passou | `tests/platform/test_config.py` e `tests/cli/test_startup.py`, com variável vinda do ambiente e do `.env` |
+| CA-03 | Passou | `tests/platform/test_logs.py` e processo real do `smoke`, com cada linha lida como JSON |
+| CA-04 | Passou | `tests/platform/experiments/test_tracker.py`, com MLflow e SQLite reais |
+| CA-05 | Passou | `test_smoke.py` e `test_service.py` |
+| CA-06 | Passou | `test_metadata.py`, um caso por campo, sem nada gravado |
+| CA-07 | Passou | `test_collectors.py` com repositório temporário e tags conferidas em `test_tracker.py` |
+| CA-08 | Passou | `tests/platform/manifest/test_service.py` e `tests/cli/test_data_commands.py`, com validação pelo contrato |
+| CA-09 | Passou | `data verify` aponta o caminho e o motivo de cada problema |
+| CA-10 | Passou | `test_model.py`, com outra ordem de campos, LF e CRLF |
+| CA-11 | Passou | `tests/architecture/test_import_rules.py`: 5 contratos no pacote real, 17 casos proibidos e o caso permitido |
+| CA-12 | Passou | `test_ui.py` e `test_privacy.py`. Conferência manual: só `127.0.0.1` escutando |
+| CA-13 | Passou | `tests/repository/test_tracked_files.py` |
+| CA-14 | Passou | `tests/licenses/test_check_licenses.py` |
+| CA-15 | Passou no Windows. CI pendente | Verificação completa em `vision/`. A parte do CI fecha no PR |
+| CA-16 | Pendente | Fecha no PR e na proteção da `main`, depois do merge |
+| CA-17 | Passou | `tests/repository/test_workflows.py` e busca nos workflows |
+| CA-18 | Passou | Arquivos presentes, READMEs com as mesmas seções e o aviso, nenhum `< >` para preencher. Revisão final no PR |
