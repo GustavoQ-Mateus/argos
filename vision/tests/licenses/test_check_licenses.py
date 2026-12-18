@@ -35,7 +35,6 @@ def package(license_text: str, name: str = "example") -> PackageLicense:
         "MPL-2.0",
         "Mozilla Public License 2.0 (MPL 2.0)",
         "LGPL-3.0-or-later",
-        "MIT OR GPL-2.0-only",
         "BSD-3-Clause AND MIT",
     ],
 )
@@ -55,6 +54,9 @@ def test_licenses_of_the_accepted_list_pass(license_text: str) -> None:
         "Commercial",
         "Creative Commons Attribution-NonCommercial 4.0",
         "MIT AND GPL-2.0-only",
+        "MIT OR GPL-2.0-only",
+        "GNU General Public License v3 (GPLv3); MIT License",
+        "MIT; AGPL-3.0-only",
         "",
     ],
 )
@@ -62,6 +64,13 @@ def test_license_outside_the_list_makes_the_check_fail(license_text: str) -> Non
     violations = check_packages([package(license_text, "culprit")], [])
 
     assert [violation.package for violation in violations] == ["culprit"]
+
+
+def test_long_free_text_never_counts_as_an_accepted_license() -> None:
+    text = "x" * 130 + " or MIT"
+
+    assert is_accepted(text) is False
+    assert [violation.package for violation in check_packages([package(text, "culprit")], [])] == ["culprit"]
 
 
 def test_a_reduced_list_rejects_what_the_full_list_accepts() -> None:
@@ -126,4 +135,6 @@ def test_installed_dependencies_fail_without_the_exceptions_and_the_package_is_n
     empty.write_text("", encoding="utf-8")
 
     assert main(["--exceptions", str(empty)]) == 1
-    assert "numpy" in capsys.readouterr().err
+    reported = {line.split(":")[0] for line in capsys.readouterr().err.splitlines() if ": " in line}
+    expected = {"cffi", "huey", "matplotlib", "numpy", "pillow", "scipy", "skops"}
+    assert expected <= reported <= expected | {"waitress"}

@@ -21,9 +21,10 @@ ACCEPTED_PATTERNS = (
     r"mpl-2\.0|mozilla public license 2\.0( \(mpl 2\.0\))?",
     r"lgpl-[0-9.]+(-only|-or-later)?|gnu lesser general public license.*",
 )
+COPYLEFT_PATTERN = re.compile(r"(?<![a-z])a?gpl|gnu (affero )?general public license")
 LICENSE_KEY_LENGTH = 120
 DEFAULT_EXCEPTIONS = Path(__file__).resolve().parents[1] / "license-exceptions.toml"
-OR_SEPARATOR = re.compile(r";|\s+or\s+", re.IGNORECASE)
+OR_SEPARATOR = re.compile(r"\s+or\s+", re.IGNORECASE)
 AND_SEPARATOR = re.compile(r"\s+and\s+", re.IGNORECASE)
 NAME_SEPARATORS = re.compile(r"[-_.]+")
 
@@ -53,8 +54,12 @@ def normalize_name(name: str) -> str:
     return NAME_SEPARATORS.sub("-", name).lower()
 
 
+def collapse_whitespace(text: str) -> str:
+    return " ".join(text.split())
+
+
 def license_key(text: str) -> str:
-    return " ".join(text.split())[:LICENSE_KEY_LENGTH]
+    return collapse_whitespace(text)[:LICENSE_KEY_LENGTH]
 
 
 def is_accepted_term(term: str, patterns: Sequence[str]) -> bool:
@@ -63,11 +68,16 @@ def is_accepted_term(term: str, patterns: Sequence[str]) -> bool:
 
 
 def is_accepted(license_text: str, patterns: Sequence[str] = ACCEPTED_PATTERNS) -> bool:
-    for alternative in OR_SEPARATOR.split(license_text):
+    terms = [term for term in license_text.split(";") if len(collapse_whitespace(term)) <= LICENSE_KEY_LENGTH]
+    for alternative in (part for term in terms for part in OR_SEPARATOR.split(term)):
         parts = [part for part in AND_SEPARATOR.split(alternative) if part.strip()]
         if parts and all(is_accepted_term(part, patterns) for part in parts):
             return True
     return False
+
+
+def mentions_copyleft(license_text: str) -> bool:
+    return COPYLEFT_PATTERN.search(license_text.lower()) is not None
 
 
 def find_exception(package: PackageLicense, exceptions: Sequence[LicenseException]) -> LicenseException | None:
@@ -88,7 +98,9 @@ def check_packages(
     for package in packages:
         if find_exception(package, exceptions) is not None:
             continue
-        if not is_accepted(package.license, patterns):
+        if mentions_copyleft(package.license):
+            violations.append(Violation(package.name, package.license, "mentions a GPL or AGPL license"))
+        elif not is_accepted(package.license, patterns):
             violations.append(Violation(package.name, package.license, "license is not in the accepted list"))
     return violations
 
