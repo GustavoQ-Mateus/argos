@@ -1,0 +1,108 @@
+import sqlite3
+from pathlib import Path
+
+import pytest
+from mlflow import MlflowClient
+
+from argos.platform.experiments.metadata import build_metadata
+from argos.platform.experiments.tracker import ExperimentTracker, tracking_uri
+
+from .support import COMMIT, MANIFEST_HASH, complete_collectors
+
+pytestmark = pytest.mark.integration
+
+
+def metadata(dirty: bool = False):
+    return build_metadata("smoke", 7, {"samples": 10}, complete_collectors(git_dirty=lambda: dirty))
+
+
+def client_for(data_dir: Path) -> MlflowClient:
+    return MlflowClient(tracking_uri=tracking_uri(data_dir), registry_uri=tracking_uri(data_dir))
+
+
+def only_run(data_dir: Path):
+    client = client_for(data_dir)
+    experiment = client.get_experiment_by_name("argos")
+    assert experiment is not None
+    [run] = client.search_runs([experiment.experiment_id])
+    return run
+
+
+def test_run_records_every_required_field_in_mlflow(tmp_path: Path) -> None:
+    tracker = ExperimentTracker(tmp_path)
+
+    with tracker.run(metadata()) as run:
+        run.log_metrics({"smoke_mean": 0.5})
+
+    recorded = only_run(tmp_path)
+    assert recorded.info.status == "FINISHED"
+    assert recorded.data.params == {"seed": "7", "samples": "10"}
+    assert recorded.data.tags["argos.run_type"] == "smoke"
+    assert recorded.data.tags["argos.git_commit"] == COMMIT
+    assert recorded.data.tags["argos.git_dirty"] == "false"
+    assert recorded.data.tags["argos.publishable"] == "true"
+    assert recorded.data.tags["argos.python_version"] == "3.13.1"
+    assert recorded.data.tags["argos.library.mlflow"] == "3.18.2"
+    assert recorded.data.tags["argos.library.structlog"] == "26.1.0"
+    assert recorded.data.tags["argos.gpu"] == "none"
+    assert recorded.data.tags["argos.gpu_driver"] == "none"
+    assert recorded.data.tags["argos.data_manifest_sha256"] == MANIFEST_HASH
+    assert recorded.data.metrics["smoke_mean"] == 0.5
+    assert recorded.data.metrics["duration_seconds"] >= 0.0
+
+
+def test_files_live_under_the_data_folder(tmp_path: Path) -> None:
+    with ExperimentTracker(tmp_path).run(metadata()):
+        pass
+
+    recorded = only_run(tmp_path)
+    assert (tmp_path / "mlflow" / "mlflow.db").is_file()
+    assert (tmp_path / "mlflow" / "artifacts").is_dir()
+    assert recorded.info.artifact_uri is not None
+    assert recorded.info.artifact_uri.startswith((tmp_path / "mlflow" / "artifacts").as_uri())
+
+
+def test_nothing_is_created_outside_the_data_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    working = tmp_path / "working"
+    working.mkdir()
+    monkeypatch.chdir(working)
+
+    with ExperimentTracker(tmp_path / "data").run(metadata()):
+        pass
+
+    assert list(working.iterdir()) == []
+
+
+def test_run_with_uncommitted_changes_is_marked_not_publishable(tmp_path: Path) -> None:
+    with ExperimentTracker(tmp_path).run(metadata(dirty=True)):
+        pass
+
+    recorded = only_run(tmp_path)
+    assert recorded.data.tags["argos.git_dirty"] == "true"
+    assert recorded.data.tags["argos.publishable"] == "false"
+    assert recorded.info.status == "FINISHED"
+
+
+def test_failed_run_is_marked_failed_and_still_has_its_duration(tmp_path: Path) -> None:
+    with pytest.raises(RuntimeError, match="boom"), ExperimentTracker(tmp_path).run(metadata()):
+        raise RuntimeError("boom")
+
+    recorded = only_run(tmp_path)
+    assert recorded.info.status == "FAILED"
+    assert recorded.data.metrics["duration_seconds"] >= 0.0
+
+
+def test_run_id_is_exposed_to_the_caller(tmp_path: Path) -> None:
+    with ExperimentTracker(tmp_path).run(metadata()) as run:
+        run_id = run.run_id
+
+    assert only_run(tmp_path).info.run_id == run_id
+
+
+def test_database_is_a_real_sqlite_file(tmp_path: Path) -> None:
+    with ExperimentTracker(tmp_path).run(metadata()):
+        pass
+
+    with sqlite3.connect(tmp_path / "mlflow" / "mlflow.db") as connection:
+        [(count,)] = connection.execute("select count(*) from runs").fetchall()
+    assert count == 1
