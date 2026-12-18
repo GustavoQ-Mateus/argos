@@ -1,0 +1,128 @@
+import argparse
+import json
+import re
+import subprocess
+import sys
+import tomllib
+from collections.abc import Sequence
+from dataclasses import dataclass
+from pathlib import Path
+
+ACCEPTED_PATTERNS = (
+    r"mit( license)?",
+    r"bsd( license)?",
+    r"bsd[- ][23][- ]clause( license)?",
+    r"(new|simplified) bsd license",
+    r"apache([- ]software license|[- ]2\.0| license,? version 2\.0)?",
+    r"apache[- ]license 2\.0",
+    r"isc( license( \(iscl\))?)?",
+    r"zlib( license)?",
+    r"psf([- ]2\.0)?|python software foundation license",
+    r"mpl-2\.0|mozilla public license 2\.0( \(mpl 2\.0\))?",
+    r"lgpl-[0-9.]+(-only|-or-later)?|gnu lesser general public license.*",
+)
+LICENSE_KEY_LENGTH = 120
+DEFAULT_EXCEPTIONS = Path(__file__).resolve().parents[1] / "license-exceptions.toml"
+OR_SEPARATOR = re.compile(r";|\s+or\s+", re.IGNORECASE)
+AND_SEPARATOR = re.compile(r"\s+and\s+", re.IGNORECASE)
+NAME_SEPARATORS = re.compile(r"[-_.]+")
+
+
+@dataclass(frozen=True, slots=True)
+class PackageLicense:
+    name: str
+    version: str
+    license: str
+
+
+@dataclass(frozen=True, slots=True)
+class LicenseException:
+    package: str
+    license: str
+    reason: str
+
+
+@dataclass(frozen=True, slots=True)
+class Violation:
+    package: str
+    license: str
+    cause: str
+
+
+def normalize_name(name: str) -> str:
+    return NAME_SEPARATORS.sub("-", name).lower()
+
+
+def license_key(text: str) -> str:
+    return " ".join(text.split())[:LICENSE_KEY_LENGTH]
+
+
+def is_accepted_term(term: str, patterns: Sequence[str]) -> bool:
+    cleaned = term.strip().lower()
+    return any(re.fullmatch(pattern, cleaned) for pattern in patterns)
+
+
+def is_accepted(license_text: str, patterns: Sequence[str] = ACCEPTED_PATTERNS) -> bool:
+    for alternative in OR_SEPARATOR.split(license_text):
+        parts = [part for part in AND_SEPARATOR.split(alternative) if part.strip()]
+        if parts and all(is_accepted_term(part, patterns) for part in parts):
+            return True
+    return False
+
+
+def find_exception(package: PackageLicense, exceptions: Sequence[LicenseException]) -> LicenseException | None:
+    for exception in exceptions:
+        if normalize_name(exception.package) == normalize_name(package.name) and license_key(
+            exception.license
+        ) == license_key(package.license):
+            return exception
+    return None
+
+
+def check_packages(
+    packages: Sequence[PackageLicense],
+    exceptions: Sequence[LicenseException],
+    patterns: Sequence[str] = ACCEPTED_PATTERNS,
+) -> list[Violation]:
+    violations: list[Violation] = []
+    for package in packages:
+        if find_exception(package, exceptions) is not None:
+            continue
+        if not is_accepted(package.license, patterns):
+            violations.append(Violation(package.name, package.license, "license is not in the accepted list"))
+    return violations
+
+
+def load_exceptions(path: Path) -> list[LicenseException]:
+    document = tomllib.loads(path.read_text(encoding="utf-8"))
+    return [
+        LicenseException(entry["package"], entry["license"], entry["reason"]) for entry in document.get("exception", [])
+    ]
+
+
+def installed_packages() -> list[PackageLicense]:
+    completed = subprocess.run(
+        [sys.executable, "-m", "piplicenses", "--from=mixed", "--format=json"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return [PackageLicense(item["Name"], item["Version"], item["License"]) for item in json.loads(completed.stdout)]
+
+
+def main(arguments: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Checks dependency licenses against ADR 0003")
+    parser.add_argument("--exceptions", type=Path, default=DEFAULT_EXCEPTIONS)
+    options = parser.parse_args(arguments)
+    violations = check_packages(installed_packages(), load_exceptions(options.exceptions))
+    for violation in violations:
+        print(f"{violation.package}: {violation.cause}: {violation.license!r}", file=sys.stderr)
+    if violations:
+        print(f"{len(violations)} dependency license problem(s)", file=sys.stderr)
+        return 1
+    print("all dependency licenses are accepted")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

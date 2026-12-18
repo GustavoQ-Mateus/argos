@@ -46,6 +46,7 @@ pythonVersion = "3.13"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 addopts = "--strict-markers --import-mode=importlib"
 markers = [
     "integration: uses MLflow with a real SQLite file",
