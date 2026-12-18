@@ -106,6 +106,7 @@ Três, cada uma numa linha só, porque a biblioteca não tem tipos suficientes:
 - **Logs.** (Detalhe do CA-03.) O MLflow instala um formato de log em texto próprio, que quebraria o CA-03. O processo da linha de comando define `MLFLOW_CONFIGURE_LOGGING=false`, e os logs da biblioteca passam pelo mesmo JSON. O servidor da tela, que é outro processo, mantém os logs dele. As variáveis do MLflow são definidas quando `argos.platform.experiments` é importado, antes do `import mlflow`. Exceções em log viram só `error_type`, sem mensagem nem traceback, e o diretório pessoal é trocado por `~`.
 - **Tela do MLflow** com `--no-serve-artifacts --default-artifact-root`, para não criar `mlartifacts/` e não abrir o proxy de artefatos.
 - **`data add`** lê o caminho a partir da pasta onde o comando roda. Dentro de `vision/`, é `../data/<arquivo>`.
+- **Exemplo do `data add` nos READMEs** dizia `data/<arquivo>` e falhava a partir de `vision/`. Corrigido para `../data/<arquivo>`, sem mudar o comando, e todos os comandos das seções Run e Verify foram rodados literalmente a partir de `vision/`.
 - **Execução sem alteração.** Arquivo novo não rastreado conta como alteração sem commit.
 - **Testes** usam `--import-mode=importlib` e `pythonpath = ["."]`, para a pasta `tests/platform` não esconder o módulo `platform` da biblioteca padrão.
 - **Marcador `e2e`** registrado, mas ainda sem teste, porque o hook `Stop` já o menciona.
