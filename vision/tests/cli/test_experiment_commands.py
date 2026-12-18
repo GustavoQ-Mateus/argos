@@ -6,12 +6,14 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from mlflow import MlflowClient
 from tests.platform.experiments.support import complete_collectors
 from typer.testing import CliRunner
 
 from argos.cli import experiment_commands
 from argos.cli.main import app
 from argos.platform.experiments.collectors import Collectors
+from argos.platform.experiments.tracker import tracking_uri
 
 runner = CliRunner()
 
@@ -55,6 +57,26 @@ def test_smoke_is_refused_when_a_required_field_is_missing_and_nothing_is_writte
     refusal = next(entry for entry in lines(result.stderr) if entry["event"] == "experiment_refused")
     assert refusal["fields"] == ["git_commit"]
     assert not (project / "data").exists()
+
+
+@pytest.mark.integration
+def test_smoke_with_a_deleted_experiment_is_refused_with_a_clear_event(
+    project: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    use_collectors(monkeypatch, complete_collectors())
+    assert runner.invoke(app, ["experiment", "smoke", "--seed", "7"]).exit_code == 0
+    uri = tracking_uri(project / "data")
+    client = MlflowClient(tracking_uri=uri, registry_uri=uri)
+    experiment = client.get_experiment_by_name("argos")
+    assert experiment is not None
+    client.delete_experiment(experiment.experiment_id)
+
+    result = runner.invoke(app, ["experiment", "smoke", "--seed", "8"])
+
+    assert result.exit_code == 1
+    refusal = next(entry for entry in lines(result.stderr) if entry["event"] == "experiment_deleted")
+    assert "restore" in refusal["detail"]
+    assert "Traceback" not in result.stderr + result.stdout
 
 
 def test_ui_starts_mlflow_only_on_the_local_address_without_usage_tracking(

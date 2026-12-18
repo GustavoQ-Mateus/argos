@@ -8,7 +8,7 @@ from mlflow import MlflowClient
 from mlflow.exceptions import MlflowException
 
 from argos.platform.experiments.metadata import build_metadata
-from argos.platform.experiments.tracker import ExperimentTracker, tracking_uri
+from argos.platform.experiments.tracker import ExperimentDeletedError, ExperimentTracker, tracking_uri
 
 from .support import COMMIT, MANIFEST_HASH, complete_collectors
 
@@ -137,6 +137,23 @@ def test_failing_duration_after_a_good_run_is_reported_and_the_run_is_marked_fai
         pass
 
     assert only_run(tmp_path).info.status == "FAILED"
+
+
+def test_deleted_experiment_is_refused_before_a_run_is_created_and_is_not_restored(tmp_path: Path) -> None:
+    with ExperimentTracker(tmp_path).run(metadata()):
+        pass
+    client = client_for(tmp_path)
+    experiment = client.get_experiment_by_name("argos")
+    assert experiment is not None
+    client.delete_experiment(experiment.experiment_id)
+
+    with pytest.raises(ExperimentDeletedError), ExperimentTracker(tmp_path).run(metadata()):
+        pytest.fail("the run body must not start")
+
+    deleted = client.get_experiment(experiment.experiment_id)
+    assert deleted.lifecycle_stage == "deleted"
+    client.restore_experiment(experiment.experiment_id)
+    assert len(client.search_runs([experiment.experiment_id])) == 1
 
 
 def test_run_id_is_exposed_to_the_caller(tmp_path: Path) -> None:

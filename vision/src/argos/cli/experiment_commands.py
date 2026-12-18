@@ -27,13 +27,16 @@ def smoke(
 ) -> None:
     from argos.platform.experiments.metadata import MissingRequiredFieldsError
     from argos.platform.experiments.service import execute_smoke
-    from argos.platform.experiments.tracker import ExperimentTracker
+    from argos.platform.experiments.tracker import ExperimentDeletedError, ExperimentTracker
 
     logger = structlog.get_logger()
     try:
         run_id = execute_smoke(seed, ExperimentTracker(settings_of(context).data_dir), build_collectors())
     except MissingRequiredFieldsError as error:
         logger.error("experiment_refused", fields=list(error.fields))
+        raise typer.Exit(FAILURE_EXIT_CODE) from error
+    except ExperimentDeletedError as error:
+        logger.error("experiment_deleted", detail=str(error))
         raise typer.Exit(FAILURE_EXIT_CODE) from error
     except Exception as error:
         logger.error("experiment_failed", error_type=type(error).__name__)

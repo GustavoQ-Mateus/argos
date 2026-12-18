@@ -18,7 +18,13 @@ ARTIFACTS_DIRECTORY = "artifacts"
 DURATION_METRIC = "duration_seconds"
 FINISHED = "FINISHED"
 FAILED = "FAILED"
+DELETED = "deleted"
 MILLISECONDS_PER_SECOND = 1000
+
+
+class ExperimentDeletedError(Exception):
+    def __init__(self) -> None:
+        super().__init__(f"the experiment {EXPERIMENT_NAME} was deleted and must be restored in the MLflow screen")
 
 
 def mlflow_directory(data_dir: Path) -> Path:
@@ -104,6 +110,8 @@ class ExperimentTracker:
 
     def _experiment_id(self, client: MlflowClient) -> str:
         existing = client.get_experiment_by_name(EXPERIMENT_NAME)
+        if existing is not None and existing.lifecycle_stage == DELETED:
+            raise ExperimentDeletedError
         if existing is not None:
             return existing.experiment_id
         return client.create_experiment(EXPERIMENT_NAME, artifact_location=artifacts_directory(self._data_dir).as_uri())
