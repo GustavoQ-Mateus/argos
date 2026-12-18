@@ -209,7 +209,7 @@ TypeScript
 
 ## 15. Verificação
 Antes de commitar, a partir de cada pasta:
-- <comandos de lint, formatação, build e teste de cada parte>
+- `vision/`: `uv sync --locked`, `uv run ruff format --check .`, `uv run ruff check .`, `uv run pyright`, `uv run pytest --cov` e `uv run python tools/check_licenses.py`
 
 Antes de abrir PR, no estado final da branch, depois de `git merge origin/main`:
 - A verificação completa acima.

@@ -83,19 +83,19 @@ O risco combina chance e impacto. A coluna "Entra em" diz quando a mitigação p
 ### Código, dependências e modelos
 | Id | STRIDE | Ameaça | Risco | Mitigação | Entra em |
 |---|---|---|---|---|---|
-| C-01 | Adulteração | Pacote, imagem ou ação do CI malicioso | Alto | Versões fixadas, lockfile, imagens por hash, ações por SHA, Trivy e Renovate | 0.1.0 |
+| C-01 | Adulteração | Pacote, imagem ou ação do CI malicioso | Alto | Versões fixadas, lockfile, imagens por hash, ações por SHA, Trivy e Renovate. **Feito na 0.1.0:** versões exatas em `vision/pyproject.toml` e `vision/uv.lock`, ações por SHA e imagem do gitleaks por hash em `.github/workflows/`, verificados por `vision/tests/repository/test_workflows.py`, Trivy no job `vulnerabilidades` e licenças das dependências por `vision/tools/check_licenses.py` | 0.1.0 |
 | C-02 | Elevação | Arquivo de modelo executa código ao ser aberto | Alto | Hash conferido antes de abrir e preferência por `safetensors` e ONNX | 0.2.0 |
 | C-03 | Adulteração | Dataset de terceiro com imagens erradas ou licença trocada | Médio | Conferência da ADR 0007 e manifesto com hash | Etapa 1 |
 | C-04 | Elevação | Vídeo ou foto malformado explora o leitor de mídia | Médio | Tipo, tamanho e duração limitados, decodificador atualizado e tempo máximo de leitura | 0.2.0 no vídeo, etapa 2 na foto |
-| C-05 | Elevação | PR externo altera o CI para ganhar acesso | Médio | Sem `pull_request_target`, permissões mínimas e proteção da `main` | 0.1.0 |
-| C-06 | Divulgação | Segredo enviado ao repositório | Alto | gitleaks no CI, hooks locais e `.env` fora do git | 0.1.0 |
-| C-07 | Repúdio | Número divulgado sem origem, ou medido com dado do treino | Alto | Campos obrigatórios, recusa de treino com cenário de avaliação e resumo no repositório, pela ADR 0009 | 0.1.0 |
+| C-05 | Elevação | PR externo altera o CI para ganhar acesso | Médio | Sem `pull_request_target`, permissões mínimas e proteção da `main`. **Feito na 0.1.0:** permissões vazias no workflow e `contents: read` por job, `security-events: write` só nos jobs do CodeQL, checkout sem credencial guardada e tempo máximo em todo job, verificados por `vision/tests/repository/test_workflows.py`. A proteção da `main` é configurada depois do merge com `scripts/configurar-repo.sh` | 0.1.0 |
+| C-06 | Divulgação | Segredo enviado ao repositório | Alto | gitleaks no CI, hooks locais e `.env` fora do git. **Feito na 0.1.0:** job `segredos` com a imagem do gitleaks por hash, `.env` no `.gitignore` e `.env.example` só com variáveis documentadas, sem valor secreto | 0.1.0 |
+| C-07 | Repúdio | Número divulgado sem origem, ou medido com dado do treino | Alto | Campos obrigatórios, recusa de treino com cenário de avaliação e resumo no repositório, pela ADR 0009. **Momentos:** 0.1.0, campos obrigatórios e marca de não publicável (`vision/src/argos/platform/experiments/metadata.py`, testes em `vision/tests/platform/experiments/test_metadata.py` e `test_tracker.py`) e manifesto com hash (`vision/src/argos/platform/manifest/`); 0.2.0, resumo público da avaliação; 0.3.0, recusa de treino com cenário de avaliação | 0.1.0, 0.2.0 e 0.3.0 |
 | C-08 | Adulteração | Modelo publicado é trocado | Médio | Hash na ficha e no repositório. Conta do Hugging Face com autenticação em duas etapas | Etapa 1 |
 
 ### Serviços na máquina local
 | Id | STRIDE | Ameaça | Risco | Mitigação | Entra em |
 |---|---|---|---|---|---|
-| L-01 | Divulgação | Outro aparelho da rede acessa painel, API, visão, banco ou MLflow | Médio | Todos escutam só em `127.0.0.1` | 0.1.0 e etapa 3 |
+| L-01 | Divulgação | Outro aparelho da rede acessa painel, API, visão, banco ou MLflow | Médio | Todos escutam só em `127.0.0.1`. **Feito na 0.1.0 para o MLflow:** `vision/src/argos/platform/experiments/ui.py`, com `--host 127.0.0.1` e sem desligar o middleware de segurança, testado em `vision/tests/platform/experiments/test_ui.py` e `vision/tests/cli/test_experiment_commands.py` | 0.1.0 e etapa 3 |
 | L-02 | Falsificação | Um site aberto no navegador do autor envia comandos à API local | Médio | API confere origem e endereço pedidos, sem CORS aberto, e exige JSON | Etapa 3 |
 | L-03 | Adulteração | Texto da denúncia injeta código na tela ou no banco | Médio | Validação na entrada, consultas parametrizadas e texto sempre escapado | Etapa 3 |
 | L-04 | Negação | Vídeo longo ou muitas buscas esgotam memória ou disco | Baixo | Limites de tamanho, fila e duração | 0.2.0 |
