@@ -30,7 +30,7 @@ Dentro de `vision/`:
 ```
 uv run argos experiment smoke --seed 7
 uv run argos experiment ui
-uv run argos data add data/<arquivo> --origin "<de onde veio>" --license "<licença>"
+uv run argos data add ../data/<arquivo> --origin "<de onde veio>" --license "<licença>"
 uv run argos data verify
 ```
 O `experiment ui` abre a tela do MLflow só em `127.0.0.1`. Os arquivos e registros ficam na pasta de dados, que o git ignora.
