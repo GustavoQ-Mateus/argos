@@ -118,7 +118,7 @@ Para o MVP fechar:
 O conjunto de avaliação é fixado antes da primeira medição e nunca entra no treino. Se uma meta precisar mudar, ela muda numa versão nova da spec, antes da avaliação, com o motivo registrado.
 
 ### Validação complementar em vídeo real
-O autor grava uma simulação com o próprio veículo para ver como o sistema se comporta fora do CARLA. É um teste combinado, sem denúncia nem investigação de verdade, e não conta nas metas do MVP. O vídeo original fica fora do repositório. O que for publicado desse vídeo sai com todas as placas e rostos cobertos, inclusive a placa do autor.
+O autor grava uma simulação com o próprio veículo para ver como o sistema se comporta fora do CARLA. A câmera fica parada, filmando o carro passar, e nunca presa num veículo em movimento, pela ADR 0012. É um teste combinado, sem denúncia nem investigação de verdade, e não conta nas metas do MVP. O vídeo original fica fora do repositório. O que for publicado desse vídeo sai com todas as placas e rostos cobertos, inclusive a placa do autor.
 
 ## Vigilância contínua
 Entra na etapa 4. O veículo procurado fica numa lista, e cada passagem por uma câmera é comparada com ela, pela placa e pelas características. Se bater, o operador recebe um alerta e confirma ou descarta. Só depois da confirmação ele pode acionar o departamento, e esse acionamento é simulado na tela.
