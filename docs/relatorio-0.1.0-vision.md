@@ -15,7 +15,7 @@ Ajustes passados pela orquestradora:
 - A duração é medida pelo próprio registro e gravada no fim, também quando a execução falha. A recusa do CA-06 vale para todos os outros campos.
 
 ## Critérios de aceite
-Comandos a partir de `vision/`, salvo indicação. A suíte inteira tem 232 testes, e todos passaram. Sem os 14 de integração, que o hook `Stop` pula, são 218.
+Comandos a partir de `vision/`, salvo indicação. A suíte inteira tem 257 testes, e todos passaram, com 95% de cobertura. Sem os 18 de integração, que o hook `Stop` pula, são 239.
 
 | Id | Resultado | Como foi verificado |
 |---|---|---|
@@ -33,7 +33,7 @@ Comandos a partir de `vision/`, salvo indicação. A suíte inteira tem 232 test
 | CA-12 | Verificado | `test_ui.py`, `test_privacy.py` e `test_experiment_commands.py` conferem os argumentos (`--host 127.0.0.1`) e as variáveis, em processo sem `CI`. Conferência manual: `uv run argos experiment ui --port 5057` abriu, `/health` respondeu 200 em `127.0.0.1`, e `Get-NetTCPConnection` mostrou um único `Listen`, em `127.0.0.1`. Encerrei a árvore de processos que abri |
 | CA-13 | Verificado | `tests/repository/test_tracked_files.py`: `git ls-files -- data` vazio e `data/` ignorado em qualquer nível |
 | CA-14 | Verificado | `tests/licenses/test_check_licenses.py`: lista reduzida rejeita o que a completa aceita, GPL, AGPL, UNKNOWN e não comercial falham, inclusive "MIT OR GPL" e "GPL; MIT", e a exceção deixa de valer se a licença muda. Sem o arquivo de exceções, o comando real sai com 1 e nomeia os 8 pacotes esperados (7 no Linux, sem o `waitress`) |
-| CA-15 | Parcial | Windows: `ruff format --check`, `ruff check`, `pyright` (0 erros, strict, inclusive testes) e `pytest --cov` (94% de cobertura) passam. **Falta o CI**, que só roda no PR |
+| CA-15 | Parcial | Windows: `ruff format --check`, `ruff check`, `pyright` (0 erros, strict, inclusive testes) e `pytest --cov` (95% de cobertura) passam. **Falta o CI**, que só roda no PR |
 | CA-16 | Não verificável aqui | Só no PR. Conferi que os ids dos jobs são `lint-test`, `segredos`, `vulnerabilidades`, `codeql-python` e `codeql-actions`, sem `name`, em `test_workflows.py`. O CI não rodou, então não sei se o Trivy acha algo no lockfile |
 | CA-17 | Verificado | `test_workflows.py` e busca nos workflows: toda ação por SHA de 40 caracteres, com a versão em comentário, e a imagem do gitleaks por hash. Nenhum `pull_request_target` |
 | CA-18 | Verificado | Existem `LICENSE`, `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, os três modelos de issue, os dois READMEs com as mesmas 9 seções e o aviso de vigilância, `docs/vitrine.md`, a seção 15 do `AGENTS.md` e `docs/referencias.md`. Sobraram `< >` só como modelo do `pull_request_template.md`, que é o desenho dele, e em `internal/<dominio>` e na frase que descreve o campo, no `AGENTS.md`. Falta a revisão no PR |
@@ -66,6 +66,19 @@ Versões resolvidas pelo `uv` no índice do PyPI e gravadas em `vision/uv.lock`,
 **Documentação.** O Context7 estava sem login, e eu não abri a documentação oficial das versões, como o handoff pede em "Como trabalhar". Li o comportamento no código e na ajuda das próprias versões instaladas: `mlflow ui --help`, a telemetria e a configuração de logs do MLflow, os contratos do `import-linter` e a validação de `format` do `jsonschema`. As páginas da tabela são a referência de cada pacote, não prova de que eu as li.
 
 Ações do CI, conferidas no repositório oficial pela API do GitHub em 2026-12-18: `actions/checkout` v4.4.0 (`11d5960a...`), `astral-sh/setup-uv` v10.4.2 (`36300bab...`), `github/codeql-action` v4.39.7 (`536ab0cf...`, tag anotada seguida até o commit) e `aquasecurity/trivy-action` v0.36.0 (`ed142fd0...`, idem). A imagem `ghcr.io/gitleaks/gitleaks` v8.30.1 usa o digest do índice multiarquitetura, lido do registro. Mantive a linha v4 do checkout, que já era a usada. Há versões mais novas, como a v7.0.1, que o Renovate vai propor.
+
+## Correções do /code-review
+Cinco correções, cada uma em um commit, com o teste que reproduz escrito antes do código. Nada do que a orquestradora mandou deixar como está foi mexido: o `nvidia-smi` com erro continua recusando a execução, e o `redact_home` ficou igual.
+
+| # | Problema | Correção | Commit |
+|---|---|---|---|
+| 1 | `ARGOS_DATA_DIR` vazio ou só com espaços, no ambiente ou no `.env`, virava a raiz do repositório | Valor em branco é recusado como inválido, com o nome da variável (`test_config.py`, 6 casos) | `cc3582f` |
+| 2 | Se a gravação da duração falhasse, `set_terminated` não rodava, a execução ficava `RUNNING` e o erro original era trocado | O `set_terminated` roda sempre. Com erro no corpo, o erro original segue e a execução fica `FAILED`. Com corpo bom e duração que falha, a execução fica `FAILED` e o erro da duração sobe. O teste injeta a falha só na métrica de duração de uma execução real | `06174ea` |
+| 3 | Mesmo caminho e mesmo hash com outra origem, licença, endereço, cenário, semente ou uso dizia que registrou e não mudava nada | Recusa com o código `path_already_registered_with_other_metadata`. Repetir com tudo igual continua aceito sem mudar nada | `3f3fcef` |
+| 4 | Erro do sistema de arquivos em `data add`, `data verify` e `experiment ui`, e `.env` fora de UTF-8, saíam como traceback | `data add` devolve `file_unreadable` e `manifest_not_writable`, `data verify` marca o arquivo como `unreadable`, `experiment ui` registra `data_dir_not_writable`, e o `.env` ilegível vira `ConfigurationError` com a variável `.env`. Saída de erro diferente de zero, JSON e sem caminho absoluto | `cdd2021` |
+| 5 | Com o experimento `argos` apagado pela tela do MLflow, todo `smoke` falhava | O rastreador recusa antes de criar a execução, com `ExperimentDeletedError`, e a linha de comando registra o evento `experiment_deleted`, que manda restaurar na tela. Nada é restaurado sozinho | `e96cb25` |
+
+Limite do item 4: o arquivo de dados ilegível e a falha de leitura do manifesto são simulados nos testes, porque travar arquivo é diferente no Windows e no Linux. A escrita do manifesto somente leitura, o `.env` fora de UTF-8 e a pasta `mlflow` ocupada por um arquivo são reais.
 
 ## Exceções de licença
 Cada uma está em `vision/license-exceptions.toml`, com o motivo.
