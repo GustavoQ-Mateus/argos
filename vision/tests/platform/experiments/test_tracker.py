@@ -1,8 +1,10 @@
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 import pytest
 from mlflow import MlflowClient
+from mlflow.exceptions import MlflowException
 
 from argos.platform.experiments.metadata import build_metadata
 from argos.platform.experiments.tracker import ExperimentTracker, tracking_uri
@@ -92,6 +94,17 @@ def test_failed_run_is_marked_failed_and_still_has_its_duration(tmp_path: Path) 
     assert recorded.data.metrics["duration_seconds"] >= 0.0
 
 
+def test_run_refused_by_mlflow_while_starting_is_marked_failed_with_its_duration(tmp_path: Path) -> None:
+    refused = build_metadata("smoke", 7, {"bad$name": 1}, complete_collectors())
+
+    with pytest.raises(MlflowException), ExperimentTracker(tmp_path).run(refused):
+        pytest.fail("the run body must not start")
+
+    recorded = only_run(tmp_path)
+    assert recorded.info.status == "FAILED"
+    assert recorded.data.metrics["duration_seconds"] >= 0.0
+
+
 def test_run_id_is_exposed_to_the_caller(tmp_path: Path) -> None:
     with ExperimentTracker(tmp_path).run(metadata()) as run:
         run_id = run.run_id
@@ -103,6 +116,6 @@ def test_database_is_a_real_sqlite_file(tmp_path: Path) -> None:
     with ExperimentTracker(tmp_path).run(metadata()):
         pass
 
-    with sqlite3.connect(tmp_path / "mlflow" / "mlflow.db") as connection:
+    with closing(sqlite3.connect(tmp_path / "mlflow" / "mlflow.db")) as connection:
         [(count,)] = connection.execute("select count(*) from runs").fetchall()
     assert count == 1

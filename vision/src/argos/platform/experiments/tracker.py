@@ -66,13 +66,13 @@ class ExperimentTracker:
     def run(self, metadata: RunMetadata) -> Generator[RunHandle]:
         client = self._open_client()
         run_id = client.create_run(self._experiment_id(client), tags=tags_of(metadata)).info.run_id
-        bind_run_id(run_id)
-        client.log_param(run_id, "seed", metadata.seed)
-        for name, value in metadata.parameters.items():
-            client.log_param(run_id, name, value)
         started = time.perf_counter()
         status = FINISHED
         try:
+            bind_run_id(run_id)
+            client.log_param(run_id, "seed", metadata.seed)
+            for name, value in metadata.parameters.items():
+                client.log_param(run_id, name, value)
             yield RunHandle(run_id, client)
         except BaseException:
             status = FAILED
