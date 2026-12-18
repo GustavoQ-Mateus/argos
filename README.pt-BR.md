@@ -6,7 +6,7 @@ Encontra um veículo denunciado nas câmeras de monitoramento próximas pelas ca
 
 Projeto open source de estudo, sem cliente e sem uso real. Não identifica pessoas. Placas e rostos são cobertos em todo vídeo real publicado, e os vídeos simulados usam placas fictícias.
 
-> **Aviso:** este projeto não deve ser usado para vigilância real. A licença MIT não impede esse uso, então este aviso impede.
+> **Aviso:** este projeto não deve ser usado para vigilância real. Ele não foi feito para isso.
 
 ## O que existe hoje
 - Projeto Python em `vision/`, com os contextos vazios `vision`, `matching` e `evaluation`, o módulo `platform` e a linha de comando `argos`.

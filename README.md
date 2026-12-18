@@ -6,7 +6,7 @@ Finds a reported vehicle across nearby surveillance cameras by its visible featu
 
 Open source study project, with no client and no real-world use. It does not identify people. Plates and faces are covered in every real video that is published, and simulated videos use fictitious plates.
 
-> **Warning:** this project must not be used for real surveillance. The MIT license does not prevent that use, so this notice does.
+> **Warning:** this project must not be used for real surveillance. It was not built for it.
 
 ## What exists today
 - Python project in `vision/`, with the empty contexts `vision`, `matching` and `evaluation`, the `platform` module and the `argos` command line.
