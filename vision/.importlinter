@@ -1,0 +1,74 @@
+[importlinter]
+root_package = argos
+include_external_packages = True
+
+[importlinter:contract:domain-purity]
+name = domain does not import platform, cli, frameworks, network or database libraries
+type = forbidden
+source_modules =
+    argos.vision.domain
+    argos.matching.domain
+    argos.evaluation.domain
+forbidden_modules =
+    argos.platform
+    argos.cli
+    mlflow
+    torch
+    torchvision
+    cv2
+    carla
+    socket
+    ssl
+    http
+    urllib
+    ftplib
+    smtplib
+    requests
+    httpx
+    aiohttp
+    urllib3
+    websockets
+    grpc
+    boto3
+    botocore
+    sqlite3
+    dbm
+    sqlalchemy
+    psycopg
+    redis
+
+[importlinter:contract:no-evaluation]
+name = vision and matching do not import evaluation
+type = forbidden
+source_modules =
+    argos.vision
+    argos.matching
+forbidden_modules =
+    argos.evaluation
+
+[importlinter:contract:vision-not-matching]
+name = vision does not import matching
+type = forbidden
+source_modules =
+    argos.vision
+forbidden_modules =
+    argos.matching
+
+[importlinter:contract:matching-public-vision-only]
+name = matching imports only the public interface of vision
+type = forbidden
+source_modules =
+    argos.matching
+forbidden_modules =
+    argos.vision.*
+allow_indirect_imports = True
+
+[importlinter:contract:no-cli]
+name = no context imports cli
+type = forbidden
+source_modules =
+    argos.vision
+    argos.matching
+    argos.evaluation
+forbidden_modules =
+    argos.cli

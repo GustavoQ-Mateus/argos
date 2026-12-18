@@ -55,3 +55,19 @@ Origem de cada tecnologia, técnica, algoritmo, modelo, dataset e mídia de terc
 | LGPD, Lei 13.709 de 2018 | `docs/seguranca/modelo-de-ameacas.md` e `docs/adr/0011-placa-visivel-e-borrao.md`, privacidade | https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html | Texto público | 2026-12-17 |
 | LINDDUN | `docs/seguranca/modelo-de-ameacas.md`, ameaças de privacidade | https://linddun.org/ | Só consulta | 2026-12-17 |
 | Reconhecimento de imagens borradas e pixeladas | `docs/seguranca/modelo-de-ameacas.md`, regra do borrão | https://arxiv.org/abs/1609.00408 | Só consulta | 2026-12-17 |
+| uv | `vision/`, ambiente, lockfile e versão do Python, spec 0.1.0 | https://docs.astral.sh/uv/ | MIT ou Apache-2.0 | 2026-12-18 |
+| Pydantic | `vision/src/argos/platform/manifest/`, validação do manifesto, spec 0.1.0 | https://docs.pydantic.dev/ | MIT | 2026-12-18 |
+| pydantic-settings | `vision/src/argos/platform/config.py`, configuração validada, spec 0.1.0 | https://docs.pydantic.dev/latest/concepts/pydantic_settings/ | MIT | 2026-12-18 |
+| structlog | `vision/src/argos/platform/logs.py`, logs em JSON, spec 0.1.0 | https://www.structlog.org/ | MIT ou Apache-2.0 | 2026-12-18 |
+| Typer | `vision/src/argos/cli/`, linha de comando, spec 0.1.0 | https://typer.tiangolo.com/ | MIT | 2026-12-18 |
+| Ruff | `vision/pyproject.toml`, formatação e lint, spec 0.1.0 | https://docs.astral.sh/ruff/ | MIT | 2026-12-18 |
+| Pyright | `vision/pyproject.toml`, tipos em modo strict, spec 0.1.0 | https://microsoft.github.io/pyright/ | MIT | 2026-12-18 |
+| pytest e pytest-cov | `vision/tests/`, testes e cobertura, spec 0.1.0 | https://docs.pytest.org/ e https://pytest-cov.readthedocs.io/ | MIT | 2026-12-18 |
+| import-linter | `vision/.importlinter`, teste de arquitetura, spec 0.1.0 | https://import-linter.readthedocs.io/ | BSD-2-Clause | 2026-12-18 |
+| jsonschema | `vision/tests/platform/manifest/`, confere o manifesto contra o contrato, spec 0.1.0 | https://python-jsonschema.readthedocs.io/ | MIT | 2026-12-18 |
+| pip-licenses | `vision/tools/check_licenses.py`, licenças das dependências no CI, spec 0.1.0 | https://github.com/raimon49/pip-licenses | MIT | 2026-12-18 |
+| JSON Schema 2020-12 | `docs/contratos/data-manifest.schema.json`, contrato do manifesto | https://json-schema.org/draft/2020-12 | Só consulta | 2026-12-18 |
+| GitHub Actions: checkout, setup-uv e CodeQL | `.github/workflows/`, CI da spec 0.1.0 | https://github.com/actions/checkout, https://github.com/astral-sh/setup-uv e https://github.com/github/codeql-action | MIT | 2026-12-18 |
+| gitleaks | `.github/workflows/seguranca.yml`, busca de segredos | https://github.com/gitleaks/gitleaks | MIT | 2026-12-18 |
+| Trivy | `.github/workflows/seguranca.yml`, busca de vulnerabilidades | https://github.com/aquasecurity/trivy-action | Apache-2.0 | 2026-12-18 |
+| Contributor Covenant 3.0 | `CODE_OF_CONDUCT.md` | https://www.contributor-covenant.org/version/3/0/ | CC BY-SA 4.0 | 2026-12-18 |

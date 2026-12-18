@@ -1,0 +1,26 @@
+import structlog
+import typer
+
+from argos.cli import experiment_commands, manifest_commands
+from argos.cli.context import settings_of
+from argos.platform.config import REPOSITORY_ROOT, ConfigurationError, load_settings
+from argos.platform.logs import configure_logging
+
+PROJECT_ROOT = REPOSITORY_ROOT
+CONFIGURATION_ERROR_EXIT_CODE = 2
+
+app = typer.Typer(no_args_is_help=True, add_completion=False, help="Argos command line")
+app.add_typer(manifest_commands.app, name="data")
+app.add_typer(experiment_commands.app, name="experiment")
+
+
+@app.callback()
+def start(context: typer.Context) -> None:
+    try:
+        context.obj = load_settings(PROJECT_ROOT)
+    except ConfigurationError as error:
+        configure_logging("INFO")
+        variables = [problem.variable for problem in error.problems]
+        structlog.get_logger().error("configuration_invalid", variables=variables, detail=str(error))
+        raise typer.Exit(CONFIGURATION_ERROR_EXIT_CODE) from error
+    configure_logging(settings_of(context).log_level)

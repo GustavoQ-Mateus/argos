@@ -1,0 +1,58 @@
+[project]
+name = "argos"
+version = "0.1.0"
+description = "Finds a reported vehicle across nearby cameras and follows its path"
+readme = "../README.md"
+license = "MIT"
+requires-python = "==3.13.*"
+dependencies = [
+    "mlflow==3.18.2",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
+    "structlog==26.1.0",
+    "typer==0.29.4",
+]
+
+[project.scripts]
+argos = "argos.cli.main:app"
+
+[dependency-groups]
+dev = [
+    "import-linter==2.18",
+    "jsonschema==4.26.0",
+    "pip-licenses==6.0.2",
+    "pyright==1.1.414",
+    "pytest==9.2.0",
+    "pytest-cov==7.1.0",
+    "ruff==0.17.8",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.14,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+src = ["src", "tests", "tools"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "N", "C4", "PT", "RUF"]
+
+[tool.pyright]
+include = ["src", "tests", "tools"]
+typeCheckingMode = "strict"
+pythonVersion = "3.13"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "--strict-markers --import-mode=importlib"
+markers = [
+    "integration: uses MLflow with a real SQLite file",
+    "e2e: end to end flow",
+]
+
+[tool.coverage.run]
+source = ["argos"]
+branch = true

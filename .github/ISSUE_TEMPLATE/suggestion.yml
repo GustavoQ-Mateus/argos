@@ -1,0 +1,23 @@
+name: Suggestion
+description: An idea for a change or a new feature
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Every change in this project starts from a spec. A suggestion may become one.
+        Do not report vulnerabilities here. Use the private link on the issue chooser page.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is hard or missing today.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Suggestion
+      description: What you would change, and how you would check that it works.
+    validations:
+      required: true
