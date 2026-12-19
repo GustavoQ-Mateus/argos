@@ -3,7 +3,7 @@
 Status: Aprovada
 Classificação: Post, idealização
 Data: 2026-12-17
-Revisada em: 2026-12-18, pela ADR 0012, sem código escrito
+Revisada em: 2026-12-18, pela ADR 0012, e 2026-12-19, pelo papel de acesso à AWS, as duas sem código escrito
 Branch: `feature/primeiro-veiculo`
 Depende de: spec 0.1.0 entregue e cota de GPU liberada na AWS
 
@@ -36,6 +36,7 @@ O resultado entra no changelog com imagens de exemplo em `docs/midia/`.
 ### 2. AWS, em `infra/`
 Conforme a ADR 0008:
 - Terraform com a máquina g6.2xlarge sob demanda, bucket temporário, permissões mínimas, e estado remoto num bucket próprio;
+- um papel da AWS, permanente, que o autor assume a cada sessão para ter credencial temporária. Ele não tem custo e só o usuário do autor pode assumi-lo;
 - imagem oficial do CARLA fixada pelo hash, sem porta aberta para a internet;
 - encerramento automático em 6 horas ou após 30 minutos sem trabalho;
 - alerta de orçamento de US$ 20 por mês, contando o gasto antes de créditos, para um crédito na conta não esconder o consumo;
@@ -136,7 +137,7 @@ A velocidade também é comparada com os 80 quadros por segundo do MVP, que é o
 | CA-02 | O custo aparece antes do `up`, que só segue com confirmação | Teste e execução registrada |
 | CA-03 | A máquina se encerra sozinha por tempo e por ociosidade | Teste real com limites curtos |
 | CA-04 | O `down` recusa apagar se um arquivo não foi baixado ou tem hash diferente | Teste |
-| CA-05 | Depois do `down`, só restam o bucket de estado e o alerta de orçamento | `argos cloud leftovers` |
+| CA-05 | Depois do `down`, só restam o bucket de estado, o alerta de orçamento e o papel de acesso, que não tem custo | `argos cloud leftovers` |
 | CA-06 | O gasto total da spec fica em até US$ 15, com estimado e real no changelog | Console de custos |
 | CA-07 | Cada cenário tem vídeo, gabarito e entrada no manifesto, e cumpre a tabela da seção 3 | Teste que lê os 28 cenários |
 | CA-08 | Nenhum cenário aparece na validação e na avaliação, e o conjunto de avaliação foi fixado em commit anterior à primeira medição | Teste e histórico do git |
