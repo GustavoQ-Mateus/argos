@@ -22,8 +22,8 @@ publish() {
 prepare() {
   set -e
   if ! command -v docker >/dev/null; then
-    apt-get update
-    apt-get install -y docker.io
+    apt-get -o DPkg::Lock::Timeout=600 update
+    apt-get -o DPkg::Lock::Timeout=600 install -y docker.io
   fi
   nvidia-ctk runtime configure --runtime=docker
   systemctl restart docker
@@ -35,7 +35,7 @@ prepare() {
   docker run -d --name carla --network argos --runtime=nvidia \
     -e NVIDIA_VISIBLE_DEVICES=all -e NVIDIA_DRIVER_CAPABILITIES=all \
     "$CARLA_IMAGE" bash CarlaUnreal.sh -RenderOffScreen -nosound
-  docker run --rm -v /opt/argos/vision:/app -v argos-venv:/venv -e UV_PROJECT_ENVIRONMENT=/venv -w /app \
+  docker run --rm -v /opt/argos/vision:/app -v argos-venv:/venv -e UV_PROJECT_ENVIRONMENT=/venv -e UV_PYTHON_DOWNLOADS=never -w /app \
     "$RUNNER_IMAGE" uv sync --locked --only-group carla --no-install-project
 }
 
@@ -50,6 +50,7 @@ record_environment() {
   cat >"$results/environment.json" <<EOF
 {
   "machine_image_id": "$ARGOS_IMAGE_ID",
+  "bundle_sha256": "$ARGOS_BUNDLE_SHA256",
   "carla_image": "$CARLA_IMAGE",
   "runner_image": "$RUNNER_IMAGE",
   "gpu": "$(nvidia-smi --query-gpu=name,driver_version --format=csv,noheader | head -1)",

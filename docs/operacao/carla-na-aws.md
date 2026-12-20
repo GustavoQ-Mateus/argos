@@ -107,7 +107,7 @@ O desligamento apaga a máquina e o disco.
 
 | Limite | Regra |
 |---|---|
-| Tempo | 6 horas por padrão, contadas do início da máquina. Um temporizador desliga e avisa o motivo no bucket. Um segundo desligamento agendado, 5 minutos depois, cobre uma falha do primeiro |
+| Tempo | 6 horas por padrão, contadas do início da máquina. Um temporizador desliga e avisa o motivo no bucket. Um segundo desligamento, agendado antes de qualquer outro passo para 5 minutos depois, cobre uma falha do primeiro ou do preparo |
 | Ociosidade | 30 minutos por padrão sem trabalho. Há trabalho enquanto o preparo e os testes rodam, porque seguram uma trava, ou enquanto há uma sessão do Session Manager aberta, pelo processo `ssm-session-worker`. A conferência é feita a cada minuto |
 
 O motivo e o horário ficam em `logs/shutdown.json`. Os horários de criação e de encerramento, sem id de máquina:

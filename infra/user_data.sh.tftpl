@@ -2,6 +2,9 @@
 set -euo pipefail
 exec >>/var/log/argos.log 2>&1
 
+# Backstop first: whatever fails below, the machine still ends.
+shutdown -h +$((${max_minutes} + 5))
+
 install -d /etc/argos /run/argos /opt/argos
 
 cat >/etc/argos/session.env <<'EOF'
@@ -11,6 +14,7 @@ ARGOS_MAX_MINUTES=${max_minutes}
 ARGOS_IDLE_MINUTES=${idle_minutes}
 ARGOS_RUN=${run_tests}
 ARGOS_IMAGE_ID=${image_id}
+ARGOS_BUNDLE_SHA256=${bundle_sha256}
 EOF
 
 cat >/usr/local/sbin/argos-upload <<'EOF'
@@ -53,12 +57,11 @@ chmod 755 /usr/local/sbin/argos-upload /usr/local/sbin/argos-shutdown /usr/local
 exec 9>/run/argos/work.lock
 flock 9
 systemd-run --unit=argos-max --on-active=${max_minutes}min /usr/local/sbin/argos-shutdown max_time
-shutdown -h +$((${max_minutes} + 5))
 systemd-run --unit=argos-idle --on-active=60 --on-unit-active=60 --timer-property=AccuracySec=5 /usr/local/sbin/argos-idle-check
 
 if ! command -v aws >/dev/null; then
-  apt-get update
-  apt-get install -y unzip
+  apt-get -o DPkg::Lock::Timeout=600 update
+  apt-get -o DPkg::Lock::Timeout=600 install -y unzip
   curl -fsSL -o /tmp/awscli.zip "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-${aws_cli_version}.zip"
   unzip -q /tmp/awscli.zip -d /tmp/awscli
   /tmp/awscli/aws/install
