@@ -1,6 +1,6 @@
 # Relatório da spec 0.2.0, parte 1: CARLA e AWS
 
-Situação: em andamento. A infraestrutura e os comandos estão prontos e testados sem a nuvem. Nada foi criado na AWS, e os testes no CARLA aguardam a primeira sessão.
+Situação: em andamento. A sessão 1, o teste de fumaça, rodou de ponta a ponta na AWS. Os testes T-01 a T-06 aguardam as próximas sessões.
 
 ## Testes no CARLA
 | Teste | Medida | Resultado | Passou | Evidência |
@@ -13,7 +13,7 @@ Situação: em andamento. A infraestrutura e os comandos estão prontos e testad
 | T-06 | aguardando sessão na AWS | aguardando sessão na AWS | aguardando sessão na AWS | aguardando sessão na AWS |
 
 Situação dos programas:
-- **Teste de fumaça** (`smoke`): pronto. Sobe o CARLA sem tela, grava um quadro e lista o catálogo. Nunca rodou numa máquina real.
+- **Teste de fumaça** (`smoke`): passou na sessão 1. Sobe o CARLA sem tela, grava um quadro e lista o catálogo.
 - **T-02, classificação:** escrita e testada. A regra está em `vision/src/argos/evaluation/probe/roof_cargo.py` e o modelo em `vision/src/argos/evaluation/adapters/siglip_scorer.py`. O modelo real passou na RTX 4060 com duas imagens sintéticas, uma vermelha e uma azul, o que confere o carregamento e o pré-processamento, e não diz nada sobre caixas em teto.
 - **T-02, recorte no simulador,** e T-01, T-03, T-04, T-05 e T-06: ainda não escritos.
 
@@ -32,10 +32,10 @@ A pasta dos recortes traz um `crops.json` com o arquivo, a presença da caixa e 
 ## Critérios de aceite
 | Id | Situação | Evidência até agora |
 |---|---|---|
-| CA-02 | Testado sem a nuvem. Falta a execução registrada | `test_up_shows_account_region_and_cost_before_applying`, `test_up_without_confirmation_creates_nothing` e `test_up_has_no_option_to_skip_the_confirmation` |
-| CA-03 | aguardando sessão na AWS | O código está em `infra/user_data.sh.tftpl` |
+| CA-02 | Testado, e a execução real mostrou o custo e esperou a confirmação do autor | `test_up_shows_account_region_and_cost_before_applying`, `test_up_without_confirmation_creates_nothing` e `test_up_has_no_option_to_skip_the_confirmation`. Na sessão 1, o `up` mostrou conta mascarada, região, US$ 1,00 por hora e o limite, e criou a máquina só depois do "sim" do autor |
+| CA-03 | Ociosidade verificada na sessão 1. Tempo aguarda a sessão 2 | `logs/shutdown.json` da sessão 1 diz `idle`. Ver "Sessão 1" |
 | CA-04 | Testado | `test_down_refuses_when_a_file_was_not_downloaded` e `test_down_refuses_when_a_local_file_has_another_hash`, em `vision/tests/platform/cloud/test_fetch_and_down.py` |
-| CA-05 | aguardando sessão na AWS | `vision/tests/platform/cloud/test_leftovers.py` |
+| CA-05 | Passou depois do `down` da sessão 1 | O `leftovers` listou só o bucket de estado, o papel, a política mínima e o alerta, e saiu com código 0 |
 
 ## Base na AWS
 A base foi criada com o usuário IAM do autor, e o perfil `argos` assume o `argos-operator`.
@@ -52,12 +52,36 @@ permanent  budget  argos-monthly
 ```
 
 ## Sessão 1, o teste de fumaça
-O `up` com `--run smoke --max-minutes 60 --idle-minutes 5` foi rodado respondendo "não" e mostrou conta mascarada, região `us-east-1` e custo de no máximo US$ 1,00 para a hora. Nada foi criado. A sessão espera o autor confirmar o custo e rodar o `up` no terminal dele.
+Comando: `argos cloud up --run smoke --max-minutes 60 --idle-minutes 5`, rodado pelo autor depois de confirmar o custo.
+
+| Item | Valor |
+|---|---|
+| Máquina criada | 2026-12-20 20:55:36 UTC |
+| Fim do smoke | 21:02:16 UTC, em `done.json`, com `status: ok` |
+| Desligamento por ociosidade | 21:06:49 UTC, em `logs/shutdown.json`, com `reason: idle` |
+| Máquina em `terminated` | vista às 21:14:03 UTC. A AWS marcou `shutting-down` às 21:07:54 UTC, e o motivo foi `User initiated` |
+| Tempo ligada | cerca de 12 minutos |
+| Custo estimado | cerca de US$ 0,20, pelos US$ 1,00 por hora do `estimate` |
+| Custo real | aguardando o Cost Explorer |
+
+Resultado do smoke:
+- o CARLA 1.0, imagem fixada pelo hash, subiu sem tela numa GPU NVIDIA L4 com driver 595.112.13, e o cliente e o servidor reportam a versão 1.0;
+- o download das duas imagens do Docker levou 245 segundos, e o Docker 29.10.2 e a AWS CLI já vinham na imagem da máquina, sem instalar nada;
+- o quadro de 1920x1080 foi gravado no mapa `Town10HD_Opt`;
+- o catálogo tem 25 modelos de veículo, 18 com o atributo `color`, entre eles o Nissan Patrol e o Kia Niro, e 15 objetos estáticos que parecem caixas ou malas;
+- ao nascer, o Nissan Patrol adicionou um único objeto à lista do mundo, sem objetos separados para placa ou rodas. Isso é só uma pista para os T-03 e T-04.
+
+O desligamento por ociosidade funcionou como desenhado. O smoke acabou às 21:02:16, o último momento ocupado visto pela conferência de cada minuto foi pouco antes, e o desligamento veio 5 minutos depois. O temporizador de segurança estava marcado para 65 minutos depois do início da máquina, e não chegou a disparar.
+
+O `fetch` baixou 9 arquivos e conferiu os hashes, o `down` apagou a sessão e o `leftovers` listou só as quatro peças permanentes.
+
+Manifesto: o `fetch` registrou 4 arquivos de resultado em `vision/data-manifest.json`, e o teste da 0.1.0 que exigia o manifesto vazio foi trocado por dois: um confere que o manifesto é válido e que os caminhos da sessão não têm o nome do bucket, e outro confere que cada arquivo registrado existe com o hash certo, sendo pulado quando a pasta `data/` não está presente, como no CI. A pasta local de cada sessão passou a ser nomeada pela data de criação do bucket, e não pelo sufixo aleatório do nome dele, para nenhum identificador de sessão entrar no repositório.
 
 ## Custo
 | Sessão | Estimado | Real |
 |---|---|---|
-| Nenhuma até agora | US$ 0 | US$ 0 |
+| 1, teste de fumaça | cerca de US$ 0,20 | aguardando o Cost Explorer |
+| Total | cerca de US$ 0,20, de um teto de US$ 15 | aguardando o Cost Explorer |
 
 O `argos cloud estimate` dá US$ 1,00 por hora para a máquina, o disco de 150 GB e o endereço público. Sessões previstas para o CA-03: ociosidade, até US$ 1,00, e tempo, cerca de US$ 0,25.
 
@@ -116,14 +140,14 @@ Para a parte 2:
 |---|---|
 | `required_version` do Terraform é um intervalo, 1.10.0 ou mais novo | Compatibilidade com o OpenTofu, que não foi testada |
 | Perfis `autor`, `autor-processo` e `argos`, sem o `default` | Padrão de credenciais do `AGENTS.md`, mais novo que o handoff |
-| A máquina instala a AWS CLI e o Docker se faltarem | As notas da imagem da AWS não listam nenhum dos dois |
+| A máquina instala a AWS CLI e o Docker se faltarem | As notas da imagem da AWS não listam nenhum dos dois. Na sessão 1 não foi preciso, os dois já estavam lá |
 | Saída liberada também na porta 80 | Pacotes do sistema |
 | Download do modelo pela biblioteca padrão, e não pelo `huggingface_hub` | O `huggingface_hub` não está na tabela da spec |
 | Duas supressões `# noqa: N801` em `vision/typings/torch/__init__.pyi` | Os stubs repetem nomes da biblioteca, `dtype` e `inference_mode` |
 
 ## Não verificado
 - As permissões do `argos-operator` para criar e apagar a sessão. A leitura da conta, incluindo o orçamento, foi conferida pelo `leftovers`.
-- Docker e AWS CLI na imagem da máquina, a subida do CARLA e o Session Manager com a política mínima.
+- O Session Manager com a política mínima, e a criação e a exclusão de uma sessão com um teste que roda mais de uma vez.
 
 ## Pendências do autor
 1. Exceção de licença do `carla` em `vision/license-exceptions.toml`, que segue sem commit. O grupo `carla` em si já está commitado, porque a máquina precisa dele. Com o grupo instalado, o `check_licenses.py` falha até a exceção entrar.
