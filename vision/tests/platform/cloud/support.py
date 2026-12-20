@@ -95,10 +95,20 @@ class FakeCloud:
                 "InstanceProfiles": [{"InstanceProfileName": name} for name in self.instance_profiles]
             },
             ("iam", "list-policies"): lambda: {"Policies": [{"PolicyName": name} for name in self.policies]},
-            ("budgets", "describe-budgets"): lambda: {"Budgets": [{"BudgetName": name} for name in self.budgets]},
+            ("budgets", "describe-budget"): lambda: self._budget(options),
         }
         response = handlers[(arguments[1], arguments[2])]()
+        if isinstance(response, CommandResult):
+            return response
         return CommandResult(0, json.dumps(response), "")
+
+    def _budget(self, options: dict[str, str]) -> dict[str, object] | CommandResult:
+        name = options["--budget-name"]
+        if name not in self.budgets:
+            return CommandResult(
+                254, "", f"An error occurred (NotFoundException) when calling the DescribeBudget operation: {name}"
+            )
+        return {"Budget": {"BudgetName": name}}
 
     def _head(self, options: dict[str, str]) -> dict[str, object]:
         stored = self.buckets[options["--bucket"]][options["--key"]]

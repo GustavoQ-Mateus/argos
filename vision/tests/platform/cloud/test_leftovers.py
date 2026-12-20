@@ -40,6 +40,23 @@ def test_identifiers_are_masked(cloud: FakeCloud, context: CloudContext) -> None
     assert "i-****abcd" in names
 
 
+def test_the_budget_is_asked_for_by_name_because_the_role_cannot_list_every_budget(
+    cloud: FakeCloud, context: CloudContext
+) -> None:
+    leftovers(context)
+
+    operations = [call[2] for call in cloud.calls if call[1] == "budgets"]
+    assert operations == ["describe-budget"]
+
+
+def test_a_missing_budget_is_not_listed_and_is_not_an_error(cloud: FakeCloud, context: CloudContext) -> None:
+    cloud.budgets = []
+
+    resources = leftovers(context)
+
+    assert [resource for resource in resources if resource.kind == "budget"] == []
+
+
 def test_terminated_machines_are_not_leftovers(cloud: FakeCloud, context: CloudContext) -> None:
     cloud.instances = [{"id": INSTANCE_ID, "state": "terminated"}]
 

@@ -79,9 +79,14 @@ class AwsCli:
         response = self._call(["iam", "list-policies", "--scope", "Local"])
         return [policy["PolicyName"] for policy in response.get("Policies", [])]
 
-    def budget_names(self, account: str) -> list[str]:
-        response = self._call(["budgets", "describe-budgets", "--account-id", account])
-        return [budget["BudgetName"] for budget in response.get("Budgets", [])]
+    def budgets_named(self, account: str, name: str) -> list[str]:
+        try:
+            response = self._call(["budgets", "describe-budget", "--account-id", account, "--budget-name", name])
+        except CloudError as error:
+            if "NotFoundException" in error.message:
+                return []
+            raise
+        return [response["Budget"]["BudgetName"]]
 
     def _tagged(self, operation: str, collection: str, identifier: str, project: str) -> list[str]:
         response = self._call(["ec2", operation, "--filters", f"Name=tag:project,Values={project}"])

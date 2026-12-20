@@ -168,7 +168,7 @@ def leftovers(context: CloudContext) -> list[Resource]:
     found += named("role", aws.role_names(), lambda name: name == OPERATOR_ROLE)
     found += named("instance_profile", aws.instance_profile_names(), lambda name: False)
     found += named("policy", aws.customer_policy_names(), lambda name: name == SESSION_POLICY)
-    found += named("budget", aws.budget_names(identity.account), lambda name: name == BUDGET)
+    found += named("budget", aws.budgets_named(identity.account, BUDGET), lambda name: name == BUDGET)
     return [Resource(resource.kind, redact(resource.name), resource.expected) for resource in found]
 
 
