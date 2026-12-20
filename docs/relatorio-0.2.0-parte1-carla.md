@@ -37,6 +37,20 @@ A pasta dos recortes traz um `crops.json` com o arquivo, a presença da caixa e 
 | CA-04 | Testado | `test_down_refuses_when_a_file_was_not_downloaded` e `test_down_refuses_when_a_local_file_has_another_hash`, em `vision/tests/platform/cloud/test_fetch_and_down.py` |
 | CA-05 | aguardando sessão na AWS | `vision/tests/platform/cloud/test_leftovers.py` |
 
+## Base na AWS
+A base foi criada com o usuário IAM do autor, e o perfil `argos` assume o `argos-operator`.
+
+Ocorrência na migração do estado: um comando apagou o arquivo de estado local antes de o `init -migrate-state` rodar. O estado foi recuperado sem perda, com `init` no backend remoto e `import` dos 11 recursos. Um `apply` in place só marcou o e-mail do alerta como sensível, e o plano final saiu sem mudanças. O runbook agora manda conferir `terraform state list` no backend novo antes de apagar o estado local.
+
+Primeira conferência real, sem custo, com o perfil `argos`. A primeira tentativa falhou: o `budgets:ViewBudget` do papel vale só para orçamentos `argos-*`, e o `describe-budgets` lista todos. O `leftovers` passou a pedir o orçamento pelo nome, sem mudar a permissão. Saída seguinte, com o fim do nome do bucket mascarado:
+
+```
+permanent  bucket  argos-tfstate-********
+permanent  role  argos-operator
+permanent  policy  argos-session-manager
+permanent  budget  argos-monthly
+```
+
 ## Custo
 | Sessão | Estimado | Real |
 |---|---|---|
@@ -99,9 +113,8 @@ Em 2026-12-20, o OSV não apontava vulnerabilidade em nenhuma das versões da tr
 | Duas supressões `# noqa: N801` em `vision/typings/torch/__init__.pyi` | Os stubs repetem nomes da biblioteca, `dtype` e `inference_mode` |
 
 ## Não verificado
-- As permissões do `argos-operator` contra a AWS real, incluindo a leitura do orçamento.
+- As permissões do `argos-operator` para criar e apagar a sessão. A leitura da conta, incluindo o orçamento, foi conferida pelo `leftovers`.
 - Docker e AWS CLI na imagem da máquina, a subida do CARLA e o Session Manager com a política mínima.
-- O encadeamento do `aws login` e o ARN que ele devolve. Se não for de usuário IAM, o `plan` da base falha sem criar nada.
 
 ## Pendências do autor
 1. Exceção de licença do `carla` em `vision/license-exceptions.toml`, que segue sem commit. O grupo `carla` em si já está commitado, porque a máquina precisa dele. Com o grupo instalado, o `check_licenses.py` falha até a exceção entrar.

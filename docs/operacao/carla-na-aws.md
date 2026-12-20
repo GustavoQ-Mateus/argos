@@ -94,6 +94,12 @@ Ponha o nome mostrado em `bucket`, dentro de `infra/base/backend.hcl`, que o git
 
 ```powershell
 terraform -chdir=infra/base init -migrate-state "-backend-config=backend.hcl"
+terraform -chdir=infra/base state list
+```
+
+A lista, lida do bucket, precisa trazer todos os recursos da base: o bucket e as quatro configurações dele, a política do bucket, o alerta, o papel com as três políticas embutidas e a política mínima. Só com a lista completa, apague os arquivos locais. Antes disso eles são a única cópia do estado:
+
+```powershell
 Remove-Item infra/base/terraform.tfstate, infra/base/terraform.tfstate.backup -ErrorAction SilentlyContinue
 ```
 
