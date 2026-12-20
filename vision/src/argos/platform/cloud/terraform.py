@@ -1,0 +1,39 @@
+from collections.abc import Mapping, Sequence
+from pathlib import Path
+
+from argos.platform.cloud.errors import CloudError
+from argos.platform.cloud.runner import CommandRunner
+
+INIT_TIMEOUT_SECONDS = 600
+CHANGE_TIMEOUT_SECONDS = 1200
+ERROR_TAIL_CHARACTERS = 2000
+
+
+class Terraform:
+    def __init__(self, runner: CommandRunner, directory: Path, region: str, profile: str | None) -> None:
+        self._runner = runner
+        self._directory = directory
+        self._environment = {"TF_IN_AUTOMATION": "1", "TF_INPUT": "0", "AWS_REGION": region}
+        if profile is not None:
+            self._environment["AWS_PROFILE"] = profile
+
+    def init(self, backend: Mapping[str, str]) -> None:
+        settings = [f"-backend-config={name}={value}" for name, value in backend.items()]
+        self._run("init", ["-reconfigure", "-lockfile=readonly", *settings], INIT_TIMEOUT_SECONDS)
+
+    def apply(self, variables: Mapping[str, str]) -> None:
+        values = [argument for name, value in variables.items() for argument in ("-var", f"{name}={value}")]
+        self._run("apply", ["-auto-approve", *values], CHANGE_TIMEOUT_SECONDS)
+
+    def destroy(self) -> None:
+        self._run("destroy", ["-auto-approve"], CHANGE_TIMEOUT_SECONDS)
+
+    def _run(self, command: str, arguments: Sequence[str], timeout_seconds: int) -> None:
+        result = self._runner.run(
+            ["terraform", f"-chdir={self._directory}", command, "-input=false", "-no-color", *arguments],
+            timeout_seconds,
+            self._environment,
+        )
+        if result.exit_code != 0:
+            detail = (result.stderr or result.stdout).strip()[-ERROR_TAIL_CHARACTERS:]
+            raise CloudError("terraform_failed", f"terraform {command}: {detail}")

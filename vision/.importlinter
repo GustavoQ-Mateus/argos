@@ -63,6 +63,16 @@ forbidden_modules =
     argos.vision.*
 allow_indirect_imports = True
 
+[importlinter:contract:cloud-outside-contexts]
+name = no context imports the cloud tooling
+type = forbidden
+source_modules =
+    argos.vision
+    argos.matching
+    argos.evaluation
+forbidden_modules =
+    argos.platform.cloud
+
 [importlinter:contract:no-cli]
 name = no context imports cli
 type = forbidden

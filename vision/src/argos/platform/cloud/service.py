@@ -1,0 +1,275 @@
+import re
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+from pathlib import Path, PurePosixPath
+
+from argos.platform.cloud.aws import AwsCli, Identity
+from argos.platform.cloud.bundle import build_bundle
+from argos.platform.cloud.errors import CloudError
+from argos.platform.cloud.pricing import Estimate, estimate
+from argos.platform.cloud.redaction import mask_account, redact
+from argos.platform.cloud.runner import CommandRunner
+from argos.platform.cloud.terraform import Terraform
+from argos.platform.manifest.errors import ManifestError
+from argos.platform.manifest.service import NewEntry, add_file, hash_file
+
+PROJECT = "argos"
+DEFAULT_REGION = "us-east-1"
+OPERATOR_ROLE = f"{PROJECT}-operator"
+SESSION_POLICY = f"{PROJECT}-session-manager"
+BUDGET = f"{PROJECT}-monthly"
+NAME_PREFIX = f"{PROJECT}-"
+STATE_PREFIX = f"{PROJECT}-tfstate-"
+SESSION_PREFIX = f"{PROJECT}-session-"
+SESSION_STATE_KEY = "session/terraform.tfstate"
+INFRA_FOLDER = "infra"
+DATA_SUBFOLDER = "carla-probe"
+BUNDLE_PREFIX = "bundle/"
+RESULTS_PREFIX = "results/"
+DONE_KEY = f"{RESULTS_PREFIX}done.json"
+ACTIVE_STATES = ("pending", "running")
+RUN_PATTERN = re.compile(r"none|[a-z0-9]+(,[a-z0-9]+)*")
+MINIMUM_MAX_MINUTES = 5
+MAXIMUM_MINUTES = 360
+MINIMUM_IDLE_MINUTES = 3
+MINUTES_PER_HOUR = 60
+RESULT_ORIGIN = "CARLA 1.0 probe session"
+RESULT_LICENSE = "CC-BY-4.0"
+RESULT_SOURCE_URL = "https://github.com/carla-simulator/carla"
+
+
+@dataclass(frozen=True, slots=True)
+class CloudContext:
+    aws: AwsCli
+    terraform: Terraform
+    repository_root: Path
+    data_dir: Path
+    manifest_path: Path
+    region: str
+
+
+@dataclass(frozen=True, slots=True)
+class UpOptions:
+    run_tests: str = "none"
+    max_minutes: int = 360
+    idle_minutes: int = 30
+
+
+@dataclass(frozen=True, slots=True)
+class UpPlan:
+    account: str
+    region: str
+    options: UpOptions
+    estimate: Estimate
+
+
+@dataclass(frozen=True, slots=True)
+class FileProblem:
+    name: str
+    reason: str
+
+
+@dataclass(frozen=True, slots=True)
+class FetchReport:
+    files: int
+    problems: tuple[FileProblem, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class DownReport:
+    destroyed: bool
+    problems: tuple[FileProblem, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class Resource:
+    kind: str
+    name: str
+    expected: bool
+
+
+def build_context(
+    runner: CommandRunner,
+    repository_root: Path,
+    data_dir: Path,
+    manifest_path: Path,
+    profile: str | None,
+    region: str = DEFAULT_REGION,
+) -> CloudContext:
+    aws = AwsCli(runner, region, profile)
+    terraform = Terraform(runner, repository_root / INFRA_FOLDER, region, profile)
+    return CloudContext(aws, terraform, repository_root, data_dir, manifest_path, region)
+
+
+def up(context: CloudContext, options: UpOptions, confirm: Callable[[UpPlan], bool]) -> bool:
+    validate(options)
+    identity = require_operator(context)
+    if session_buckets(context):
+        raise CloudError("session_exists", "a session still exists: run fetch and then down before another up")
+    cost = estimate(options.max_minutes / MINUTES_PER_HOUR)
+    if not confirm(UpPlan(mask_account(identity.account), context.region, options, cost)):
+        return False
+    bundle = context.data_dir / "cloud" / "bundle.zip"
+    digest = build_bundle(context.repository_root, bundle)
+    initialize_terraform(context)
+    context.terraform.apply(
+        {
+            "run_tests": options.run_tests,
+            "max_minutes": str(options.max_minutes),
+            "idle_minutes": str(options.idle_minutes),
+            "bundle_path": bundle.resolve().as_posix(),
+            "bundle_sha256": digest,
+        }
+    )
+    return True
+
+
+def fetch(context: CloudContext) -> FetchReport:
+    require_operator(context)
+    buckets = session_buckets(context)
+    if not buckets:
+        raise CloudError("no_session", "there is no session bucket to fetch from")
+    files = 0
+    problems: list[FileProblem] = []
+    for bucket in buckets:
+        for key in remote_keys(context, bucket):
+            problem = fetch_file(context, bucket, key)
+            if problem is None:
+                files += 1
+            else:
+                problems.append(problem)
+    return FetchReport(files, tuple(problems))
+
+
+def down(context: CloudContext, force: bool, confirm_loss: Callable[[Sequence[FileProblem]], bool]) -> DownReport:
+    require_operator(context)
+    problems = tuple(unsaved_work(context))
+    if problems and not (force and confirm_loss(problems)):
+        return DownReport(False, problems)
+    initialize_terraform(context)
+    context.terraform.destroy()
+    return DownReport(True, problems)
+
+
+def leftovers(context: CloudContext) -> list[Resource]:
+    identity = require_operator(context)
+    aws = context.aws
+    found = [
+        Resource("instance", instance.identifier, False)
+        for instance in aws.tagged_instances(PROJECT)
+        if instance.state != "terminated"
+    ]
+    found += [Resource("volume", name, False) for name in aws.tagged_volumes(PROJECT)]
+    found += [Resource("security_group", name, False) for name in aws.tagged_security_groups(PROJECT)]
+    found += [Resource("network_interface", name, False) for name in aws.tagged_network_interfaces(PROJECT)]
+    found += named("bucket", aws.bucket_names(), lambda name: name.startswith(STATE_PREFIX))
+    found += named("role", aws.role_names(), lambda name: name == OPERATOR_ROLE)
+    found += named("instance_profile", aws.instance_profile_names(), lambda name: False)
+    found += named("policy", aws.customer_policy_names(), lambda name: name == SESSION_POLICY)
+    found += named("budget", aws.budget_names(identity.account), lambda name: name == BUDGET)
+    return [Resource(resource.kind, redact(resource.name), resource.expected) for resource in found]
+
+
+def named(kind: str, names: Sequence[str], is_expected: Callable[[str], bool]) -> list[Resource]:
+    return [Resource(kind, name, is_expected(name)) for name in names if name.startswith(NAME_PREFIX)]
+
+
+def validate(options: UpOptions) -> None:
+    if not RUN_PATTERN.fullmatch(options.run_tests):
+        raise CloudError("invalid_option", "run must be none or a comma separated list of test ids")
+    if not MINIMUM_MAX_MINUTES <= options.max_minutes <= MAXIMUM_MINUTES:
+        raise CloudError("invalid_option", f"max minutes must be {MINIMUM_MAX_MINUTES} to {MAXIMUM_MINUTES}")
+    if not MINIMUM_IDLE_MINUTES <= options.idle_minutes <= MAXIMUM_MINUTES:
+        raise CloudError("invalid_option", f"idle minutes must be {MINIMUM_IDLE_MINUTES} to {MAXIMUM_MINUTES}")
+
+
+def require_operator(context: CloudContext) -> Identity:
+    identity = context.aws.identity()
+    if f":assumed-role/{OPERATOR_ROLE}/" not in identity.arn:
+        raise CloudError(
+            "operator_role_required",
+            f"use a temporary session of the {OPERATOR_ROLE} role, through an AWS CLI profile with role_arn and "
+            "source_profile, as in docs/operacao/carla-na-aws.md",
+        )
+    return identity
+
+
+def session_buckets(context: CloudContext) -> list[str]:
+    return [name for name in context.aws.bucket_names() if name.startswith(SESSION_PREFIX)]
+
+
+def initialize_terraform(context: CloudContext) -> None:
+    buckets = [name for name in context.aws.bucket_names() if name.startswith(STATE_PREFIX)]
+    if len(buckets) != 1:
+        raise CloudError("state_bucket_not_found", f"expected one {STATE_PREFIX} bucket, found {len(buckets)}")
+    context.terraform.init(
+        {
+            "bucket": buckets[0],
+            "key": SESSION_STATE_KEY,
+            "region": context.region,
+            "encrypt": "true",
+            "use_lockfile": "true",
+        }
+    )
+
+
+def remote_keys(context: CloudContext, bucket: str) -> list[str]:
+    return [key for key in context.aws.object_keys(bucket) if not key.startswith(BUNDLE_PREFIX)]
+
+
+def local_path(context: CloudContext, bucket: str, key: str) -> Path:
+    relative = PurePosixPath(key)
+    if "\\" in key or ":" in key or relative.is_absolute() or ".." in relative.parts:
+        raise CloudError("unsafe_object_name", f"refusing to write the object {key!r}")
+    return context.data_dir / DATA_SUBFOLDER / bucket.removeprefix(SESSION_PREFIX) / relative
+
+
+def matches(path: Path, digest: str) -> bool:
+    return path.is_file() and hash_file(path) == digest
+
+
+def fetch_file(context: CloudContext, bucket: str, key: str) -> FileProblem | None:
+    path = local_path(context, bucket, key)
+    recorded = context.aws.recorded_sha256(bucket, key)
+    if recorded is None or not matches(path, recorded):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        context.aws.download(bucket, key, path)
+    if recorded is None:
+        return FileProblem(key, "no_recorded_hash")
+    if not matches(path, recorded):
+        return FileProblem(key, "different_hash")
+    if key.startswith(RESULTS_PREFIX):
+        register(context, path)
+    return None
+
+
+def register(context: CloudContext, path: Path) -> None:
+    entry = NewEntry(RESULT_ORIGIN, RESULT_LICENSE, RESULT_SOURCE_URL)
+    try:
+        add_file(context.manifest_path, context.data_dir, path, entry)
+    except ManifestError as error:
+        raise CloudError(error.code, error.message) from error
+
+
+def unsaved_work(context: CloudContext) -> list[FileProblem]:
+    problems: list[FileProblem] = []
+    machine_is_active = any(instance.state in ACTIVE_STATES for instance in context.aws.tagged_instances(PROJECT))
+    for bucket in session_buckets(context):
+        keys = remote_keys(context, bucket)
+        for key in keys:
+            reason = saved_problem(context, bucket, key)
+            if reason is not None:
+                problems.append(FileProblem(key, reason))
+        if machine_is_active and DONE_KEY not in keys:
+            problems.append(FileProblem("machine", "still_working"))
+    return problems
+
+
+def saved_problem(context: CloudContext, bucket: str, key: str) -> str | None:
+    path = local_path(context, bucket, key)
+    recorded = context.aws.recorded_sha256(bucket, key)
+    if recorded is None:
+        return "no_recorded_hash"
+    if not path.is_file():
+        return "not_downloaded"
+    return None if hash_file(path) == recorded else "different_hash"

@@ -16,6 +16,7 @@ PACKAGES = [
     "argos/evaluation",
     "argos/evaluation/domain",
     "argos/platform",
+    "argos/platform/cloud",
     "argos/cli",
 ]
 RUN_LINTER = "from importlinter.cli import lint_imports_command; lint_imports_command()"
@@ -38,6 +39,9 @@ FORBIDDEN_IMPORTS = [
     ("no-cli", "argos/vision/leak.py", "import argos.cli"),
     ("no-cli", "argos/matching/leak.py", "import argos.cli"),
     ("no-cli", "argos/evaluation/leak.py", "import argos.cli"),
+    ("cloud-outside-contexts", "argos/vision/leak.py", "import argos.platform.cloud"),
+    ("cloud-outside-contexts", "argos/matching/leak.py", "from argos.platform import cloud"),
+    ("cloud-outside-contexts", "argos/evaluation/leak.py", "import argos.platform.cloud"),
 ]
 
 
@@ -62,7 +66,7 @@ def test_real_package_keeps_every_contract() -> None:
     result = run_linter(VISION_ROOT)
 
     assert result.returncode == 0, result.stdout + result.stderr
-    assert "Contracts: 5 kept, 0 broken." in result.stdout
+    assert "Contracts: 6 kept, 0 broken." in result.stdout
 
 
 @pytest.mark.parametrize(("contract", "file", "statement"), FORBIDDEN_IMPORTS)
@@ -81,6 +85,7 @@ def test_forbidden_import_breaks_its_contract(tmp_path: Path, contract: str, fil
         "vision-not-matching": "vision does not import matching",
         "matching-public-vision-only": "matching imports only the public interface",
         "no-cli": "no context imports cli",
+        "cloud-outside-contexts": "no context imports the cloud tooling",
     }[contract]
     assert any(expected in line for line in broken), result.stdout
 
