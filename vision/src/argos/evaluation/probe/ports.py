@@ -41,6 +41,7 @@ class AppearanceTrial:
     mechanism: str
     changed_share: float | None
     error: str | None
+    parts: Sequence[str] = ()
 
 
 @dataclass(frozen=True, slots=True)

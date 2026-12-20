@@ -27,12 +27,9 @@ def drive_traffic(client: carla.Client, seed: int, seconds: float, vehicles: int
     settings = client.get_world().get_settings()
     settings.synchronous_mode = True
     settings.fixed_delta_seconds = FIXED_STEP_SECONDS
-    collisions = hasattr(settings, "deterministic_collisions")
-    if collisions:
-        settings.deterministic_collisions = True
+    settings.deterministic_collisions = True
     client.get_world().apply_settings(settings)
-    client.reload_world(False)
-    world = client.get_world()
+    world = client.reload_world(False)
     manager = client.get_trafficmanager(TRAFFIC_MANAGER_PORT)
     manager.set_synchronous_mode(True)
     manager.set_random_device_seed(seed)
@@ -46,7 +43,7 @@ def drive_traffic(client: carla.Client, seed: int, seconds: float, vehicles: int
         destroy_all(spawned)
         manager.set_synchronous_mode(False)
         world.apply_settings(original)
-    return TrafficRun(frames, collisions)
+    return TrafficRun(frames, True)
 
 
 def positions_of(spawned: list[carla.Vehicle]) -> tuple[Position, ...]:

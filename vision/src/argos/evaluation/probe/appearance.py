@@ -3,7 +3,7 @@ from collections.abc import Mapping, Sequence
 from argos.evaluation.probe.ports import AppearanceTrial
 
 ITEM_KEYWORDS: Mapping[str, Sequence[str]] = {
-    "plate": ("plate", "license", "licence", "number"),
+    "plate": ("plate", "license", "licence"),
     "wheels": ("wheel", "tire", "tyre", "rim"),
     "tint": ("tint", "glass", "window"),
     "dirt": ("dirt", "dust", "mud"),

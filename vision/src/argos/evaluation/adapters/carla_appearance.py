@@ -25,66 +25,68 @@ SPAWN_LIFT_METERS = 0.3
 BODY_ITEM = "body"
 GENERIC_MECHANISM = "actor.apply_texture"
 BY_NAME_MECHANISM = "world.apply_color_texture_to_object"
+NO_MATCH = "no object, component, bone or socket name matches this item"
 
 
 def trial_appearance(world: carla.World, model: str, items: Sequence[str], folder: Path) -> list[AppearanceTrial]:
     folder.mkdir(parents=True, exist_ok=True)
     trials: list[AppearanceTrial] = []
     with synchronous(world), Photographer(world, CLOSE_UP_WIDTH, CLOSE_UP_HEIGHT, CLOSE_UP_FIELD_OF_VIEW) as camera:
-        trials.append(trial(world, camera, model, BODY_ITEM, [], folder))
-        for item in items:
-            trials.append(trial(world, camera, model, item, candidates(world, model, item), folder))
+        for item in (BODY_ITEM, *items):
+            trials.append(trial(world, camera, model, item, folder))
     return trials
 
 
-def candidates(world: carla.World, model: str, item: str) -> list[str]:
-    blueprint = world.get_blueprint_library().find(model)
-    attributes = [attribute.id for attribute in blueprint]
-    return matching_names(item, attributes)
+def part_names(vehicle: carla.Actor) -> list[str]:
+    names: list[str] = []
+    for lister in (vehicle.get_component_names, vehicle.get_bone_names, vehicle.get_socket_names):
+        try:
+            names.extend(lister())
+        except RuntimeError:
+            continue
+    return sorted(set(names))
 
 
-def trial(
-    world: carla.World, camera: Photographer, model: str, item: str, matches: list[str], folder: Path
-) -> AppearanceTrial:
-    if item != BODY_ITEM and not matches:
-        return AppearanceTrial(model, item, [], "none", None, "no blueprint attribute names this item")
+def trial(world: carla.World, camera: Photographer, model: str, item: str, folder: Path) -> AppearanceTrial:
     placement = start_point(world)
     before_names = set(world.get_names_of_all_objects())
     vehicle = world.spawn_actor(world.get_blueprint_library().find(model), placement)
     try:
         vehicle.set_simulate_physics(False)
+        world.tick()
         added = sorted(set(world.get_names_of_all_objects()) - before_names)
-        found = matches + matching_names(item, added) if item != BODY_ITEM else []
+        parts = part_names(vehicle)
+        found = [] if item == BODY_ITEM else matching_names(item, [*added, *parts])
+        if item != BODY_ITEM and not found:
+            return AppearanceTrial(model, item, [], "none", None, NO_MATCH)
         view = rear_view(vehicle, placement)
         before = camera.shoot(view[0])
-        mechanism, error = apply_test_texture(world, vehicle, added, found)
+        mechanism, error = apply_test_texture(world, vehicle, found)
         after = camera.shoot(view[0])
         share = measure_change(before, after, view[1])
         safe = model.replace(".", "-")
         save(before, folder / f"{safe}-{item}-before.png")
         save(after, folder / f"{safe}-{item}-after.png")
-        return AppearanceTrial(model, item, found, mechanism, share, error)
+        return AppearanceTrial(model, item, found, mechanism, share, error, parts if item == BODY_ITEM else ())
     finally:
         vehicle.destroy()
 
 
-def apply_test_texture(
-    world: carla.World, vehicle: carla.Actor, added: list[str], found: list[str]
-) -> tuple[str, str | None]:
+def apply_test_texture(world: carla.World, vehicle: carla.Actor, found: list[str]) -> tuple[str, str | None]:
     texture = carla.TextureColor(TEXTURE_SIZE, TEXTURE_SIZE)
     color = carla.Color(*TEST_COLOR)
     for x in range(TEXTURE_SIZE):
         for y in range(TEXTURE_SIZE):
             texture.set(x, y, color)
+    mechanism = BY_NAME_MECHANISM if found else GENERIC_MECHANISM
     try:
-        if hasattr(vehicle, "apply_texture") and not found:
+        if not found:
             vehicle.apply_texture(carla.MaterialParameter.Diffuse, texture)
-            return GENERIC_MECHANISM, None
-        for name in found or added:
+        for name in found:
             world.apply_color_texture_to_object(name, carla.MaterialParameter.Diffuse, texture)
-        return BY_NAME_MECHANISM, None
-    except (RuntimeError, AttributeError, TypeError) as error:
-        return "none", f"{type(error).__name__}: {error}"
+    except RuntimeError as error:
+        return mechanism, f"{type(error).__name__}: {error}"
+    return mechanism, None
 
 
 def start_point(world: carla.World) -> carla.Transform:

@@ -93,6 +93,29 @@ Comando: `argos cloud up --run none --max-minutes 15 --idle-minutes 60`, rodado 
 
 O `fetch` baixou 3 arquivos e conferiu os hashes, o `down` apagou a sessão e o `leftovers` listou só as quatro peças permanentes, com código 0. O motivo gravado é `max_time`, e não `max`.
 
+## API do cliente carla 1.0 conferida sem servidor
+O cliente `carla==1.0` (roda do PyPI para Windows, instalada num ambiente descartável fora do repositório) foi inspecionado com `dir()`, sem servidor, antes da sessão 3. A documentação em `carla-ue5.readthedocs.io` não tem página por versão: a página `latest` se declara "CARLA 1.0, Unreal Engine 5.8", e as leituras dela batem com o cliente. A roda inspecionada é a do Windows, e a máquina da AWS usa a do Linux, da mesma versão.
+
+| Nome usado nos testes | Existe no cliente 1.0 | Observação |
+|---|---|---|
+| `Actor.apply_texture(parameter, texture)` | sim | Sem argumento de parte: pinta o ator inteiro |
+| `World.apply_color_texture_to_object(name, parameter, texture)` | sim | O nome vem de `get_names_of_all_objects` |
+| `World.apply_textures_to_object` e as versões `float` | sim | Não usadas |
+| `TextureColor(width, height)`, `.set`, `.get`, `Color(r, g, b, a)`, `MaterialParameter.Diffuse` | sim | |
+| `WorldSettings.deterministic_collisions` | sim | Usado no T-05, e o `reload_world(False)` devolve o mundo novo |
+| `Client.reload_world(reset_settings)` | sim | Devolve `World` |
+| `TrafficManager.set_random_device_seed` e `set_synchronous_mode` | sim | |
+| `World.set_pedestrians_seed` | sim | Sem semente geral do mundo |
+| `Actor.get_component_names`, `get_bone_names`, `get_socket_names` e `get_component_world_transform` | sim | Não estavam na documentação lida. O T-03 e o T-04 passam a procurar nelas as peças do veículo, e a lista de cada modelo vai para o JSON |
+| `World.spawn_custom_mesh(vertices, triangles, material)` | sim | Pista para adesivo e placa como malha à parte. Não usada ainda |
+| `Vehicle.set_wheel_animation_override`, `set_wheel_*`, `apply_physics_control` | sim | Só pose e física. Não contam como mudar as rodas |
+| `Vehicle.get_light_state`, `set_light_state`, `open_door`, `close_door` | sim | Portas e luzes existem, o porta-malas é `VehicleDoor.Trunk`. Não usados |
+| atributo ou método de placa, fumê, sujeira ou adesivo em `Vehicle`, `Actor` ou `World` | não | Nenhum nome do cliente contém `plate`, `tint`, `dirt`, `sticker` ou `decal`. Só o servidor diz se os nomes de peça do veículo contêm algum |
+| semente geral do mundo | não | Só a do Traffic Manager e a dos pedestres |
+| bagageiro de teto | não | Só props avulsos, como `creasedbox01`, `travelcase` e `briefcase` |
+
+Conferido também sem servidor: o inverso da matriz de uma `Transform` tem 4 por 4 e leva um ponto do mundo para o eixo da câmera com x para a frente, y para a direita e z para cima, como a projeção do T-02 supõe. Os nomes que existirem no cliente e falharem no servidor viram resultado real da sessão 3, com a mensagem de erro gravada no JSON.
+
 ## Custo
 | Sessão | Estimado | Real |
 |---|---|---|
