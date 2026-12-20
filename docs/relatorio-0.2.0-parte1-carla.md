@@ -1,6 +1,44 @@
 # Relatório da spec 0.2.0, parte 1: CARLA e AWS
 
-Situação: em andamento. Os testes T-01 a T-06, as sessões na AWS e os critérios CA-02 a CA-05 ainda não foram executados.
+Situação: em andamento. A infraestrutura e os comandos estão prontos e testados sem a nuvem. Nada foi criado na AWS, e os testes no CARLA aguardam a primeira sessão.
+
+## Testes no CARLA
+| Teste | Medida | Resultado | Passou | Evidência |
+|---|---|---|---|---|
+| T-01 | aguardando sessão na AWS | aguardando sessão na AWS | aguardando sessão na AWS | aguardando sessão na AWS |
+| T-02 | aguardando sessão na AWS | aguardando sessão na AWS | aguardando sessão na AWS | aguardando sessão na AWS |
+| T-03 | aguardando sessão na AWS | aguardando sessão na AWS | aguardando sessão na AWS | aguardando sessão na AWS |
+| T-04 | aguardando sessão na AWS | aguardando sessão na AWS | aguardando sessão na AWS | aguardando sessão na AWS |
+| T-05 | aguardando sessão na AWS | aguardando sessão na AWS | aguardando sessão na AWS | aguardando sessão na AWS |
+| T-06 | aguardando sessão na AWS | aguardando sessão na AWS | aguardando sessão na AWS | aguardando sessão na AWS |
+
+Situação dos programas:
+- **Teste de fumaça** (`smoke`): pronto. Sobe o CARLA sem tela, grava um quadro e lista o catálogo. Nunca rodou numa máquina real.
+- **T-02, classificação:** escrita e testada, ainda sem commit, pelo bloqueio descrito em "Pendências do autor". A regra está em `vision/src/argos/evaluation/probe/roof_cargo.py` e o modelo em `vision/src/argos/evaluation/adapters/siglip_scorer.py`. O modelo real passou na RTX 4060 com duas imagens sintéticas, uma vermelha e uma azul, o que confere o carregamento e o pré-processamento, e não diz nada sobre caixas em teto.
+- **T-02, recorte no simulador,** e T-01, T-03, T-04, T-05 e T-06: ainda não escritos.
+
+Para classificar os recortes, depois do `fetch`, a partir de `vision/`:
+
+```powershell
+uv run --group gpu python -m argos.evaluation.probe.classify --crops <pasta dos recortes> --output <pasta de saída>
+```
+
+A pasta dos recortes traz um `crops.json` com o arquivo, a presença da caixa e a largura do veículo de cada recorte. O programa recusa a amostra que não tiver 100 recortes, metade com caixa, todos com veículo a partir de 96 pixels.
+
+## Critérios de aceite
+| Id | Situação | Evidência até agora |
+|---|---|---|
+| CA-02 | Testado sem a nuvem. Falta a execução registrada | `test_up_shows_account_region_and_cost_before_applying`, `test_up_without_confirmation_creates_nothing` e `test_up_has_no_option_to_skip_the_confirmation` |
+| CA-03 | aguardando sessão na AWS | O código está em `infra/user_data.sh.tftpl` |
+| CA-04 | Testado | `test_down_refuses_when_a_file_was_not_downloaded` e `test_down_refuses_when_a_local_file_has_another_hash`, em `vision/tests/platform/cloud/test_fetch_and_down.py` |
+| CA-05 | aguardando sessão na AWS | `vision/tests/platform/cloud/test_leftovers.py` |
+
+## Custo
+| Sessão | Estimado | Real |
+|---|---|---|
+| Nenhuma até agora | US$ 0 | US$ 0 |
+
+O `argos cloud estimate` dá US$ 1,00 por hora para a máquina, o disco de 150 GB e o endereço público. Sessões previstas para o CA-03: ociosidade, até US$ 1,00, e tempo, cerca de US$ 0,25.
 
 ## Decisões tomadas durante a implementação
 | Assunto | Decisão |
@@ -9,3 +47,60 @@ Situação: em andamento. Os testes T-01 a T-06, as sessões na AWS e os critér
 | Alerta por projeto, pedido na seção 11 do `AGENTS.md` | Depende de ativar a tag `project` em Billing e fica para uma próxima spec |
 | Monitor de anomalia de custo | Criado pelo autor no console, como proteção da conta. Está nos pré-requisitos do runbook |
 | Conta esperada, seção 7 do `AGENTS.md` | `ARGOS_AWS_ACCOUNT_ID` no `.env`, conferida pelo `argos cloud`, e `allowed_account_ids` nas duas raízes do Terraform. Os programas que rodam na máquina ficam de fora |
+| Vídeo do T-01 | FFmpeg LGPL como programa à parte, só na máquina da AWS, com VP9. AV1 pela GPU é a reserva. Aprovado pelo autor |
+
+## FFmpeg escolhido
+| Item | Valor |
+|---|---|
+| Arquivo | `ffmpeg-n8.1.3-1018-g945159fc5b-linux64-lgpl-8.1.tar.xz`, release `autobuild-2026-11-30-12-45` |
+| Fonte | https://github.com/FFmpeg-Builds/FFmpeg-Builds |
+| Hash | Fixado em `infra/machine/pins.env` e igual ao publicado na release |
+
+Motivos:
+- é uma compilação pública, com os scripts no mesmo repositório;
+- a variante `lgpl` deixa de fora as bibliotecas só GPL, como `libx264` e `libx265`, segundo o README do repositório;
+- o script `50-libvpx.sh` da release liga o `libvpx` no Linux;
+- é estática, então basta um arquivo na máquina;
+- a última compilação de cada mês fica publicada por dois anos.
+
+Conferido sem executar o programa: nome, tamanho e hash pela API da release, e o `libvpx` pelo script. Na máquina, o T-01 precisa confirmar, pelo `ffmpeg -version` e pelo `ffmpeg -encoders`, que não há `--enable-gpl` nem `--enable-nonfree` e que existe o `libvpx-vp9`, e parar se não for assim.
+
+## Versões
+| Peça | Versão | Onde foi consultada |
+|---|---|---|
+| Terraform e provedor da AWS | 1.17.3 e 6.75.0 | `docs/referencias.md` |
+| tflint | 0.66.0, a mesma do CI | `.github/workflows/ci-terraform.yml` |
+| AWS CLI e uv | 2.44.2 e 0.13.14 | `docs/operacao/carla-na-aws.md` |
+| `carla` | 1.0 | https://pypi.org/project/carla/ |
+| `torch` e `torchvision` | 2.16.0 e 0.29.1, com CUDA 13.2 no Windows | https://docs.astral.sh/uv/guides/integration/pytorch/ |
+| `transformers` | 5.27.1 | https://pypi.org/project/transformers/ |
+| SigLIP 2 Base 256 | revisão `3f9f96cb90da5dbc758b01813f2f6f1aee24c1ab` | https://huggingface.co/google/siglip2-base-patch16-256 |
+
+Em 2026-12-20, o OSV não apontava vulnerabilidade em nenhuma das versões da trava.
+
+## Achados sobre licença, para decidir
+1. **Bibliotecas da NVIDIA.** O `torch` com CUDA instala bibliotecas proprietárias da NVIDIA, que a tabela da ADR 0003 não prevê. O CI não instala o grupo `gpu`, então não as vê.
+2. **`check_licenses.py` com o grupo `gpu` instalado** acusa 16 pacotes: 12 da NVIDIA e o `cuda-toolkit`, mais `torch`, `transformers` e `regex`, que são permissivos mas declaram a licença em formato fora da lista. Nenhuma exceção foi criada.
+3. **Pacote `av`.** A roda oficial `av` 19.1.0 traz `libx264` e `libx265`, que são GPL, embora o `libavcodec` dela se declare LGPL 3. Isso conflita com a ADR 0003, e a verificação de licenças não enxerga, porque os metadados dizem BSD-3-Clause. O `av` não foi instalado no projeto. A parte 2 precisa de uma ADR.
+
+## Desvios do handoff
+| Desvio | Motivo |
+|---|---|
+| `required_version` do Terraform é um intervalo, 1.10.0 ou mais novo | Compatibilidade com o OpenTofu, que não foi testada |
+| Perfis `autor`, `autor-processo` e `argos`, sem o `default` | Padrão de credenciais do `AGENTS.md`, mais novo que o handoff |
+| A máquina instala a AWS CLI e o Docker se faltarem | As notas da imagem da AWS não listam nenhum dos dois |
+| Saída liberada também na porta 80 | Pacotes do sistema |
+| Download do modelo pela biblioteca padrão, e não pelo `huggingface_hub` | O `huggingface_hub` não está na tabela da spec |
+| Duas supressões `# noqa: N801` em `vision/typings/torch/__init__.pyi` | Os stubs repetem nomes da biblioteca, `dtype` e `inference_mode` |
+
+## Não verificado
+- As permissões do `argos-operator` contra a AWS real, incluindo a leitura do orçamento.
+- Docker e AWS CLI na imagem da máquina, a subida do CARLA e o Session Manager com a política mínima.
+- O encadeamento do `aws login` e o ARN que ele devolve. Se não for de usuário IAM, o `plan` da base falha sem criar nada.
+
+## Pendências do autor
+1. **Gitleaks barra o código do T-02.** Quatro falsos positivos: os hashes SHA-256 públicos dos arquivos do tokenizer, em `model_files.py`, por causa da palavra "token" no nome do arquivo. Duas saídas: guardar os hashes num arquivo no formato do `sha256sum`, sem suprimir nada, ou anotar as quatro linhas com `# gitleaks:allow`.
+2. Exceção de licença do `carla`, que é MIT mas declara o texto inteiro da licença.
+3. A linha `ARGOS_AWS_ACCOUNT_ID=` no `.env.example`.
+4. Criar o usuário IAM, o monitor de anomalia e a base, pelo runbook.
+5. Depois do T-02 real, decidir sobre o plano B, se ele falhar.
