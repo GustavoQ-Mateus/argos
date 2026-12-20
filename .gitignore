@@ -19,6 +19,15 @@ id_rsa*
 id_ed25519*
 id_ecdsa*
 !*.pub
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+*.tfplan
+crash.log
+crash.*.log
+backend.hcl
 *.tfvars.json
 .terraformrc
 terraform.rc
