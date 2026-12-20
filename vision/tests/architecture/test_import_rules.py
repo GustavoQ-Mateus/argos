@@ -15,6 +15,7 @@ PACKAGES = [
     "argos/matching/domain",
     "argos/evaluation",
     "argos/evaluation/domain",
+    "argos/evaluation/probe",
     "argos/platform",
     "argos/platform/cloud",
     "argos/cli",
@@ -36,6 +37,9 @@ FORBIDDEN_IMPORTS = [
     ("vision-not-matching", "argos/vision/leak.py", "import argos.matching"),
     ("matching-public-vision-only", "argos/matching/leak.py", "import argos.vision.domain"),
     ("matching-public-vision-only", "argos/matching/leak.py", "from argos.vision import domain"),
+    ("carla-only-in-the-simulation-adapter", "argos/evaluation/probe/leak.py", "import carla"),
+    ("carla-only-in-the-simulation-adapter", "argos/platform/leak.py", "import carla"),
+    ("carla-only-in-the-simulation-adapter", "argos/cli/leak.py", "from carla import Client"),
     ("no-cli", "argos/vision/leak.py", "import argos.cli"),
     ("no-cli", "argos/matching/leak.py", "import argos.cli"),
     ("no-cli", "argos/evaluation/leak.py", "import argos.cli"),
@@ -66,7 +70,7 @@ def test_real_package_keeps_every_contract() -> None:
     result = run_linter(VISION_ROOT)
 
     assert result.returncode == 0, result.stdout + result.stderr
-    assert "Contracts: 6 kept, 0 broken." in result.stdout
+    assert "Contracts: 7 kept, 0 broken." in result.stdout
 
 
 @pytest.mark.parametrize(("contract", "file", "statement"), FORBIDDEN_IMPORTS)
@@ -85,6 +89,7 @@ def test_forbidden_import_breaks_its_contract(tmp_path: Path, contract: str, fil
         "vision-not-matching": "vision does not import matching",
         "matching-public-vision-only": "matching imports only the public interface",
         "no-cli": "no context imports cli",
+        "carla-only-in-the-simulation-adapter": "only the simulation adapter imports carla",
         "cloud-outside-contexts": "no context imports the cloud tooling",
     }[contract]
     assert any(expected in line for line in broken), result.stdout

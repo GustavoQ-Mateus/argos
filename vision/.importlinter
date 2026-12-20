@@ -73,6 +73,20 @@ source_modules =
 forbidden_modules =
     argos.platform.cloud
 
+[importlinter:contract:carla-only-in-the-simulation-adapter]
+name = only the simulation adapter imports carla
+type = forbidden
+source_modules =
+    argos.vision
+    argos.matching
+    argos.platform
+    argos.cli
+    argos.evaluation.domain
+    argos.evaluation.probe
+forbidden_modules =
+    carla
+allow_indirect_imports = True
+
 [importlinter:contract:no-cli]
 name = no context imports cli
 type = forbidden
