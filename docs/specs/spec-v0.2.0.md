@@ -3,7 +3,7 @@
 Status: Aprovada
 Classificação: Post, idealização
 Data: 2026-12-17
-Revisada em: 2026-12-18, pela ADR 0012, e 2026-12-19, pelo papel de acesso à AWS e pela política mínima da máquina, as duas sem código escrito
+Revisada em: 2026-12-18, pela ADR 0012, 2026-12-19, pelo papel de acesso à AWS e pela política mínima da máquina, e 2026-12-20, pela ADR 0013, todas sem código escrito na parte afetada
 Branch: `feature/primeiro-veiculo`
 Depende de: spec 0.1.0 entregue e cota de GPU liberada na AWS
 
@@ -63,7 +63,7 @@ A definição de cada cenário é um arquivo versionado, e a semente decide o re
 O gabarito traz, por quadro, a caixa, a identidade, a parte visível, o modelo, a cor e a carga de cada veículo.
 
 ### 4. Visão, no contexto `vision`
-- Leitura do vídeo, RF-DETR sem ajuste, OC-SORT e formação de passagens, conforme a ADR 0004.
+- Leitura do vídeo pelo FFmpeg LGPL como programa à parte, conforme a ADR 0013, e RF-DETR sem ajuste, OC-SORT e formação de passagens, conforme a ADR 0004.
 - Comparação dos tamanhos Nano, Small e Medium, e do OC-SORT com o ByteTrack, **só nos cenários de validação**. A avaliação usa a combinação escolhida.
 - Até 5 recortes por passagem e o SigLIP 2 para observar carroceria, cor e carga no teto, conforme a ADR 0005. A precisão numérica de cada modelo é escolhida medindo o acerto.
 - Índice em SQLite, em `data/`.
@@ -98,6 +98,7 @@ O gabarito traz, por quadro, a caixa, a identidade, a parte visível, o modelo, 
 1. Medir em simulação não prova que o sistema funcionaria numa rua de verdade.
 2. Os vídeos são gerados no CARLA, com crédito e licença CC-BY 4.0.
 3. O aviso de uso e de direitos do Unreal Engine, com o texto da seção 7(a) do contrato da Epic. Ele também aparece nos créditos do vídeo.
+4. A aceleração pela placa de vídeo usa software proprietário da NVIDIA, opcional e não redistribuído pelo projeto, com o link da licença, pela ADR 0013.
 
 O aviso sobre treino fica para a 0.3.0, porque esta spec não treina nada, e o das placas fictícias, para a 0.6.0, com a primeira leitura.
 
@@ -152,7 +153,7 @@ A velocidade também é comparada com os 80 quadros por segundo do MVP, que é o
 | CA-16 | O contrato passa no Buf, e o JSON da busca é válido por ele | CI e teste |
 | CA-17 | Nenhuma placa do gabarito aparece em log, erro, MLflow ou resumo público. Se a T-03 não permitir placa própria, o teste usa uma placa de exemplo na busca | Teste |
 | CA-18 | A gravação de tela publicada mostra o player com o veículo destacado, a confiança e as três comparações, sem placa que pareça real. O player cumpre os requisitos de apresentação da seção 5: janela fixa no formato do vídeo, sem elementos de depuração, fonte legível no celular e contraste sobre qualquer fundo. Nenhum arquivo de vídeo gerado pelo Argos tem marcação gravada nos quadros | Revisão do autor, quadro a quadro, e teste que confere que nenhum comando grava vídeo com marcação |
-| CA-19 | O README tem os três avisos, os números com o tamanho da amostra e o caminho do resumo que os comprova | Revisão no PR |
+| CA-19 | O README tem os quatro avisos, os números com o tamanho da amostra e o caminho do resumo que os comprova | Revisão no PR |
 | CA-20 | A verificação completa passa, e o PR está com todos os checks verdes | Comandos e página do PR |
 
 **Se uma meta não for atingida**, o resultado é registrado como está, e o autor decide entre corrigir, escrever uma versão nova da spec ou aceitar por escrito. A avaliação não é repetida com limites ajustados sobre ela.
@@ -162,8 +163,9 @@ A velocidade também é comparada com os 80 quadros por segundo do MVP, que é o
 |---|---|---|
 | `rfdetr` e `trackers` | Detecção e rastreamento | Apache-2.0 |
 | `torch` e `torchvision` | Execução dos modelos | BSD-3-Clause |
+| Bibliotecas CUDA da NVIDIA, trazidas pelo `torch` no grupo `gpu` | Execução na placa de vídeo | Proprietária da NVIDIA, aceita só como execução opcional e não redistribuída, pela ADR 0013 |
 | `transformers` | SigLIP 2 | Apache-2.0 |
-| `av` | Leitura e gravação de vídeo | BSD-3-Clause. O pacote traz o FFmpeg, e a variante é conferida na implementação, pela ADR 0003 |
+| FFmpeg LGPL, versões para Windows e Linux | Leitura de vídeo e gravação do T-01, como programa à parte, fixado pelo hash e baixado por comando, pela ADR 0013 | LGPL, com o `libvpx` em BSD-3-Clause |
 | `numpy` | Comparação de vetores | BSD-3-Clause |
 | `protobuf` e `grpcio-tools` | Tipos do contrato | BSD-3-Clause e Apache-2.0 |
 | `carla` | Só no gerador, em grupo separado | MIT |
