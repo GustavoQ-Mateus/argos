@@ -1,4 +1,37 @@
 {
-  "files": [],
+  "files": [
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261220T205536Z/results/done.json",
+      "recorded_at": "2026-12-20T21:17:10Z",
+      "sha256": "548a9ad12f058fd4269438c8a4f4d7253402a1a9d476038345ebe557b9c05142",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261220T205536Z/results/environment.json",
+      "recorded_at": "2026-12-20T21:17:10Z",
+      "sha256": "590ee3a58989b57539d962e3223a71ef8b73103d98975d9d9334d35975d41028",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261220T205536Z/results/smoke/frame.png",
+      "recorded_at": "2026-12-20T21:17:10Z",
+      "sha256": "ebdfef1423de2c51ff59f3eb6964bd908e8051ab8306f5b1a61777256d9a417a",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261220T205536Z/results/smoke/report.json",
+      "recorded_at": "2026-12-20T21:17:10Z",
+      "sha256": "d7aa6ed50d41f35f1123ebedb7fa2ff9f1303497c99b56b4f772ff5fd6dc07a1",
+      "source_url": "https://github.com/carla-simulator/carla"
+    }
+  ],
   "schema_version": "1.0.0"
 }
