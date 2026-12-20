@@ -127,6 +127,9 @@ dependencies = [
 ]
 
 [package.dev-dependencies]
+carla = [
+    { name = "carla" },
+]
 dev = [
     { name = "import-linter" },
     { name = "jsonschema" },
@@ -154,6 +157,7 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
+carla = [{ name = "carla", specifier = "==1.0" }]
 dev = [
     { name = "import-linter", specifier = "==2.18" },
     { name = "jsonschema", specifier = "==4.26.0" },
@@ -196,6 +200,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/de/12/a6bf1b67246d4f4b6350a357be9516b48edbd6d566387b1ae86f0a563a20/cachetools-7.3.6.tar.gz", hash = "sha256:19ffdb620f3bca019c2d504537644053200307889a2da225ce7bc1ab769ab309", size = 54163, upload-time = "2026-12-01T12:37:02.951Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/36/4b/7d68cdacd9a19501d2adf5d3a1f67e8cc841b807492a85dc56fd3a75d104/cachetools-7.3.6-py3-none-any.whl", hash = "sha256:93d62f8014df81de88139ebf3dff42534e0d448f69369d1817d9f4eca11f0162", size = 20718, upload-time = "2026-12-01T12:37:01.367Z" },
+]
+
+[[package]]
+name = "carla"
+version = "1.0"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/00/ef/0962778450140d93c53ef702b6f2fa6413f19dbf49a62eaa67ee6a1dc7f8/carla-1.0-cp313-cp313-manylinux_2_35_x86_64.whl", hash = "sha256:49b846988ad7ea33b197c8f31ea2a8d1251196cb1154fec55aa79335d8321bbe", size = 3962513, upload-time = "2026-12-09T09:36:03.129Z" },
+    { url = "https://files.pythonhosted.org/packages/16/62/e0954c4165a7d2f31080b06768fc07e2cac90f018cef7e8fdb1eee7dfabc/carla-1.0-cp313-cp313-win_amd64.whl", hash = "sha256:afa6f12e9f185329969e2ec5979b7c1ae1dce84ceaaf03d68dfe28738e698847", size = 1807067, upload-time = "2026-12-09T09:36:04.806Z" },
 ]
 
 [[package]]

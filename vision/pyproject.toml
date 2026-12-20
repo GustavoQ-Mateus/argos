@@ -17,6 +17,9 @@ dependencies = [
 argos = "argos.cli.main:app"
 
 [dependency-groups]
+carla = [
+    "carla==1.0",
+]
 dev = [
     "import-linter==2.18",
     "jsonschema==4.26.0",
