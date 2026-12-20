@@ -37,6 +37,10 @@ class AwsCli:
     def bucket_names(self) -> list[str]:
         return [bucket["Name"] for bucket in self._call(["s3api", "list-buckets"]).get("Buckets", [])]
 
+    def bucket_creation_times(self) -> dict[str, str]:
+        buckets = self._call(["s3api", "list-buckets"]).get("Buckets", [])
+        return {bucket["Name"]: bucket["CreationDate"] for bucket in buckets}
+
     def object_keys(self, bucket: str) -> list[str]:
         response = self._call(["s3api", "list-objects-v2", "--bucket", bucket])
         return [item["Key"] for item in response.get("Contents", [])]

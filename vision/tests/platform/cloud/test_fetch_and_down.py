@@ -2,7 +2,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 import pytest
-from tests.platform.cloud.support import SESSION_BUCKET, FakeCloud, FakeObject
+from tests.platform.cloud.support import SESSION_BUCKET, SESSION_FOLDER, FakeCloud, FakeObject
 
 from argos.platform.cloud.errors import CloudError
 from argos.platform.cloud.service import CloudContext, FileProblem, down, fetch
@@ -17,7 +17,7 @@ FILES = {
 
 
 def session_folder(context: CloudContext) -> Path:
-    return context.data_dir / "carla-probe" / "example"
+    return context.data_dir / "carla-probe" / SESSION_FOLDER
 
 
 def no_loss(problems: Sequence[FileProblem]) -> bool:
@@ -39,10 +39,21 @@ def test_fetch_downloads_results_and_logs_and_registers_only_results(cloud: Fake
     assert not (session_folder(context) / "bundle").exists()
     entries = read_manifest(context.manifest_path).files
     assert sorted(entry.path for entry in entries) == [
-        "carla-probe/example/results/done.json",
-        "carla-probe/example/results/smoke/frame.png",
+        f"carla-probe/{SESSION_FOLDER}/results/done.json",
+        f"carla-probe/{SESSION_FOLDER}/results/smoke/frame.png",
     ]
     assert {entry.license for entry in entries} == {"CC-BY-4.0"}
+
+
+def test_the_local_folder_is_named_by_the_creation_time_and_not_by_the_bucket_name(
+    cloud: FakeCloud, context: CloudContext
+) -> None:
+    cloud.add_session(FILES)
+
+    fetch(context)
+
+    assert [folder.name for folder in (context.data_dir / "carla-probe").iterdir()] == [SESSION_FOLDER]
+    assert SESSION_BUCKET.removeprefix("argos-session-") not in str(context.data_dir.rglob("*"))
 
 
 def test_fetch_twice_changes_nothing(cloud: FakeCloud, context: CloudContext) -> None:

@@ -12,6 +12,8 @@ OPERATOR_ARN = f"arn:aws:sts::{ACCOUNT}:assumed-role/argos-operator/session"
 USER_ARN = f"arn:aws:iam::{ACCOUNT}:user/example"
 STATE_BUCKET = "argos-tfstate-example"
 SESSION_BUCKET = "argos-session-example"
+BUCKET_CREATED = "2026-12-20T20:55:35+00:00"
+SESSION_FOLDER = "session-20261220T205535Z"
 INSTANCE_ID = "i-0000000000000abcd"
 
 
@@ -71,7 +73,9 @@ class FakeCloud:
         options = {name: arguments[index + 1] for index, name in enumerate(arguments[:-1]) if name.startswith("--")}
         handlers: dict[tuple[str, str], Any] = {
             ("sts", "get-caller-identity"): lambda: {"Account": ACCOUNT, "Arn": self.arn},
-            ("s3api", "list-buckets"): lambda: {"Buckets": [{"Name": name} for name in self.buckets]},
+            ("s3api", "list-buckets"): lambda: {
+                "Buckets": [{"Name": name, "CreationDate": BUCKET_CREATED} for name in self.buckets]
+            },
             ("s3api", "list-objects-v2"): lambda: {
                 "Contents": [{"Key": key} for key in sorted(self.buckets[options["--bucket"]])]
             },

@@ -1,6 +1,7 @@
 import re
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 
 from argos.platform.cloud.aws import AwsCli, Identity
@@ -24,6 +25,7 @@ SESSION_PREFIX = f"{PROJECT}-session-"
 SESSION_STATE_KEY = "session/terraform.tfstate"
 INFRA_FOLDER = "infra"
 DATA_SUBFOLDER = "carla-probe"
+SESSION_FOLDER_FORMAT = "session-%Y%m%dT%H%M%SZ"
 BUNDLE_PREFIX = "bundle/"
 RESULTS_PREFIX = "results/"
 DONE_KEY = f"{RESULTS_PREFIX}done.json"
@@ -134,8 +136,9 @@ def fetch(context: CloudContext) -> FetchReport:
     files = 0
     problems: list[FileProblem] = []
     for bucket in buckets:
+        folder = session_folder(context, bucket)
         for key in remote_keys(context, bucket):
-            problem = fetch_file(context, bucket, key)
+            problem = fetch_file(context, bucket, folder, key)
             if problem is None:
                 files += 1
             else:
@@ -231,19 +234,24 @@ def remote_keys(context: CloudContext, bucket: str) -> list[str]:
     return [key for key in context.aws.object_keys(bucket) if not key.startswith(BUNDLE_PREFIX)]
 
 
-def local_path(context: CloudContext, bucket: str, key: str) -> Path:
+def session_folder(context: CloudContext, bucket: str) -> Path:
+    created = datetime.fromisoformat(context.aws.bucket_creation_times()[bucket])
+    return context.data_dir / DATA_SUBFOLDER / created.astimezone(UTC).strftime(SESSION_FOLDER_FORMAT)
+
+
+def local_path(folder: Path, key: str) -> Path:
     relative = PurePosixPath(key)
     if "\\" in key or ":" in key or relative.is_absolute() or ".." in relative.parts:
         raise CloudError("unsafe_object_name", f"refusing to write the object {key!r}")
-    return context.data_dir / DATA_SUBFOLDER / bucket.removeprefix(SESSION_PREFIX) / relative
+    return folder / relative
 
 
 def matches(path: Path, digest: str) -> bool:
     return path.is_file() and hash_file(path) == digest
 
 
-def fetch_file(context: CloudContext, bucket: str, key: str) -> FileProblem | None:
-    path = local_path(context, bucket, key)
+def fetch_file(context: CloudContext, bucket: str, folder: Path, key: str) -> FileProblem | None:
+    path = local_path(folder, key)
     recorded = context.aws.recorded_sha256(bucket, key)
     if recorded is None or not matches(path, recorded):
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -270,8 +278,9 @@ def unsaved_work(context: CloudContext) -> list[FileProblem]:
     machine_is_active = any(instance.state in ACTIVE_STATES for instance in context.aws.tagged_instances(PROJECT))
     for bucket in session_buckets(context):
         keys = remote_keys(context, bucket)
+        folder = session_folder(context, bucket)
         for key in keys:
-            reason = saved_problem(context, bucket, key)
+            reason = saved_problem(context, bucket, folder, key)
             if reason is not None:
                 problems.append(FileProblem(key, reason))
         if machine_is_active and DONE_KEY not in keys:
@@ -279,8 +288,8 @@ def unsaved_work(context: CloudContext) -> list[FileProblem]:
     return problems
 
 
-def saved_problem(context: CloudContext, bucket: str, key: str) -> str | None:
-    path = local_path(context, bucket, key)
+def saved_problem(context: CloudContext, bucket: str, folder: Path, key: str) -> str | None:
+    path = local_path(folder, key)
     recorded = context.aws.recorded_sha256(bucket, key)
     if recorded is None:
         return "no_recorded_hash"
