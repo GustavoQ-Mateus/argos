@@ -1,0 +1,135 @@
+# Runbook, CARLA na AWS
+
+Sobe uma máquina g6.2xlarge sob demanda para rodar o CARLA, baixa o resultado e apaga tudo. Segue a ADR 0008 e a spec 0.2.0. Os comandos são para PowerShell, na raiz do repositório, salvo indicação.
+
+Nos exemplos, `<perfil-base>` é o perfil da AWS CLI do usuário dono da conta e `<perfil-argos>` é o perfil que assume o papel `argos-operator`. Nenhum nome de perfil, número de conta, ARN ou e-mail entra no repositório.
+
+## Pré-requisitos
+| Ferramenta | Versão usada | Para quê |
+|---|---|---|
+| Terraform | 1.17.3 | Criar e apagar os recursos. O código não usa recurso exclusivo do Terraform e pede 1.10 ou mais novo |
+| AWS CLI | 2.44.2 | Os comandos `argos cloud` e o acesso ao papel |
+| uv | 0.13.14 | Rodar o `argos` |
+| Plugin do Session Manager | o mais recente | Só para entrar na máquina e investigar. [Instalação](https://docs.aws.amazon.com/systems-manager/latest/userguide/install-plugin-windows.html), pede administrador |
+
+É preciso ter cota de 8 vCPUs para máquinas G sob demanda em `us-east-1`.
+
+## O que fica na conta
+A base é criada uma vez e não tem custo relevante. Tudo o mais é apagado no `down`.
+
+| Permanente | Nome |
+|---|---|
+| Bucket de estado do Terraform | começa com `argos-tfstate-` |
+| Alerta de orçamento de US$ 20 por mês, sem descontar créditos | `argos-monthly` |
+| Papel de acesso | `argos-operator` |
+| Política mínima da máquina | `argos-session-manager` |
+
+## Criar a base, uma vez
+Este é o único passo com a chave do usuário.
+
+```powershell
+$env:AWS_PROFILE = "<perfil-base>"
+$env:TF_VAR_budget_email = "<seu e-mail>"
+terraform -chdir=infra/base init
+terraform -chdir=infra/base apply
+```
+
+Leia o plano antes de confirmar. São o bucket, o alerta, o papel com três políticas embutidas e a política mínima.
+
+Depois, mova o estado da base para o próprio bucket:
+
+```powershell
+Copy-Item infra/base/backend.tf.example infra/base/backend.tf
+Copy-Item infra/base/backend.hcl.example infra/base/backend.hcl
+terraform -chdir=infra/base output -raw state_bucket
+```
+
+Ponha o nome mostrado em `bucket`, dentro de `infra/base/backend.hcl`, que o git ignora. Então:
+
+```powershell
+terraform -chdir=infra/base init -migrate-state "-backend-config=backend.hcl"
+Remove-Item infra/base/terraform.tfstate, infra/base/terraform.tfstate.backup -ErrorAction SilentlyContinue
+```
+
+## Sessão temporária
+Crie o perfil que assume o papel, uma vez:
+
+```powershell
+aws configure set role_arn (terraform -chdir=infra/base output -raw operator_role_arn) --profile <perfil-argos>
+aws configure set source_profile <perfil-base> --profile <perfil-argos>
+aws configure set region us-east-1 --profile <perfil-argos>
+Remove-Item Env:TF_VAR_budget_email
+```
+
+A cada sessão de trabalho:
+
+```powershell
+$env:AWS_PROFILE = "<perfil-argos>"
+```
+
+A AWS CLI e o Terraform pedem a credencial temporária sozinhos. O `argos cloud` recusa qualquer credencial que não seja do papel `argos-operator`. A opção `--profile` faz o mesmo que a variável.
+
+## Ciclo de uma sessão
+A partir de `vision/`:
+
+```powershell
+uv run argos cloud estimate
+uv run argos cloud up --run smoke
+uv run argos cloud fetch
+uv run argos cloud down
+uv run argos cloud leftovers
+```
+
+| Comando | Faz |
+|---|---|
+| `estimate` | Mostra o custo por hora e o teto da sessão, com a fonte e a data do preço |
+| `up` | Mostra a conta mascarada, a região e o custo, pede confirmação e cria a sessão. Recusa se já houver uma |
+| `fetch` | Baixa os resultados e os logs para `data/carla-probe/`, confere o hash e registra os resultados no manifesto |
+| `down` | Apaga a sessão. Recusa se um arquivo não foi baixado, tem hash diferente ou se a máquina ainda trabalha |
+| `leftovers` | Lista o que existe do projeto, separando a base permanente das sobras. Sai com erro se houver sobra |
+
+Opções do `up`: `--run` com os testes separados por vírgula, ou `none`; `--max-minutes`, de 5 a 360; e `--idle-minutes`, de 3 a 360.
+
+O `down --delete-unfetched` apaga mesmo perdendo arquivos, depois de listar o que será perdido e pedir nova confirmação. É para quando a máquina falha sem gerar nada.
+
+## Acompanhar a máquina
+O resultado vai para o bucket sozinho. Para investigar, com o plugin instalado, a partir da raiz:
+
+```powershell
+aws ssm start-session --target (terraform -chdir=infra output -raw instance_id)
+sudo tail -f /var/log/argos.log
+```
+
+Os logs do preparo, de cada teste e do CARLA chegam ao bucket em `logs/`, e o `fetch` os baixa.
+
+## Encerramento automático
+O desligamento apaga a máquina e o disco.
+
+| Limite | Regra |
+|---|---|
+| Tempo | 6 horas por padrão, contadas do início da máquina. Um temporizador desliga e avisa o motivo no bucket. Um segundo desligamento agendado, 5 minutos depois, cobre uma falha do primeiro |
+| Ociosidade | 30 minutos por padrão sem trabalho. Há trabalho enquanto o preparo e os testes rodam, porque seguram uma trava, ou enquanto há uma sessão do Session Manager aberta, pelo processo `ssm-session-worker`. A conferência é feita a cada minuto |
+
+O motivo e o horário ficam em `logs/shutdown.json`. Os horários de criação e de encerramento, sem id de máquina:
+
+```powershell
+aws ec2 describe-instances --filters Name=tag:project,Values=argos --query "Reservations[].Instances[].[LaunchTime,State.Name,StateTransitionReason]" --output table
+```
+
+A AWS para de listar uma máquina encerrada cerca de uma hora depois.
+
+## Se o `down` falhar
+1. Rode de novo. O Terraform continua de onde parou.
+2. Se o erro for de estado travado por uma execução interrompida, rode `terraform -chdir=infra force-unlock <id-da-trava>`.
+3. Rode `argos cloud leftovers`. Apague no console o que sobrar, começando pela máquina.
+4. A máquina encerra sozinha mesmo que o `down` nunca rode, e os arquivos do bucket expiram em 7 dias.
+
+## Apagar a base no fim do projeto
+Com `<perfil-base>`, depois de um `leftovers` sem sobras:
+
+```powershell
+Remove-Item infra/base/backend.tf
+terraform -chdir=infra/base init -migrate-state
+```
+
+Esvazie o bucket de estado pelo console, incluindo as versões antigas, e rode `terraform -chdir=infra/base destroy`.
