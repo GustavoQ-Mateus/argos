@@ -31,6 +31,14 @@
       "recorded_at": "2026-12-20T21:17:10Z",
       "sha256": "d7aa6ed50d41f35f1123ebedb7fa2ff9f1303497c99b56b4f772ff5fd6dc07a1",
       "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261220T211959Z/results/done.json",
+      "recorded_at": "2026-12-20T21:43:53Z",
+      "sha256": "06d2e182b66b8bc0bc9a819626702c72bf61048e1d406cdec4dc52808d90a771",
+      "source_url": "https://github.com/carla-simulator/carla"
     }
   ],
   "schema_version": "1.0.0"

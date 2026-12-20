@@ -1,6 +1,6 @@
 # Relatório da spec 0.2.0, parte 1: CARLA e AWS
 
-Situação: em andamento. A sessão 1, o teste de fumaça, rodou de ponta a ponta na AWS. Os testes T-01 a T-06 aguardam as próximas sessões.
+Situação: em andamento. As sessões 1 (teste de fumaça) e 2 (limite de tempo) rodaram de ponta a ponta na AWS. Os programas dos testes T-01 a T-06 estão escritos e testados com um simulador falso, e ainda não rodaram no CARLA.
 
 ## Testes no CARLA
 | Teste | Medida | Resultado | Passou | Evidência |
@@ -33,7 +33,7 @@ A pasta dos recortes traz um `crops.json` com o arquivo, a presença da caixa e 
 | Id | Situação | Evidência até agora |
 |---|---|---|
 | CA-02 | Testado, e a execução real mostrou o custo e esperou a confirmação do autor | `test_up_shows_account_region_and_cost_before_applying`, `test_up_without_confirmation_creates_nothing` e `test_up_has_no_option_to_skip_the_confirmation`. Na sessão 1, o `up` mostrou conta mascarada, região, US$ 1,00 por hora e o limite, e criou a máquina só depois do "sim" do autor |
-| CA-03 | Ociosidade verificada na sessão 1. Tempo aguarda a sessão 2 | `logs/shutdown.json` da sessão 1 diz `idle`. Ver "Sessão 1" |
+| CA-03 | Verificado nos dois limites, cada um com uma sessão real | `logs/shutdown.json` da sessão 1 diz `idle` e o da sessão 2 diz `max_time`. Ver "Sessão 1" e "Sessão 2" |
 | CA-04 | Testado | `test_down_refuses_when_a_file_was_not_downloaded` e `test_down_refuses_when_a_local_file_has_another_hash`, em `vision/tests/platform/cloud/test_fetch_and_down.py` |
 | CA-05 | Passou depois do `down` da sessão 1 | O `leftovers` listou só o bucket de estado, o papel, a política mínima e o alerta, e saiu com código 0 |
 
@@ -77,13 +77,30 @@ O `fetch` baixou 9 arquivos e conferiu os hashes, o `down` apagou a sessão e o 
 
 Manifesto: o `fetch` registrou 4 arquivos de resultado em `vision/data-manifest.json`, e o teste da 0.1.0 que exigia o manifesto vazio foi trocado por dois: um confere que o manifesto é válido e que os caminhos da sessão não têm o nome do bucket, e outro confere que cada arquivo registrado existe com o hash certo, sendo pulado quando a pasta `data/` não está presente, como no CI. A pasta local de cada sessão passou a ser nomeada pela data de criação do bucket, e não pelo sufixo aleatório do nome dele, para nenhum identificador de sessão entrar no repositório.
 
+## Sessão 2, o limite de tempo
+Comando: `argos cloud up --run none --max-minutes 15 --idle-minutes 60`, rodado pelo autor. Sem teste rodando e com a ociosidade em 60 minutos, só o limite de tempo podia desligar a máquina.
+
+| Item | Valor |
+|---|---|
+| Máquina criada | 2026-12-20 21:20:09 UTC |
+| Fim da preparação | 21:21:06 UTC, em `done.json`, com `status: ok` e `run: none` |
+| Desligamento por tempo | 21:36:32 UTC, em `logs/shutdown.json`, com `reason: max_time`, cerca de 15 minutos depois do início do script da máquina |
+| Temporizador de segurança | marcado para 21:41:04 UTC, 20 minutos depois do início do script, e não chegou a disparar |
+| Máquina em `terminated` | a AWS marcou `shutting-down` às 21:37:12 UTC, e o `terminated` foi visto às 21:43:34 UTC |
+| Tempo ligada | cerca de 17 minutos |
+| Custo estimado | cerca de US$ 0,28, pelos US$ 1,00 por hora do `estimate` |
+| Custo real | aguardando o Cost Explorer |
+
+O `fetch` baixou 3 arquivos e conferiu os hashes, o `down` apagou a sessão e o `leftovers` listou só as quatro peças permanentes, com código 0. O motivo gravado é `max_time`, e não `max`.
+
 ## Custo
 | Sessão | Estimado | Real |
 |---|---|---|
 | 1, teste de fumaça | cerca de US$ 0,20 | aguardando o Cost Explorer |
-| Total | cerca de US$ 0,20, de um teto de US$ 15 | aguardando o Cost Explorer |
+| 2, limite de tempo | cerca de US$ 0,28 | aguardando o Cost Explorer |
+| Total | cerca de US$ 0,48, de um teto de US$ 15 | aguardando o Cost Explorer |
 
-O `argos cloud estimate` dá US$ 1,00 por hora para a máquina, o disco de 150 GB e o endereço público. Sessões previstas para o CA-03: ociosidade, até US$ 1,00, e tempo, cerca de US$ 0,25.
+O `argos cloud estimate` dá US$ 1,00 por hora para a máquina, o disco de 150 GB e o endereço público. As duas sessões do CA-03 já foram feitas. A próxima roda os testes T-01 a T-06 numa sessão só.
 
 ## Decisões tomadas durante a implementação
 | Assunto | Decisão |
