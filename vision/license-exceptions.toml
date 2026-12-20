@@ -136,3 +136,8 @@ package = "nvidia-cusparselt-cu13"
 license = "NVIDIA Proprietary Software"
 reason = "Proprietary NVIDIA runtime library that the CUDA build of torch installs. Accepted by ADR 0013 only in the gpu group, as optional runtime that is never redistributed."
 group = "gpu"
+
+[[exception]]
+package = "carla"
+license = 'MIT License Copyright (c) 2024 Computer Vision Center (CVC) at the Universitat Autonoma de Barcelona (UAB). Permission i'
+reason = "The metadata carries the full MIT license text, copyright Computer Vision Center, instead of its name. MIT is accepted by ADR 0003. Installed only by the carla dependency group, on the machine that records scenarios."
