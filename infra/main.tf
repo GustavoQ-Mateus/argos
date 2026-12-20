@@ -59,6 +59,13 @@ locals {
 resource "aws_s3_bucket" "session" {
   bucket_prefix = local.session_prefix
   force_destroy = true
+
+  lifecycle {
+    precondition {
+      condition     = strcontains(data.aws_caller_identity.current.arn, ":assumed-role/${var.project}-operator/")
+      error_message = "Apply the session with a temporary session of the operator role."
+    }
+  }
 }
 
 resource "aws_s3_bucket_public_access_block" "session" {
