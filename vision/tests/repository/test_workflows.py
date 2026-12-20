@@ -3,7 +3,7 @@ import re
 from argos.platform.config import REPOSITORY_ROOT
 
 WORKFLOWS = sorted((REPOSITORY_ROOT / ".github" / "workflows").glob("*.yml"))
-REQUIRED_JOB_IDS = {"lint-test", "segredos", "vulnerabilidades", "codeql-python", "codeql-actions"}
+REQUIRED_JOB_IDS = {"lint-test", "segredos", "vulnerabilidades", "codeql-python", "codeql-actions", "terraform"}
 JOB_HEADER = re.compile(r"^  ([a-z0-9-]+):\s*$", re.MULTILINE)
 
 
@@ -19,7 +19,7 @@ def all_jobs() -> dict[str, str]:
 
 
 def test_there_are_workflows() -> None:
-    assert {path.name for path in WORKFLOWS} == {"ci-python.yml", "seguranca.yml"}
+    assert {path.name for path in WORKFLOWS} == {"ci-python.yml", "ci-terraform.yml", "seguranca.yml"}
 
 
 def test_no_action_is_used_only_by_tag() -> None:
