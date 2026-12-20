@@ -87,6 +87,20 @@ forbidden_modules =
     carla
 allow_indirect_imports = True
 
+[importlinter:contract:models-only-in-the-model-adapter]
+name = only adapters import the model libraries in the probe
+type = forbidden
+source_modules =
+    argos.platform
+    argos.cli
+    argos.evaluation.domain
+    argos.evaluation.probe
+forbidden_modules =
+    torch
+    torchvision
+    transformers
+allow_indirect_imports = True
+
 [importlinter:contract:no-cli]
 name = no context imports cli
 type = forbidden

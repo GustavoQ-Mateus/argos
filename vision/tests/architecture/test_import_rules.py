@@ -40,6 +40,9 @@ FORBIDDEN_IMPORTS = [
     ("carla-only-in-the-simulation-adapter", "argos/evaluation/probe/leak.py", "import carla"),
     ("carla-only-in-the-simulation-adapter", "argos/platform/leak.py", "import carla"),
     ("carla-only-in-the-simulation-adapter", "argos/cli/leak.py", "from carla import Client"),
+    ("models-only-in-the-model-adapter", "argos/evaluation/probe/leak.py", "import torch"),
+    ("models-only-in-the-model-adapter", "argos/cli/leak.py", "from transformers import AutoModel"),
+    ("models-only-in-the-model-adapter", "argos/platform/leak.py", "import torchvision"),
     ("no-cli", "argos/vision/leak.py", "import argos.cli"),
     ("no-cli", "argos/matching/leak.py", "import argos.cli"),
     ("no-cli", "argos/evaluation/leak.py", "import argos.cli"),
@@ -70,7 +73,7 @@ def test_real_package_keeps_every_contract() -> None:
     result = run_linter(VISION_ROOT)
 
     assert result.returncode == 0, result.stdout + result.stderr
-    assert "Contracts: 7 kept, 0 broken." in result.stdout
+    assert "Contracts: 8 kept, 0 broken." in result.stdout
 
 
 @pytest.mark.parametrize(("contract", "file", "statement"), FORBIDDEN_IMPORTS)
@@ -91,6 +94,7 @@ def test_forbidden_import_breaks_its_contract(tmp_path: Path, contract: str, fil
         "no-cli": "no context imports cli",
         "carla-only-in-the-simulation-adapter": "only the simulation adapter imports carla",
         "cloud-outside-contexts": "no context imports the cloud tooling",
+        "models-only-in-the-model-adapter": "only adapters import the model libraries",
     }[contract]
     assert any(expected in line for line in broken), result.stdout
 

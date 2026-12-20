@@ -11,6 +11,12 @@ class Catalogue:
     box_props: Sequence[str]
 
 
+class ImageTextScorer(Protocol):
+    def versions(self) -> Mapping[str, str]: ...
+
+    def score(self, images: Sequence[Path], texts: Sequence[str]) -> Sequence[Sequence[float]]: ...
+
+
 class ProbeSimulator(Protocol):
     def versions(self) -> Mapping[str, str]: ...
 
