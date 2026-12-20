@@ -113,8 +113,15 @@ Regras:
 - Autorização checada no servidor em cada operação e em cada recurso, negando por padrão. Esconder botão na tela não é autorização.
 - Sessão do navegador em cookie `HttpOnly`, `Secure` e `SameSite`, com proteção contra CSRF.
 - Headers de segurança, CORS restrito às origens conhecidas e rate limiting nas rotas públicas.
-- Segredos só em variável de ambiente local ou no gerenciador de segredos da nuvem. Nunca no repositório, em log, em mensagem de erro ou em imagem Docker. Configuração de dev só em `.env.example`.
-- Privilégio mínimo em IAM, em usuário de banco e em token de CI. CI autentica na nuvem por OIDC, sem chave de longa duração.
+- Segredos só em variável de ambiente local ou no gerenciador de segredos da nuvem. Nunca no repositório, em log, em mensagem de erro, em comando, em print, em vídeo ou em imagem Docker. Configuração de dev só em `.env.example`, e exemplo de chave da AWS usa só o valor oficial de exemplo da documentação.
+- Privilégio mínimo em IAM, em usuário de banco e em token de CI.
+- Acesso humano à nuvem sem chave de longa duração. Nenhuma chave de acesso fica no `~/.aws/credentials`. O root da conta nunca tem chave de acesso e nunca é usado para desenvolver, rodar Terraform ou CLI. O autor entra por `aws login` com usuário IAM com MFA e sem chave, e o projeto tem o próprio papel IAM de privilégio mínimo, o `argos-operator`, assumido por um perfil com `role_arn`. Não existe perfil `default`, para nenhuma ferramenta usar credencial sem querer. O passo a passo está no runbook em `docs/operacao/`.
+- Todo script, módulo Terraform e CLI do projeto confere a identidade antes de agir, com `aws sts get-caller-identity`, e recusa root, conta diferente da esperada e papel que não é o do projeto.
+- CI autentica na nuvem só por OIDC. A permissão `id-token: write` fica só no job de deploy, e a confiança do papel prende o `sub` ao repositório e a um environment protegido. Nunca `pull_request_target` com segredo, nunca `aws configure set` com segredo do GitHub e nunca chave da AWS cadastrada como segredo do repositório.
+- Actions de terceiros fixadas por SHA, com a versão em comentário, e checkout com `persist-credentials: false`.
+- Documentação pública, README, vitrine, prints e vídeos sem ID de conta, ARN com conta, nome de bucket que revele a conta, URL interna, IP ou endpoint de recurso.
+- Barreiras contra vazamento, em camadas: os hooks do agente, o pre-commit e o pre-push com gitleaks em `.githooks/`, o `.gitignore`, a push protection do GitHub e o gitleaks do CI. Nenhuma camada é desligada para destravar trabalho.
+- Credencial vazada, mesmo por um minuto, é revogada primeiro na nuvem. Só depois o histórico é limpo, porque o que foi enviado ao GitHub deve ser tratado como público.
 - Upload com tipo e tamanho validados, guardado fora do servidor de aplicação e servido por URL assinada com prazo.
 - Log sem segredo e sem dado pessoal.
 - LGPD: só o dado necessário, com exportação e exclusão quando houver dado pessoal.
@@ -153,8 +160,13 @@ Regras:
 - Sem cara de gerado por IA: sem gradiente roxo, glassmorphism decorativo, grade de cards genérica, emoji como ícone ou texto de marketing vazio. Cada elemento visual tem função.
 
 ## 11. Infraestrutura e nuvem
-- Toda a nuvem em Terraform, com módulos, estado remoto, `plan` revisado no PR e tags de projeto em todos os recursos.
-- A nuvem sobe com `apply` só para demonstrar ou gravar e desce com `destroy` logo depois. Nada fica rodando. Alerta de orçamento configurado na conta.
+- Toda a nuvem em Terraform, com módulos, estado remoto, `plan` revisado no PR e tags de projeto em todos os recursos. O CI roda `fmt`, `validate` e `tflint` sem credencial, pelo `ci-terraform.yml`. `plan` e `apply` rodam na máquina do autor, com o papel do projeto.
+- Estado remoto em bucket S3 criptografado, com bloqueio de acesso público, versionamento, trava por `use_lockfile` e política que só aceita TLS. O bootstrap do bucket usa estado local, que nunca entra no git. O `backend.hcl` real fica fora do git, e o repositório traz só o `backend.hcl.example`.
+- Credencial nunca em bloco `provider`, em variável do Terraform ou em `user_data`. Variável e output com segredo levam `sensitive = true`, e segredo da aplicação vem do Secrets Manager ou do Parameter Store em tempo de execução.
+- Máquina virtual com IMDSv2 obrigatório e limite de salto 1, disco criptografado, nenhuma porta de entrada aberta para a internet e acesso só pelo SSM Session Manager, sem par de chaves SSH.
+- Papel de instância, de função e de tarefa com privilégio mínimo e recursos limitados pela tag do projeto. Nunca `AdministratorAccess` fora do usuário do autor.
+- A nuvem sobe com `apply` só para demonstrar ou gravar e desce com `destroy` logo depois. Nada fica rodando. Depois do `destroy`, a listagem de recursos pela tag do projeto confirma que sobrou só a base permanente definida na spec, e o resultado vai para o relatório da sessão.
+- Alerta de orçamento da conta inteira e alerta por projeto, além do monitor de anomalia de custo. Gasto fora do esperado é tratado como possível vazamento de credencial.
 - Desenvolvimento local sobe com um comando, por Docker Compose, com emuladores da nuvem como LocalStack e Azurite.
 - Imagens Docker multi-stage, usuário não root e imagem base com versão fixada.
 - Imagens publicadas com SBOM e assinatura.

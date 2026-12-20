@@ -2,12 +2,32 @@ import re
 import shlex
 from pathlib import Path
 
-from _comum import block, current_branch, git, is_sensitive, project_dir, read_event
+from _comum import block, current_branch, find_secret, git, is_sensitive, project_dir, read_event
 
 PROTECTED_BRANCHES = {"main", "master"}
 AI_TRAILERS = re.compile(r"co-authored-by|generated with|noreply@anthropic\.com|🤖", re.IGNORECASE)
 SEGMENT_SEPARATOR = re.compile(r"&&|\|\||;|\|")
-READ_COMMANDS = {"cat", "type", "less", "more", "head", "tail", "bat", "get-content", "gc", "strings"}
+READ_COMMANDS = {
+    "cat", "type", "less", "more", "head", "tail", "bat", "strings", "nl", "od", "xxd", "base64",
+    "grep", "egrep", "fgrep", "rg", "sed", "awk", "cut", "sort", "uniq", "diff", "findstr",
+    "cp", "copy", "mv", "move", "scp", "rsync", "tar", "zip", "7z", "curl", "wget",
+    "get-content", "gc", "select-string", "sls", "copy-item", "cpi", "move-item", "mi", "compress-archive",
+    "notepad", "code", "vim", "vi", "nano",
+}
+SECRET_COMMANDS = re.compile(
+    r"(?ix)"
+    r"\baws\s+(?:[^|;&]*\s)?configure\s+(?:[^|;&]*\s)?(?:get|export-credentials|set\s+(?:[^|;&]*\s)?aws_(?:access_key_id|secret_access_key|session_token))\b"
+    r"|\baws\s+(?:[^|;&]*\s)?iam\s+(?:[^|;&]*\s)?create-access-key\b"
+    r"|\baws\s+(?:[^|;&]*\s)?sts\s+(?:[^|;&]*\s)?get-session-token\b"
+    r"|\bterraform\s+(?:[^|;&]*\s)?(?:state\s+pull|show\s+(?:[^|;&]*\s)?-json)\b"
+    r"|\bterraform\s+(?:[^|;&]*\s)?output\s+(?:[^|;&]*\s)?-json\b"
+    r"|(?:^|[\s;|&])(?:printenv|env|set|export\s+-p|declare\s+-x)\s*(?:$|[|;&])"
+    r"|\bprintenv\s+\w*(?:SECRET|TOKEN|KEY|PASSWORD)"
+    r"|\b(?:get-childitem|gci|dir|ls)\s+env:"
+    r"|\$env:(?:AWS_\w*(?:SECRET|TOKEN|KEY)\w*|\w*(?:SECRET|TOKEN|PASSWORD)\w*)"
+    r"|\$\{?AWS_(?:SECRET_ACCESS_KEY|SESSION_TOKEN|ACCESS_KEY_ID)\b"
+)
+LOCATION_COMMANDS = {"cd", "set-location", "sl", "chdir", "pushd"}
 FORCE_FLAGS = {"--force", "-f", "--force-with-lease", "--force-if-includes"}
 BYPASS_FLAGS = {"--no-verify", "-n"}
 ADD_ALL_ARGS = {".", "-A", "--all", "-u", "--update", ":/"}
@@ -15,7 +35,7 @@ ADD_ALL_ARGS = {".", "-A", "--all", "-u", "--update", ":/"}
 
 def tokenize(segment: str) -> list[str]:
     try:
-        return shlex.split(segment, posix=True)
+        return shlex.split(segment, posix="\\" not in segment)
     except ValueError:
         return segment.split()
 
@@ -76,8 +96,8 @@ def check_add(arguments: list[str], cwd: Path) -> None:
 
 def check_segment(tokens: list[str], cwd: Path) -> None:
     command = tokens[0].lower()
-    if command in READ_COMMANDS and any(is_sensitive(argument) for argument in tokens[1:]):
-        block("Leitura de segredo pelo terminal está bloqueada. Use o .env.example como referência.")
+    if any(is_sensitive(argument) for argument in tokens[1:]) and (command in READ_COMMANDS or "<" in tokens):
+        block("Leitura ou cópia de segredo pelo terminal está bloqueada. Use o .env.example como referência.")
     if command != "git":
         return
     subcommand, arguments, directory = git_subcommand(tokens)
@@ -97,12 +117,16 @@ def main() -> None:
         return
     if re.search(r"\bgit\b.*\bcommit\b", command) and AI_TRAILERS.search(command):
         block("Commit com Co-Authored-By, Generated with ou referência à IA está bloqueado. Tire a linha da mensagem.")
+    if SECRET_COMMANDS.search(command):
+        block("Comando que mostra, cria ou grava credencial está bloqueado, como aws configure get, export-credentials, create-access-key, terraform state pull, terraform output -json, env ou $env com segredo. Peça ao autor para rodar ele mesmo, se precisar.")
+    if find_secret(command):
+        block("O comando tem o que parece ser uma credencial escrita nele. Credencial nunca vai em comando, arquivo ou log.")
     cwd = Path(event.get("cwd") or project_dir())
     for segment in SEGMENT_SEPARATOR.split(command):
         tokens = tokenize(segment.strip())
         if not tokens:
             continue
-        if tokens[0] == "cd" and len(tokens) > 1:
+        if tokens[0].lower() in LOCATION_COMMANDS and len(tokens) > 1:
             cwd = resolve(cwd, Path(tokens[1]))
             continue
         check_segment(tokens, cwd)

@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SENSITIVE='(^|/)(\.env(\..+)?|credentials(\.json)?|secrets\.json|id_(rsa|ed25519|ecdsa))$|\.(tfstate|tfstate\.backup|tfvars|tfvars\.json|tfplan|pem|key|pfx|p12|jks|keystore)$|(^|/)\.(aws|ssh|terraform)/'
+ALLOWED='\.(example|sample|template)$'
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+blocked=$(printf '%s\n' "$staged" | grep -E "$SENSITIVE" | grep -v -E "$ALLOWED" || true)
+if [ -n "$blocked" ]; then
+  echo "Commit bloqueado: arquivo sensível no stage."
+  printf '  %s\n' $blocked
+  echo "Tire do stage com git restore --staged <arquivo> e coloque no .gitignore."
+  exit 1
+fi
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "Commit bloqueado: gitleaks não está instalado, e sem ele o commit não é verificado."
+  echo "Windows: winget install Gitleaks.Gitleaks. Linux e macOS: github.com/gitleaks/gitleaks/releases."
+  exit 1
+fi
+
+gitleaks git --pre-commit --staged --redact --no-banner --verbose
