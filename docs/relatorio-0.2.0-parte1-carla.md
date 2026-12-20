@@ -68,9 +68,9 @@ Conferido sem executar o programa: nome, tamanho e hash pela API da release, e o
 ## Versões
 | Peça | Versão | Onde foi consultada |
 |---|---|---|
-| Terraform e provedor da AWS | 1.17.3 e 6.75.0 | `docs/referencias.md` |
-| tflint | 0.66.0, a mesma do CI | `.github/workflows/ci-terraform.yml` |
-| AWS CLI e uv | 2.44.2 e 0.13.14 | `docs/operacao/carla-na-aws.md` |
+| Terraform e provedor da AWS | 1.17.3 e 6.75.0 | https://developer.hashicorp.com/terraform/install e https://github.com/hashicorp/terraform-provider-aws/releases/tag/v6.75.0 |
+| tflint | 0.66.0, a mesma do CI | https://github.com/terraform-linters/tflint/releases/tag/v0.66.0 |
+| AWS CLI e uv | 2.44.2 e 0.13.14 | https://raw.githubusercontent.com/aws/aws-cli/v2/CHANGELOG.rst e https://github.com/astral-sh/uv/releases/tag/0.13.14 |
 | `carla` | 1.0 | https://pypi.org/project/carla/ |
 | `torch` e `torchvision` | 2.16.0 e 0.29.1, com CUDA 13.2 no Windows | https://docs.astral.sh/uv/guides/integration/pytorch/ |
 | `transformers` | 5.27.1 | https://pypi.org/project/transformers/ |
@@ -79,7 +79,7 @@ Conferido sem executar o programa: nome, tamanho e hash pela API da release, e o
 Em 2026-12-20, o OSV não apontava vulnerabilidade em nenhuma das versões da trava.
 
 ## Achados sobre licença, para decidir
-1. **Bibliotecas da NVIDIA.** O `torch` com CUDA instala bibliotecas proprietárias da NVIDIA, que a tabela da ADR 0003 não prevê. O CI não instala o grupo `gpu`, então não as vê.
+1. **Bibliotecas da NVIDIA.** O `torch` com CUDA instala bibliotecas proprietárias da NVIDIA, que a tabela da ADR 0003 não prevê. Elas já estão na trava commitada. O CI não instala o grupo `gpu`, então não as vê.
 2. **`check_licenses.py` com o grupo `gpu` instalado** acusa 16 pacotes: 12 da NVIDIA e o `cuda-toolkit`, mais `torch`, `transformers` e `regex`, que são permissivos mas declaram a licença em formato fora da lista. Nenhuma exceção foi criada.
 3. **Pacote `av`.** A roda oficial `av` 19.1.0 traz `libx264` e `libx265`, que são GPL, embora o `libavcodec` dela se declare LGPL 3. Isso conflita com a ADR 0003, e a verificação de licenças não enxerga, porque os metadados dizem BSD-3-Clause. O `av` não foi instalado no projeto. A parte 2 precisa de uma ADR.
 
@@ -99,8 +99,8 @@ Em 2026-12-20, o OSV não apontava vulnerabilidade em nenhuma das versões da tr
 - O encadeamento do `aws login` e o ARN que ele devolve. Se não for de usuário IAM, o `plan` da base falha sem criar nada.
 
 ## Pendências do autor
-1. **Gitleaks barra o código do T-02.** Quatro falsos positivos: os hashes SHA-256 públicos dos arquivos do tokenizer, em `model_files.py`, por causa da palavra "token" no nome do arquivo. Duas saídas: guardar os hashes num arquivo no formato do `sha256sum`, sem suprimir nada, ou anotar as quatro linhas com `# gitleaks:allow`.
-2. Exceção de licença do `carla`, que é MIT mas declara o texto inteiro da licença.
+1. **Gitleaks barra o código do T-02.** Quatro falsos positivos: os hashes SHA-256 públicos dos arquivos do tokenizer, em `model_files.py`, por causa da palavra "token" no nome do arquivo antes do valor. Proposta: guardar os hashes num arquivo no formato do `sha256sum`, com o hash antes do nome. Testado num repositório descartável, o gitleaks não aponta nada, e nenhuma barreira é desligada.
+2. Exceção de licença do `carla` em `vision/license-exceptions.toml`, que segue sem commit. O grupo `carla` em si já está commitado, porque a máquina precisa dele. Com o grupo instalado, o `check_licenses.py` falha até a exceção entrar.
 3. A linha `ARGOS_AWS_ACCOUNT_ID=` no `.env.example`.
 4. Criar o usuário IAM, o monitor de anomalia e a base, pelo runbook.
 5. Depois do T-02 real, decidir sobre o plano B, se ele falhar.
