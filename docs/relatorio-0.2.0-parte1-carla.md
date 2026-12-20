@@ -14,14 +14,18 @@ Situação: em andamento. A infraestrutura e os comandos estão prontos e testad
 
 Situação dos programas:
 - **Teste de fumaça** (`smoke`): pronto. Sobe o CARLA sem tela, grava um quadro e lista o catálogo. Nunca rodou numa máquina real.
-- **T-02, classificação:** escrita e testada, ainda sem commit, pelo bloqueio descrito em "Pendências do autor". A regra está em `vision/src/argos/evaluation/probe/roof_cargo.py` e o modelo em `vision/src/argos/evaluation/adapters/siglip_scorer.py`. O modelo real passou na RTX 4060 com duas imagens sintéticas, uma vermelha e uma azul, o que confere o carregamento e o pré-processamento, e não diz nada sobre caixas em teto.
+- **T-02, classificação:** escrita e testada. A regra está em `vision/src/argos/evaluation/probe/roof_cargo.py` e o modelo em `vision/src/argos/evaluation/adapters/siglip_scorer.py`. O modelo real passou na RTX 4060 com duas imagens sintéticas, uma vermelha e uma azul, o que confere o carregamento e o pré-processamento, e não diz nada sobre caixas em teto.
 - **T-02, recorte no simulador,** e T-01, T-03, T-04, T-05 e T-06: ainda não escritos.
 
 Para classificar os recortes, depois do `fetch`, a partir de `vision/`:
 
 ```powershell
+uv sync --locked --group gpu
 uv run --group gpu python -m argos.evaluation.probe.classify --crops <pasta dos recortes> --output <pasta de saída>
+uv sync --locked
 ```
+
+O teste do modelo real também exige o grupo `gpu`: `uv sync --locked --group gpu`, `uv run pytest tests/evaluation/test_siglip_scorer.py` e, no fim, `uv sync --locked`. Volte sempre ao estado do CI: com o grupo instalado, o teste das licenças das dependências falha, pelos pacotes do item 2 dos achados. Sem o grupo, o teste do modelo real é pulado.
 
 A pasta dos recortes traz um `crops.json` com o arquivo, a presença da caixa e a largura do veículo de cada recorte. O programa recusa a amostra que não tiver 100 recortes, metade com caixa, todos com veículo a partir de 96 pixels.
 
@@ -47,6 +51,7 @@ O `argos cloud estimate` dá US$ 1,00 por hora para a máquina, o disco de 150 G
 | Alerta por projeto, pedido na seção 11 do `AGENTS.md` | Depende de ativar a tag `project` em Billing e fica para uma próxima spec |
 | Monitor de anomalia de custo | Criado pelo autor no console, como proteção da conta. Está nos pré-requisitos do runbook |
 | Conta esperada, seção 7 do `AGENTS.md` | `ARGOS_AWS_ACCOUNT_ID` no `.env`, conferida pelo `argos cloud`, e `allowed_account_ids` nas duas raízes do Terraform. Os programas que rodam na máquina ficam de fora |
+| Hashes dos arquivos do modelo | Arquivo no formato do `sha256sum`, com o hash antes do nome. Em código, o gitleaks confundia os hashes públicos do tokenizer com credencial. Nenhuma barreira foi desligada |
 | Vídeo do T-01 | FFmpeg LGPL como programa à parte, só na máquina da AWS, com VP9. AV1 pela GPU é a reserva. Aprovado pelo autor |
 
 ## FFmpeg escolhido
@@ -99,8 +104,7 @@ Em 2026-12-20, o OSV não apontava vulnerabilidade em nenhuma das versões da tr
 - O encadeamento do `aws login` e o ARN que ele devolve. Se não for de usuário IAM, o `plan` da base falha sem criar nada.
 
 ## Pendências do autor
-1. **Gitleaks barra o código do T-02.** Quatro falsos positivos: os hashes SHA-256 públicos dos arquivos do tokenizer, em `model_files.py`, por causa da palavra "token" no nome do arquivo antes do valor. Proposta: guardar os hashes num arquivo no formato do `sha256sum`, com o hash antes do nome. Testado num repositório descartável, o gitleaks não aponta nada, e nenhuma barreira é desligada.
-2. Exceção de licença do `carla` em `vision/license-exceptions.toml`, que segue sem commit. O grupo `carla` em si já está commitado, porque a máquina precisa dele. Com o grupo instalado, o `check_licenses.py` falha até a exceção entrar.
-3. A linha `ARGOS_AWS_ACCOUNT_ID=` no `.env.example`.
-4. Criar o usuário IAM, o monitor de anomalia e a base, pelo runbook.
-5. Depois do T-02 real, decidir sobre o plano B, se ele falhar.
+1. Exceção de licença do `carla` em `vision/license-exceptions.toml`, que segue sem commit. O grupo `carla` em si já está commitado, porque a máquina precisa dele. Com o grupo instalado, o `check_licenses.py` falha até a exceção entrar.
+2. A linha `ARGOS_AWS_ACCOUNT_ID=` no `.env.example`.
+3. Criar o usuário IAM, o monitor de anomalia e a base, pelo runbook.
+4. Depois do T-02 real, decidir sobre o plano B, se ele falhar.

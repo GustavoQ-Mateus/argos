@@ -51,6 +51,14 @@ A cada sessão de trabalho, ou quando a anterior expirar:
 aws login --profile autor
 ```
 
+Confira que não entrou como root. O comando precisa responder `False`, e não mostra o número da conta:
+
+```powershell
+aws sts get-caller-identity --profile autor --query "ends_with(Arn, ':root')" --output text
+```
+
+Se responder `True`, rode `aws logout --profile autor`, saia da conta root no console do navegador e entre de novo com o usuário IAM. O root nunca é usado para rodar Terraform ou a CLI.
+
 ## O que fica na conta
 A base é criada uma vez e não tem custo relevante. Tudo o mais é apagado no `down`.
 
