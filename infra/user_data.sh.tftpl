@@ -1,0 +1,70 @@
+#!/bin/bash
+set -euo pipefail
+exec >>/var/log/argos.log 2>&1
+
+install -d /etc/argos /run/argos /opt/argos
+
+cat >/etc/argos/session.env <<'EOF'
+ARGOS_REGION=${region}
+ARGOS_BUCKET=${bucket}
+ARGOS_MAX_MINUTES=${max_minutes}
+ARGOS_IDLE_MINUTES=${idle_minutes}
+ARGOS_RUN=${run_tests}
+ARGOS_IMAGE_ID=${image_id}
+EOF
+
+cat >/usr/local/sbin/argos-upload <<'EOF'
+#!/bin/bash
+# usage: argos-upload <file> <key>
+. /etc/argos/session.env
+digest=$(sha256sum "$1" | cut -d' ' -f1)
+aws s3 cp "$1" "s3://$ARGOS_BUCKET/$2" --region "$ARGOS_REGION" --metadata "sha256=$digest" --only-show-errors
+EOF
+
+cat >/usr/local/sbin/argos-shutdown <<'EOF'
+#!/bin/bash
+# usage: argos-shutdown <reason>
+printf '{"reason":"%s","at":"%s"}\n' "$1" "$(date -u +%FT%TZ)" >/run/argos/shutdown.json
+timeout 60 /usr/local/sbin/argos-upload /run/argos/shutdown.json logs/shutdown.json || true
+cp /var/log/argos.log /run/argos/machine.log
+timeout 60 /usr/local/sbin/argos-upload /run/argos/machine.log logs/machine.log || true
+shutdown -h now
+EOF
+
+# Idle means no work holding the lock and no Session Manager session open.
+cat >/usr/local/sbin/argos-idle-check <<'EOF'
+#!/bin/bash
+. /etc/argos/session.env
+now=$(date +%s)
+busy=false
+flock -n /run/argos/work.lock true || busy=true
+pgrep -f ssm-session-worker >/dev/null && busy=true
+if $busy || [ ! -f /run/argos/last-busy ]; then
+  echo "$now" >/run/argos/last-busy
+  exit 0
+fi
+if [ $((now - $(cat /run/argos/last-busy))) -ge $((ARGOS_IDLE_MINUTES * 60)) ]; then
+  exec /usr/local/sbin/argos-shutdown idle
+fi
+EOF
+
+chmod 755 /usr/local/sbin/argos-upload /usr/local/sbin/argos-shutdown /usr/local/sbin/argos-idle-check
+
+exec 9>/run/argos/work.lock
+flock 9
+systemd-run --unit=argos-max --on-active=${max_minutes}min /usr/local/sbin/argos-shutdown max_time
+shutdown -h +$((${max_minutes} + 5))
+systemd-run --unit=argos-idle --on-active=60 --on-unit-active=60 --timer-property=AccuracySec=5 /usr/local/sbin/argos-idle-check
+
+if ! command -v aws >/dev/null; then
+  apt-get update
+  apt-get install -y unzip
+  curl -fsSL -o /tmp/awscli.zip "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-${aws_cli_version}.zip"
+  unzip -q /tmp/awscli.zip -d /tmp/awscli
+  /tmp/awscli/aws/install
+fi
+
+aws s3 cp "s3://${bucket}/${bundle_key}" /opt/argos/bundle.zip --region "${region}" --only-show-errors
+echo "${bundle_sha256}  /opt/argos/bundle.zip" | sha256sum --check
+python3 -m zipfile -e /opt/argos/bundle.zip /opt/argos
+bash /opt/argos/machine/run.sh

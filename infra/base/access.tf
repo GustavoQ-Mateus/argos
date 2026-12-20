@@ -272,7 +272,7 @@ data "aws_iam_policy_document" "operator_identity" {
     resources = [local.session_role]
 
     condition {
-      test     = "StringEquals"
+      test     = "StringEqualsIfExists"
       variable = "iam:PassedToService"
       values   = ["ec2.amazonaws.com"]
     }
