@@ -1,7 +1,7 @@
 from pathlib import Path
 
 import pytest
-from tests.platform.cloud.support import FakeCloud
+from tests.platform.cloud.support import ACCOUNT, FakeCloud
 
 from argos.platform.cloud.service import CloudContext, build_context
 from argos.platform.manifest.model import Manifest
@@ -33,4 +33,4 @@ def cloud() -> FakeCloud:
 def context(cloud: FakeCloud, repository: Path) -> CloudContext:
     manifest_path = repository / "vision" / "data-manifest.json"
     write_manifest(Manifest.empty(), manifest_path)
-    return build_context(cloud, repository, repository / "data", manifest_path, profile=None)
+    return build_context(cloud, repository, repository / "data", manifest_path, None, ACCOUNT)

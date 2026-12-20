@@ -16,6 +16,7 @@ def cloud(project: Path, monkeypatch: pytest.MonkeyPatch) -> FakeCloud:
     for name, content in {"vision/pyproject.toml": b"", "vision/uv.lock": b""}.items():
         (project / name).parent.mkdir(parents=True, exist_ok=True)
         (project / name).write_bytes(content)
+    monkeypatch.setenv("ARGOS_AWS_ACCOUNT_ID", ACCOUNT)
     monkeypatch.setattr(cloud_commands, "RUNNER", fake)
     monkeypatch.setattr(cloud_commands, "PROJECT_ROOT", project)
     monkeypatch.setattr(cloud_commands, "MANIFEST_PATH", project / "data-manifest.json")
@@ -59,6 +60,18 @@ def test_up_with_a_long_lived_credential_says_how_to_assume_the_role(cloud: Fake
     assert result.exit_code == 1
     assert "argos-operator" in result.stderr
     assert ACCOUNT not in result.output + result.stderr
+
+
+def test_leftovers_without_the_account_variable_says_which_one_to_set(
+    cloud: FakeCloud, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("ARGOS_AWS_ACCOUNT_ID")
+
+    result = runner.invoke(app, ["cloud", "leftovers"])
+
+    assert result.exit_code == 1
+    assert "ARGOS_AWS_ACCOUNT_ID" in result.stderr
+    assert cloud.calls == []
 
 
 def test_leftovers_fails_when_something_unexpected_exists(cloud: FakeCloud) -> None:

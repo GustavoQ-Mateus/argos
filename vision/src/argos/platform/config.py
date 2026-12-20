@@ -1,9 +1,10 @@
 import os
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
-from pydantic import ValidationError, field_validator
+from pydantic import SecretStr, ValidationError, field_validator
 from pydantic_settings import BaseSettings, DotEnvSettingsSource, SettingsConfigDict
 
 ENV_PREFIX = "ARGOS_"
@@ -11,6 +12,11 @@ ENV_FILE_NAME = ".env"
 REPOSITORY_ROOT = Path(__file__).resolve().parents[4]
 DEFAULT_DATA_DIR = Path("data")
 LOG_LEVELS = ("DEBUG", "INFO", "WARNING", "ERROR")
+AWS_ACCOUNT_ID_PATTERN = re.compile(r"[0-9]{12}")
+INVALID_VALUE_REASONS = {
+    "log_level": f"expected one of {', '.join(LOG_LEVELS)}",
+    "aws_account_id": "expected the 12 digits of the AWS account",
+}
 LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR"]
 
 
@@ -31,6 +37,7 @@ class Settings(BaseSettings):
 
     data_dir: Path = DEFAULT_DATA_DIR
     log_level: LogLevel = "INFO"
+    aws_account_id: SecretStr | None = None
 
     @field_validator("data_dir", mode="before")
     @classmethod
@@ -38,6 +45,17 @@ class Settings(BaseSettings):
         if isinstance(value, str) and not value.strip():
             raise ValueError("data_dir must not be blank")
         return value
+
+    @field_validator("aws_account_id", mode="before")
+    @classmethod
+    def aws_account_id_must_be_blank_or_twelve_digits(cls, value: object) -> object:
+        if not isinstance(value, str):
+            return value
+        if not value.strip():
+            return None
+        if not AWS_ACCOUNT_ID_PATTERN.fullmatch(value.strip()):
+            raise ValueError("aws_account_id must have 12 digits")
+        return value.strip()
 
 
 def known_variables() -> set[str]:
@@ -59,10 +77,8 @@ def problems_from_validation(error: ValidationError) -> list[ConfigurationProble
     problems: list[ConfigurationProblem] = []
     for detail in error.errors():
         name = str(detail["loc"][0]) if detail["loc"] else ""
-        if name == "log_level":
-            problems.append(ConfigurationProblem(ENV_PREFIX + "LOG_LEVEL", f"expected one of {', '.join(LOG_LEVELS)}"))
-        else:
-            problems.append(ConfigurationProblem(ENV_PREFIX + name.upper(), "invalid value"))
+        reason = INVALID_VALUE_REASONS.get(name, "invalid value")
+        problems.append(ConfigurationProblem(ENV_PREFIX + name.upper(), reason))
     return problems
 
 

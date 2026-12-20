@@ -10,12 +10,21 @@ ERROR_TAIL_CHARACTERS = 2000
 
 
 class Terraform:
-    def __init__(self, runner: CommandRunner, directory: Path, region: str, profile: str | None) -> None:
+    def __init__(
+        self,
+        runner: CommandRunner,
+        directory: Path,
+        region: str,
+        profile: str | None,
+        expected_account: str | None,
+    ) -> None:
         self._runner = runner
         self._directory = directory
         self._environment = {"TF_IN_AUTOMATION": "1", "TF_INPUT": "0", "AWS_REGION": region}
         if profile is not None:
             self._environment["AWS_PROFILE"] = profile
+        if expected_account is not None:
+            self._environment["TF_VAR_expected_account_id"] = expected_account
 
     def init(self, backend: Mapping[str, str]) -> None:
         settings = [f"-backend-config={name}={value}" for name, value in backend.items()]

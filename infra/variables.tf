@@ -3,6 +3,16 @@ variable "project" {
   default = "argos"
 }
 
+variable "expected_account_id" {
+  type      = string
+  sensitive = true
+
+  validation {
+    condition     = can(regex("^[0-9]{12}$", var.expected_account_id))
+    error_message = "expected_account_id must have 12 digits."
+  }
+}
+
 variable "region" {
   type    = string
   default = "us-east-1"

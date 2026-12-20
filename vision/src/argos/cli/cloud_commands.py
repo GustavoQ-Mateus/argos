@@ -38,8 +38,9 @@ def reported_errors() -> Generator[None]:
 
 
 def cloud_context(context: typer.Context, profile: str | None) -> service.CloudContext:
-    data_dir = settings_of(context).data_dir
-    return service.build_context(RUNNER, PROJECT_ROOT, data_dir, MANIFEST_PATH, profile)
+    settings = settings_of(context)
+    account = None if settings.aws_account_id is None else settings.aws_account_id.get_secret_value()
+    return service.build_context(RUNNER, PROJECT_ROOT, settings.data_dir, MANIFEST_PATH, profile, account)
 
 
 def show_cost(cost: pricing.Estimate) -> None:

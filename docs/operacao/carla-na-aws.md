@@ -23,6 +23,17 @@ Nenhuma credencial de longa duração é usada, nem o perfil `default`. Número 
 
 O usuário IAM do autor precisa de acesso ao console, MFA ligado, nenhuma chave de acesso, a política [`SignInLocalDevelopmentAccess`](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in.html), que o `aws login` exige, e permissão para criar os recursos da base.
 
+Na conta, antes da primeira sessão, o autor cria pelo console um monitor de anomalia de custo com uma assinatura de alerta, em Billing and Cost Management, Cost Anomaly Detection. É uma proteção da conta, fora do Terraform. [Passo a passo](https://docs.aws.amazon.com/cost-management/latest/userguide/getting-started-ad.html).
+
+## Conta esperada
+O `argos cloud` e o Terraform recusam agir em uma conta diferente da esperada. No arquivo `.env` da raiz, que o git ignora, ponha os 12 dígitos da conta, sem traços:
+
+```
+ARGOS_AWS_ACCOUNT_ID=
+```
+
+O `argos cloud` recusa se a variável faltar ou divergir, e só mostra os quatro últimos dígitos. O Terraform, quando recusa, mostra o número inteiro na mensagem de erro: não copie essa mensagem nem tire print dela.
+
 ## Entrar na AWS
 Configure o encadeamento uma vez:
 
@@ -55,6 +66,7 @@ Este é o único passo com as permissões do usuário. O papel `argos-operator` 
 
 ```powershell
 $env:AWS_PROFILE = "autor-processo"
+$env:TF_VAR_expected_account_id = "<os 12 dígitos da conta>"
 $env:TF_VAR_budget_email = "<seu e-mail>"
 terraform -chdir=infra/base init
 terraform -chdir=infra/base apply
@@ -84,7 +96,7 @@ Crie o perfil que assume o papel, uma vez, ainda com `AWS_PROFILE` em `autor-pro
 aws configure set role_arn (terraform -chdir=infra/base output -raw operator_role_arn) --profile argos
 aws configure set source_profile autor-processo --profile argos
 aws configure set region us-east-1 --profile argos
-Remove-Item Env:TF_VAR_budget_email
+Remove-Item Env:TF_VAR_budget_email, Env:TF_VAR_expected_account_id
 ```
 
 A cada sessão de trabalho, depois do `aws login`:
@@ -155,6 +167,8 @@ Depois de um `leftovers` sem sobras, com o usuário:
 
 ```powershell
 $env:AWS_PROFILE = "autor-processo"
+$env:TF_VAR_expected_account_id = "<os 12 dígitos da conta>"
+$env:TF_VAR_budget_email = "<seu e-mail>"
 Remove-Item infra/base/backend.tf
 terraform -chdir=infra/base init -migrate-state
 ```

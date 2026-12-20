@@ -46,6 +46,7 @@ class CloudContext:
     data_dir: Path
     manifest_path: Path
     region: str
+    expected_account: str | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -94,11 +95,12 @@ def build_context(
     data_dir: Path,
     manifest_path: Path,
     profile: str | None,
+    expected_account: str | None,
     region: str = DEFAULT_REGION,
 ) -> CloudContext:
     aws = AwsCli(runner, region, profile)
-    terraform = Terraform(runner, repository_root / INFRA_FOLDER, region, profile)
-    return CloudContext(aws, terraform, repository_root, data_dir, manifest_path, region)
+    terraform = Terraform(runner, repository_root / INFRA_FOLDER, region, profile, expected_account)
+    return CloudContext(aws, terraform, repository_root, data_dir, manifest_path, region, expected_account)
 
 
 def up(context: CloudContext, options: UpOptions, confirm: Callable[[UpPlan], bool]) -> bool:
@@ -184,7 +186,19 @@ def validate(options: UpOptions) -> None:
 
 
 def require_operator(context: CloudContext) -> Identity:
+    if context.expected_account is None:
+        raise CloudError(
+            "expected_account_missing",
+            "set ARGOS_AWS_ACCOUNT_ID in the .env file with the 12 digits of the AWS account, "
+            "as in docs/operacao/carla-na-aws.md",
+        )
     identity = context.aws.identity()
+    if identity.account != context.expected_account:
+        raise CloudError(
+            "wrong_account",
+            f"the credentials belong to account {mask_account(identity.account)}, "
+            f"not to the expected {mask_account(context.expected_account)}",
+        )
     if f":assumed-role/{OPERATOR_ROLE}/" not in identity.arn:
         raise CloudError(
             "operator_role_required",

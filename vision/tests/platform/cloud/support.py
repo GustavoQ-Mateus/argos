@@ -39,6 +39,7 @@ class FakeCloud:
     budgets: list[str] = field(default_factory=lambda: ["argos-monthly"])
     terraform_error: str | None = None
     calls: list[list[str]] = field(default_factory=list[list[str]])
+    terraform_environments: list[dict[str, str]] = field(default_factory=list[dict[str, str]])
 
     def terraform_commands(self) -> list[str]:
         return [call[2] for call in self.calls if call[0] == "terraform"]
@@ -52,6 +53,7 @@ class FakeCloud:
     ) -> CommandResult:
         self.calls.append(list(arguments))
         if arguments[0] == "terraform":
+            self.terraform_environments.append(dict(environment or {}))
             return self._terraform(arguments[2])
         return self._aws(arguments)
 
