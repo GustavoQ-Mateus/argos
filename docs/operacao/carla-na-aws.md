@@ -2,17 +2,43 @@
 
 Sobe uma máquina g6.2xlarge sob demanda para rodar o CARLA, baixa o resultado e apaga tudo. Segue a ADR 0008 e a spec 0.2.0. Os comandos são para PowerShell, na raiz do repositório, salvo indicação.
 
-Nos exemplos, `<perfil-base>` é o perfil da AWS CLI do usuário dono da conta e `<perfil-argos>` é o perfil que assume o papel `argos-operator`. Nenhum nome de perfil, número de conta, ARN ou e-mail entra no repositório.
+Nenhuma credencial de longa duração é usada, nem o perfil `default`. Número de conta, ARN e e-mail não entram no repositório.
+
+## Perfis
+| Perfil | O que é |
+|---|---|
+| `autor` | O usuário IAM do autor, com MFA e sem chave de acesso, aberto com `aws login` |
+| `autor-processo` | Entrega a credencial temporária do `autor` ao Terraform e a outras ferramentas, por `credential_process` |
+| `argos` | Assume o papel `argos-operator` a partir do `autor-processo` |
 
 ## Pré-requisitos
 | Ferramenta | Versão usada | Para quê |
 |---|---|---|
 | Terraform | 1.17.3 | Criar e apagar os recursos. O código não usa recurso exclusivo do Terraform e pede 1.10 ou mais novo |
-| AWS CLI | 2.44.2 | Os comandos `argos cloud` e o acesso ao papel |
+| AWS CLI | 2.44.2, no mínimo 2.32.0 por causa do `aws login` | Os comandos `argos cloud` e o acesso ao papel |
 | uv | 0.13.14 | Rodar o `argos` |
 | Plugin do Session Manager | o mais recente | Só para entrar na máquina e investigar. [Instalação](https://docs.aws.amazon.com/systems-manager/latest/userguide/install-plugin-windows.html), pede administrador |
 
 É preciso ter cota de 8 vCPUs para máquinas G sob demanda em `us-east-1`.
+
+O usuário IAM do autor precisa de acesso ao console, MFA ligado, nenhuma chave de acesso, a política [`SignInLocalDevelopmentAccess`](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in.html), que o `aws login` exige, e permissão para criar os recursos da base.
+
+## Entrar na AWS
+Configure o encadeamento uma vez:
+
+```powershell
+aws configure set region us-east-1 --profile autor
+aws configure set credential_process "aws configure export-credentials --profile autor --format process" --profile autor-processo
+aws configure set region us-east-1 --profile autor-processo
+```
+
+O `export-credentials` só aparece dentro do `credential_process`. Não o rode na janela, porque ele imprime a credencial.
+
+A cada sessão de trabalho, ou quando a anterior expirar:
+
+```powershell
+aws login --profile autor
+```
 
 ## O que fica na conta
 A base é criada uma vez e não tem custo relevante. Tudo o mais é apagado no `down`.
@@ -25,10 +51,10 @@ A base é criada uma vez e não tem custo relevante. Tudo o mais é apagado no `
 | Política mínima da máquina | `argos-session-manager` |
 
 ## Criar a base, uma vez
-Este é o único passo com a chave do usuário.
+Este é o único passo com as permissões do usuário. O papel `argos-operator` passa a confiar só em quem fizer este `apply`.
 
 ```powershell
-$env:AWS_PROFILE = "<perfil-base>"
+$env:AWS_PROFILE = "autor-processo"
 $env:TF_VAR_budget_email = "<seu e-mail>"
 terraform -chdir=infra/base init
 terraform -chdir=infra/base apply
@@ -52,19 +78,19 @@ Remove-Item infra/base/terraform.tfstate, infra/base/terraform.tfstate.backup -E
 ```
 
 ## Sessão temporária
-Crie o perfil que assume o papel, uma vez:
+Crie o perfil que assume o papel, uma vez, ainda com `AWS_PROFILE` em `autor-processo`:
 
 ```powershell
-aws configure set role_arn (terraform -chdir=infra/base output -raw operator_role_arn) --profile <perfil-argos>
-aws configure set source_profile <perfil-base> --profile <perfil-argos>
-aws configure set region us-east-1 --profile <perfil-argos>
+aws configure set role_arn (terraform -chdir=infra/base output -raw operator_role_arn) --profile argos
+aws configure set source_profile autor-processo --profile argos
+aws configure set region us-east-1 --profile argos
 Remove-Item Env:TF_VAR_budget_email
 ```
 
-A cada sessão de trabalho:
+A cada sessão de trabalho, depois do `aws login`:
 
 ```powershell
-$env:AWS_PROFILE = "<perfil-argos>"
+$env:AWS_PROFILE = "argos"
 ```
 
 A AWS CLI e o Terraform pedem a credencial temporária sozinhos. O `argos cloud` recusa qualquer credencial que não seja do papel `argos-operator`. A opção `--profile` faz o mesmo que a variável.
@@ -125,9 +151,10 @@ A AWS para de listar uma máquina encerrada cerca de uma hora depois.
 4. A máquina encerra sozinha mesmo que o `down` nunca rode, e os arquivos do bucket expiram em 7 dias.
 
 ## Apagar a base no fim do projeto
-Com `<perfil-base>`, depois de um `leftovers` sem sobras:
+Depois de um `leftovers` sem sobras, com o usuário:
 
 ```powershell
+$env:AWS_PROFILE = "autor-processo"
 Remove-Item infra/base/backend.tf
 terraform -chdir=infra/base init -migrate-state
 ```
