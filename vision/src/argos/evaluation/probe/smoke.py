@@ -1,14 +1,15 @@
 from dataclasses import asdict
 from pathlib import Path
 
-from argos.evaluation.probe.ports import ProbeSimulator
+from argos.evaluation.probe.context import ProbeContext
 from argos.evaluation.probe.report import ProbeReport, write_report
 
 INSPECTED_MODEL = "vehicle.nissan.patrol"
 
 
-def run_smoke(simulator: ProbeSimulator, output: Path) -> Path:
-    folder = output / "smoke"
+def run_smoke(context: ProbeContext) -> Path:
+    simulator = context.simulator
+    folder = context.output / "smoke"
     folder.mkdir(parents=True, exist_ok=True)
     frame = folder / "frame.png"
     simulator.capture_frame(frame)
