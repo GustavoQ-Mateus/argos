@@ -8,7 +8,9 @@ from typing import Self
 
 import carla
 
-from argos.evaluation.probe.ports import Catalogue
+from argos.evaluation.adapters import carla_appearance, carla_roof, carla_traffic
+from argos.evaluation.adapters.carla_world import four_wheel_models
+from argos.evaluation.probe.ports import AppearanceTrial, Catalogue, FrameSink, Recording, RoofCapture, TrafficRun
 
 CALL_TIMEOUT_SECONDS = 60.0
 RETRY_SECONDS = 5.0
@@ -25,7 +27,6 @@ BOX_PROP_WORDS = ("box", "case", "bag")
 class CarlaSimulation:
     def __init__(self, client: carla.Client) -> None:
         self._client = client
-        self._world = client.get_world()
 
     @classmethod
     def connect(cls, host: str, port: int, deadline_seconds: float) -> Self:
@@ -40,6 +41,10 @@ class CarlaSimulation:
                 if time.monotonic() > deadline:
                     raise
                 time.sleep(RETRY_SECONDS)
+
+    @property
+    def _world(self) -> carla.World:
+        return self._client.get_world()
 
     def versions(self) -> Mapping[str, str]:
         return {
@@ -87,6 +92,24 @@ class CarlaSimulation:
                 return sorted(set(self._world.get_names_of_all_objects()) - before)
             finally:
                 vehicle.destroy()
+
+    def record_scenario(self, cameras: int, seconds: float, sink: FrameSink, wall_limit_seconds: float) -> Recording:
+        return carla_traffic.record_scenario(self._client, cameras, seconds, sink, wall_limit_seconds)
+
+    def capture_roof_pairs(self, pairs: int, folder: Path, prop: str) -> RoofCapture:
+        return carla_roof.capture_roof_pairs(self._world, pairs, folder, prop)
+
+    def models_with_four_wheels(self) -> Sequence[str]:
+        return four_wheel_models(self._world)
+
+    def trial_appearance(self, model: str, items: Sequence[str], folder: Path) -> Sequence[AppearanceTrial]:
+        return carla_appearance.trial_appearance(self._world, model, items, folder)
+
+    def drive_traffic(self, seed: int, seconds: float, vehicles: int) -> TrafficRun:
+        return carla_traffic.drive_traffic(self._client, seed, seconds, vehicles)
+
+    def capture_plate_views(self, model: str, folder: Path) -> Sequence[str]:
+        return carla_appearance.capture_plate_views(self._world, model, folder)
 
     def _viewpoint(self) -> carla.Transform:
         start = self._world.get_map().get_spawn_points()[0]
