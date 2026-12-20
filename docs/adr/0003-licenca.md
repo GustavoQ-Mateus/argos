@@ -39,6 +39,7 @@ A ADR 0007 decide quais dados e pesos podem ser publicados.
 | LGPL e MPL-2.0 | Sim, como biblioteca separada e sem modificação |
 | GPL e AGPL | Não no código nem como biblioteca. Uma ferramenta de desenvolvimento executada à parte é avaliada na spec |
 | Só para uso não comercial, só para pesquisa ou sem licença declarada | Não, em código ou em modelo |
+| Biblioteca proprietária de execução de hardware, como o CUDA da NVIDIA | Só opcional e não redistribuída, nas condições da ADR 0013 |
 
 A regra vale para o código e para os pesos, porque os dois podem ter licenças diferentes. Os tamanhos do RF-DETR fora da Apache-2.0 ficam de fora por isso.
 
