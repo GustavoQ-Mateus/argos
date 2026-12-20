@@ -51,6 +51,9 @@ permanent  policy  argos-session-manager
 permanent  budget  argos-monthly
 ```
 
+## Sessão 1, o teste de fumaça
+O `up` com `--run smoke --max-minutes 60 --idle-minutes 5` foi rodado respondendo "não" e mostrou conta mascarada, região `us-east-1` e custo de no máximo US$ 1,00 para a hora. Nada foi criado. A sessão espera o autor confirmar o custo e rodar o `up` no terminal dele.
+
 ## Custo
 | Sessão | Estimado | Real |
 |---|---|---|
@@ -97,10 +100,16 @@ Conferido sem executar o programa: nome, tamanho e hash pela API da release, e o
 
 Em 2026-12-20, o OSV não apontava vulnerabilidade em nenhuma das versões da trava.
 
-## Achados sobre licença, para decidir
-1. **Bibliotecas da NVIDIA.** O `torch` com CUDA instala bibliotecas proprietárias da NVIDIA, que a tabela da ADR 0003 não prevê. Elas já estão na trava commitada. O CI não instala o grupo `gpu`, então não as vê.
-2. **`check_licenses.py` com o grupo `gpu` instalado** acusa 16 pacotes: 12 da NVIDIA e o `cuda-toolkit`, mais `torch`, `transformers` e `regex`, que são permissivos mas declaram a licença em formato fora da lista. Nenhuma exceção foi criada.
-3. **Pacote `av`.** A roda oficial `av` 19.1.0 traz `libx264` e `libx265`, que são GPL, embora o `libavcodec` dela se declare LGPL 3. Isso conflita com a ADR 0003, e a verificação de licenças não enxerga, porque os metadados dizem BSD-3-Clause. O `av` não foi instalado no projeto. A parte 2 precisa de uma ADR.
+## Achados sobre licença
+Decididos pelo autor na ADR 0013.
+
+1. **Bibliotecas da NVIDIA.** O `torch` com CUDA instala 12 pacotes da NVIDIA e o `cuda-toolkit`, com licença proprietária ou sem licença no metadado. Entraram em `vision/license-exceptions.toml` por nome, cada um preso ao grupo `gpu`. Um teste lê a trava e falha se qualquer um deles, ou qualquer pacote `nvidia-*`, aparecer fora desse grupo. `torch`, `transformers` e `regex` têm exceção comum, com o motivo.
+2. **Pacote `av`.** A roda oficial `av` 19.1.0 traz `libx264` e `libx265`, que são GPL, embora o `libavcodec` dela se declare LGPL 3, e a verificação de licenças não enxerga isso. O `av` saiu da spec, e a leitura de vídeo será feita pelo FFmpeg LGPL como programa à parte.
+
+Para a parte 2:
+- o README precisa do quarto aviso, sobre o software proprietário da NVIDIA na aceleração por GPU;
+- `infra/machine/pins.env` já fixa o FFmpeg LGPL para Linux. Falta o do Windows e o comando que baixa e confere o hash;
+- a trava traz pacotes da NVIDIA só de Linux (por exemplo `nvidia-cufile`, `nvidia-nccl-cu13` e `nvidia-nvshmem-cu13`) que não têm exceção, porque a ADR cita os 13 instalados no Windows. Quem instalar o grupo `gpu` no Linux vai precisar delas.
 
 ## Desvios do handoff
 | Desvio | Motivo |
