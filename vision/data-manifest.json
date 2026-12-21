@@ -3385,6 +3385,598 @@
       "source_url": "https://github.com/carla-simulator/carla"
     },
     {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/done.json",
+      "recorded_at": "2026-12-21T19:14:39Z",
+      "sha256": "20f6a069c6c88698f00dcfede8d3db3c4306a700370689fd8954f8573d8c1bc3",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/environment.json",
+      "recorded_at": "2026-12-21T19:14:42Z",
+      "sha256": "50b1f875498b3e3a6cc634deb544d7d2dcb25e665b176bc6a710f39305c0adcd",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/cloudy-niro-black-12-12-12.png",
+      "recorded_at": "2026-12-21T19:14:45Z",
+      "sha256": "a598de797875810b75cb4383209c933e850860bbec675057236e28ec392184e4",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/cloudy-niro-blue-15-45-150.png",
+      "recorded_at": "2026-12-21T19:14:49Z",
+      "sha256": "be6faba6c89d21e130a850f93cac63bd96d5af3a3154b847fa00ffaefcccca4d",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/cloudy-niro-gray-125-125-125.png",
+      "recorded_at": "2026-12-21T19:14:52Z",
+      "sha256": "15100de63b67383ce4d6eb8ab2f8a667e695a8690e565d0d48772803504b0506",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/cloudy-niro-gray-155-155-155.png",
+      "recorded_at": "2026-12-21T19:14:55Z",
+      "sha256": "3aca10d6d8041045e0fb58f5daf12160fcb89ea931c925286a0f3caa3a36e9b1",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/cloudy-niro-gray-90-90-90.png",
+      "recorded_at": "2026-12-21T19:14:58Z",
+      "sha256": "5b14cd2d25282b66ed3abe235ff808a15346d7a5b6c311aa1f3e866329fd59bd",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/cloudy-niro-green-20-110-40.png",
+      "recorded_at": "2026-12-21T19:15:01Z",
+      "sha256": "8d0eb294054eedf026ef7bd8d6c690d777470f7b0e58f0a572b26f2efd1d533f",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/cloudy-niro-red-170-15-15.png",
+      "recorded_at": "2026-12-21T19:15:05Z",
+      "sha256": "2f36a4ee2df9948b208acf41b379582145b0f133ca210b0bc4a5da21de25350f",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/cloudy-niro-silver-175-180-185.png",
+      "recorded_at": "2026-12-21T19:15:08Z",
+      "sha256": "c730fa02a335a68b3e4a6977e6309e448b48734090705542ab54f7c2d454a4c9",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/cloudy-niro-silver-200-205-215.png",
+      "recorded_at": "2026-12-21T19:15:11Z",
+      "sha256": "86b659c2b73b5fd720dfd6f83118a4d079cdc522baff0f7b4c6de2c54b2a5078",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/cloudy-niro-silver-225-230-238.png",
+      "recorded_at": "2026-12-21T19:15:14Z",
+      "sha256": "5093da70b8d65a07c43e2b8fe05132ad0d135ba42def2efd718c081f345c3f7f",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/cloudy-niro-white-235-235-235.png",
+      "recorded_at": "2026-12-21T19:15:18Z",
+      "sha256": "9af509e047a12de943c3b8d4f0094e7dba7e0c5601284eee72efda50235c8b89",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/cloudy-niro-yellow-230-190-10.png",
+      "recorded_at": "2026-12-21T19:15:21Z",
+      "sha256": "a9f56cb5d6fdbee7ebf4cc351a88d666cff5223bcd073ff513a42903bd369c61",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/cloudy-niro-yellow-255-215-0.png",
+      "recorded_at": "2026-12-21T19:15:24Z",
+      "sha256": "8e61d2211f0c2c951f4b5c5cf0eacec8549f74a67c7d5586511c6362e076e072",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/cloudy-niro-yellow-255-255-0.png",
+      "recorded_at": "2026-12-21T19:15:27Z",
+      "sha256": "b4c6fe64c9a7640cbce1efcd534dd6fe4881648a7d62c4600967471dfa269990",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/cloudy-patrol-black-12-12-12.png",
+      "recorded_at": "2026-12-21T19:15:30Z",
+      "sha256": "e0f1f2bc0613a91b77f9b398184ab085325f261871ee05c01a7b54a8144aa1e1",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/cloudy-patrol-blue-15-45-150.png",
+      "recorded_at": "2026-12-21T19:15:34Z",
+      "sha256": "945b2402caa381f5f83c73f93570f2799eaf49c7e50f5e7cfd3e1d73645b6e23",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/cloudy-patrol-gray-125-125-125.png",
+      "recorded_at": "2026-12-21T19:15:37Z",
+      "sha256": "67cb2172fba7cb8a67e9f658d545243da1394956681b3c45d9878168cb4273d6",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/cloudy-patrol-gray-155-155-155.png",
+      "recorded_at": "2026-12-21T19:15:40Z",
+      "sha256": "f965b7249e12767cbe3057e8120a70dfc47b4b14bc74a7bf8bf0fcd33facbf15",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/cloudy-patrol-gray-90-90-90.png",
+      "recorded_at": "2026-12-21T19:15:43Z",
+      "sha256": "d9cc4831d8f813f0f825b318a64cc65fc471af323bcb371854d4505cd85fcb9f",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/cloudy-patrol-green-20-110-40.png",
+      "recorded_at": "2026-12-21T19:15:47Z",
+      "sha256": "82e7212ee19284497109df9009c203cc462754119d90a4c13b0e9d99189d1597",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/cloudy-patrol-red-170-15-15.png",
+      "recorded_at": "2026-12-21T19:15:50Z",
+      "sha256": "c5cfaed424c7c1e1a5c8d8dbe1954104fe072e285bee6f78af6466ee64e2cf39",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/cloudy-patrol-silver-175-180-185.png",
+      "recorded_at": "2026-12-21T19:15:53Z",
+      "sha256": "4282b3fd0b829d018e3f70b439bbac52c0a0e3ab55e03914ec86cc6d031661d8",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/cloudy-patrol-silver-200-205-215.png",
+      "recorded_at": "2026-12-21T19:15:56Z",
+      "sha256": "da4cac9820984d0040610fcc40624b7a12916b6755937804ff940de7cd347fa4",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/cloudy-patrol-silver-225-230-238.png",
+      "recorded_at": "2026-12-21T19:16:00Z",
+      "sha256": "efc0241fcd28234f8bca47ac061f59a702944f6f558cdedcad498a2fb2a422e3",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/cloudy-patrol-white-235-235-235.png",
+      "recorded_at": "2026-12-21T19:16:03Z",
+      "sha256": "11a4c35b2a28817b7228db2bd8843908373653b432e40aa7d722e3ab71077273",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/cloudy-patrol-yellow-230-190-10.png",
+      "recorded_at": "2026-12-21T19:16:06Z",
+      "sha256": "ebec64eb6eea2fc54b70766c03fb1631e6fccafd739ff4dfcdf5d080ed56d26b",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/cloudy-patrol-yellow-255-215-0.png",
+      "recorded_at": "2026-12-21T19:16:09Z",
+      "sha256": "ab2738baa208c2f34ca5a71ef5e2cc3d6dc902aa2cc57e19f6b78053e342c19a",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/cloudy-patrol-yellow-255-255-0.png",
+      "recorded_at": "2026-12-21T19:16:12Z",
+      "sha256": "f7c8a5eafb06b48929bf7165ea93b771a9ed494c53db9f2bc0cdf9a5b7f16ea8",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/report.json",
+      "recorded_at": "2026-12-21T19:16:15Z",
+      "sha256": "7fd3a1ed75391448b8a748a9e049df87cc964449ba98094782b1fd2ca8868899",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/sunny-niro-black-12-12-12.png",
+      "recorded_at": "2026-12-21T19:16:18Z",
+      "sha256": "b091a2cc942a504086bff2fdd58418cc64c48f1096481f794f73442cd9c6261b",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/sunny-niro-blue-15-45-150.png",
+      "recorded_at": "2026-12-21T19:16:22Z",
+      "sha256": "3879e97b7c265927197f328e30cd7e5caa331664a734e4213fd2d2aaf1e11203",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/sunny-niro-gray-125-125-125.png",
+      "recorded_at": "2026-12-21T19:16:25Z",
+      "sha256": "b56ca51e2ed410c49fac0b0508638c479d2b168e9f2c2f819e445c0cde23e9f7",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/sunny-niro-gray-155-155-155.png",
+      "recorded_at": "2026-12-21T19:16:28Z",
+      "sha256": "268f4bc03ca63856c7e595314f6ca74d78b95fd6b90416b14ccb6194193bf743",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/sunny-niro-gray-90-90-90.png",
+      "recorded_at": "2026-12-21T19:16:31Z",
+      "sha256": "e7611da1dcc16363409fac6c4afa08e9c4181e94917e29ef8e9db97a2ec8cff1",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/sunny-niro-green-20-110-40.png",
+      "recorded_at": "2026-12-21T19:16:34Z",
+      "sha256": "90370740b51827a722ec07b470eb681ccd76053f81f316377307bca383737613",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/sunny-niro-red-170-15-15.png",
+      "recorded_at": "2026-12-21T19:16:37Z",
+      "sha256": "053d4905b071ba9b45a03a4c196ba66c57df8930e172f589041f74afdbe80ba5",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/sunny-niro-silver-175-180-185.png",
+      "recorded_at": "2026-12-21T19:16:40Z",
+      "sha256": "9232f47d7d02f126ac67eff4ddf39751b10ac39ccb37796bcfe135e6dd2dbe78",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/sunny-niro-silver-200-205-215.png",
+      "recorded_at": "2026-12-21T19:16:44Z",
+      "sha256": "e90d5fda9ab39bd721833eab1f19ea1a390ee000e4e210c414ffca1e0e2b855a",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/sunny-niro-silver-225-230-238.png",
+      "recorded_at": "2026-12-21T19:16:47Z",
+      "sha256": "5dec5b5efa50bd5cf8eae0650c292c41e78f9e2a0aa3622e2314f6f1b4dce3f7",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/sunny-niro-white-235-235-235.png",
+      "recorded_at": "2026-12-21T19:16:50Z",
+      "sha256": "53ea6605e5e84ccfd284d094520714d2a2eae8e1b5a76ae60a36589f6ef1151e",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/sunny-niro-yellow-230-190-10.png",
+      "recorded_at": "2026-12-21T19:16:53Z",
+      "sha256": "c9640a3178b2be8a92e557be18f9a55e75d5091d34a4152f65d1276b917955cf",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/sunny-niro-yellow-255-215-0.png",
+      "recorded_at": "2026-12-21T19:16:56Z",
+      "sha256": "6d8425eddce47565689defbf1715f09f5903f3e38029f95661f6e45e701190f6",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/sunny-niro-yellow-255-255-0.png",
+      "recorded_at": "2026-12-21T19:16:59Z",
+      "sha256": "302fbbe615ea381e2dbec7fd50d4f0dff0b5eac21529c5ef268466a8c66e1981",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/sunny-patrol-black-12-12-12.png",
+      "recorded_at": "2026-12-21T19:17:02Z",
+      "sha256": "bd8f21bada46c609a215c9dfa2897deb5a9d17c12b3ec4bd34db0d5afddeff7f",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/sunny-patrol-blue-15-45-150.png",
+      "recorded_at": "2026-12-21T19:17:06Z",
+      "sha256": "18856d8ea20b59e0a4a964d8c31906f0890969da5c63d06e5caa571493d2eda1",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/sunny-patrol-gray-125-125-125.png",
+      "recorded_at": "2026-12-21T19:17:09Z",
+      "sha256": "be248116520ca206b34825a27a4cccf6f2433601037fcc626fd1eb1b7180a574",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/sunny-patrol-gray-155-155-155.png",
+      "recorded_at": "2026-12-21T19:17:13Z",
+      "sha256": "f1ee107a4c633ea5f7d9885176f89e4d86081be9d290504aca8e63870c23e1a0",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/sunny-patrol-gray-90-90-90.png",
+      "recorded_at": "2026-12-21T19:17:16Z",
+      "sha256": "e0144b216fe9aff4d74ef57e52490b0272f18ecc353f1e961602cbee0572709b",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/sunny-patrol-green-20-110-40.png",
+      "recorded_at": "2026-12-21T19:17:19Z",
+      "sha256": "a4e313c33e7e0fec69e5d62bd09463cc4f8985f1f2994547d6bcf841956b0d38",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/sunny-patrol-red-170-15-15.png",
+      "recorded_at": "2026-12-21T19:17:22Z",
+      "sha256": "86e49c1eb1a74568dd81765a74d421feb6b957675f2a0d7db5048d0080bd80ea",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/sunny-patrol-silver-175-180-185.png",
+      "recorded_at": "2026-12-21T19:17:25Z",
+      "sha256": "4d1a54beea83d1405ebf94ca835ff03e615d45b2abcf21141815660ff28a59d7",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/sunny-patrol-silver-200-205-215.png",
+      "recorded_at": "2026-12-21T19:17:28Z",
+      "sha256": "3ce3546311be4a90823d91812e7429ab27327c1d6e96d2d40072a807893378c9",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/sunny-patrol-silver-225-230-238.png",
+      "recorded_at": "2026-12-21T19:17:32Z",
+      "sha256": "9c1da561b0ae5e7ee383ccd081009712c3bc82b74941beda717453482e1dec30",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/sunny-patrol-white-235-235-235.png",
+      "recorded_at": "2026-12-21T19:17:35Z",
+      "sha256": "f1fce5a09dd168e4ca35694b18068030035c8caa816801dcb49d93df438fd70f",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/sunny-patrol-yellow-230-190-10.png",
+      "recorded_at": "2026-12-21T19:17:38Z",
+      "sha256": "a4f2072666e5130e1285139ddb4de5a7c977e11b4d44e620631d33078dbeb11d",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/sunny-patrol-yellow-255-215-0.png",
+      "recorded_at": "2026-12-21T19:17:41Z",
+      "sha256": "47b55f56fbefb5f752876a3ae1f49840c9c4596997fec8234774e83ad1abdb77",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/paint/sunny-patrol-yellow-255-255-0.png",
+      "recorded_at": "2026-12-21T19:17:44Z",
+      "sha256": "f948778ed068390da70c91218dcd6573b902315d1526991284e762430ff62da4",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/samples/sample-a.json",
+      "recorded_at": "2026-12-21T19:17:47Z",
+      "sha256": "9b4e1e11630e8b45b577f70de5597f6df2b9235d61910c11ba67692c57695ba6",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/samples/sample-a.npz",
+      "recorded_at": "2026-12-21T19:17:52Z",
+      "sha256": "b7f3098e8e4c5e1a15ab4712454e1bfbac6d94ecdc00d95603225e824e7f1da5",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/samples/sample-a.png",
+      "recorded_at": "2026-12-21T19:17:55Z",
+      "sha256": "19155a438417e3503e392b03a90b2381fa83d58c209a0d720db477c95c331397",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/samples/sample-b.json",
+      "recorded_at": "2026-12-21T19:17:58Z",
+      "sha256": "499f37b0545f2f6e44b6ebe209029413d037d7a0d5b8572a602ef4d7521e3b69",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/samples/sample-b.npz",
+      "recorded_at": "2026-12-21T19:18:02Z",
+      "sha256": "09b665f190d7f1a77b808b7de9be8fcac015e5a5d266c56e5cbfade170d61b97",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/samples/sample-b.png",
+      "recorded_at": "2026-12-21T19:18:06Z",
+      "sha256": "e8c74949b2743a26be157b477b44b7d30c07cfe52d82d2766217f45bf5b6a7ae",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/samples/sample-c.json",
+      "recorded_at": "2026-12-21T19:18:09Z",
+      "sha256": "5c98b17a89aa9a81e8c552c3201df400d988203aae81f248b636ff4d0f642742",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/samples/sample-c.npz",
+      "recorded_at": "2026-12-21T19:18:12Z",
+      "sha256": "9971c4bd1041527e703a227f2cc1779bea19301acc7eb24ca9e679a7db51d2fb",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/samples/sample-c.png",
+      "recorded_at": "2026-12-21T19:18:16Z",
+      "sha256": "eecd7e3aeea2d3fc314517018581b4c3513cf4547cf8baef0efe482853b3ac69",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/samples/sample-d.json",
+      "recorded_at": "2026-12-21T19:18:19Z",
+      "sha256": "2bede660153af9faa03d95fedcd139f0ede35418347f77255181d82e53e1a335",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/samples/sample-d.npz",
+      "recorded_at": "2026-12-21T19:18:23Z",
+      "sha256": "312065402c9dc385b808ebf7714210213a204c7934733c212e1bf44672de2caf",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/samples/sample-d.png",
+      "recorded_at": "2026-12-21T19:18:26Z",
+      "sha256": "3bd71b94f601d549a352f57d2e1ed09dc8b8709d5cfe34dd72375a0440dae7f8",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/samples/sample-e.json",
+      "recorded_at": "2026-12-21T19:18:29Z",
+      "sha256": "4049391cc5ac2c7ffcc2b8524f0ae7c873265859423159015aa31685aec32ac0",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/samples/sample-e.npz",
+      "recorded_at": "2026-12-21T19:18:33Z",
+      "sha256": "462c1e8b33f19b291bc2dce36c211d71c86c4e9f24a9e294fe444f67c30c8f9b",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T183620Z/results/samples/sample-e.png",
+      "recorded_at": "2026-12-21T19:18:37Z",
+      "sha256": "1e80cb06e651cd0846cce9ffba5af287bbacca83ffeb3cd05f46cf2aeef58473",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
       "license": "Apache-2.0",
       "origin": "Roboflow, RF-DETR trained on COCO",
       "path": "models/rfdetr-medium/749ff607/checkpoint_best_regular.pth",
@@ -3463,72 +4055,6 @@
       "recorded_at": "2026-12-21T04:10:19Z",
       "sha256": "14afe629fe4959b9e0d51e1852b8d9f7ad074f90a1a7125a4fcdd17f06e78fc8",
       "source_url": "https://huggingface.co/google/siglip2-base-patch16-256/resolve/3f9f96cb90da5dbc758b01813f2f6f1aee24c1ab/tokenizer_config.json"
-    },
-    {
-      "license": "CC-BY-4.0",
-      "origin": "CARLA 1.0 probe session",
-      "path": "scenarios/val01/ground-truth.json",
-      "recorded_at": "2026-12-21T16:42:27Z",
-      "scenario": "val01",
-      "seed": 1001,
-      "sha256": "934c7c330bdb56bda5f83748b4e50d1e6351362f1a910f95ba4de93653c99f7b",
-      "source_url": "https://github.com/carla-simulator/carla",
-      "usage": "validation"
-    },
-    {
-      "license": "CC-BY-4.0",
-      "origin": "CARLA 1.0 probe session",
-      "path": "scenarios/val01/report.json",
-      "recorded_at": "2026-12-21T16:42:27Z",
-      "scenario": "val01",
-      "seed": 1001,
-      "sha256": "2a9ca26ac17972a5642781e5d9e482919b192f714053bcba262c7452e3fcf402",
-      "source_url": "https://github.com/carla-simulator/carla",
-      "usage": "validation"
-    },
-    {
-      "license": "CC-BY-4.0",
-      "origin": "CARLA 1.0 probe session",
-      "path": "scenarios/val01/sensors/frame-0150.npz",
-      "recorded_at": "2026-12-21T16:42:27Z",
-      "scenario": "val01",
-      "seed": 1001,
-      "sha256": "9bc190d37b5191de5718a8d4bfc219ee3ed2a475f1192eeb0dcba44831ca55c7",
-      "source_url": "https://github.com/carla-simulator/carla",
-      "usage": "validation"
-    },
-    {
-      "license": "CC-BY-4.0",
-      "origin": "CARLA 1.0 probe session",
-      "path": "scenarios/val01/sensors/frame-0300.npz",
-      "recorded_at": "2026-12-21T16:42:27Z",
-      "scenario": "val01",
-      "seed": 1001,
-      "sha256": "ca57d6f1ec26821b7c6cc9db13995b4a0e5205450ab22aac88c816604ebcce56",
-      "source_url": "https://github.com/carla-simulator/carla",
-      "usage": "validation"
-    },
-    {
-      "license": "CC-BY-4.0",
-      "origin": "CARLA 1.0 probe session",
-      "path": "scenarios/val01/sensors/frame-0450.npz",
-      "recorded_at": "2026-12-21T16:42:27Z",
-      "scenario": "val01",
-      "seed": 1001,
-      "sha256": "454c11938f03baceba0396c6127858ef432e27fb9f9b3523a1a6ae4f866fcc33",
-      "source_url": "https://github.com/carla-simulator/carla",
-      "usage": "validation"
-    },
-    {
-      "license": "CC-BY-4.0",
-      "origin": "CARLA 1.0 probe session",
-      "path": "scenarios/val01/video.webm",
-      "recorded_at": "2026-12-21T16:42:27Z",
-      "scenario": "val01",
-      "seed": 1001,
-      "sha256": "804c6dc62f164b58fb0b915bf9136968ce30f8a8677b06130291eff9d298f1a8",
-      "source_url": "https://github.com/carla-simulator/carla",
-      "usage": "validation"
     }
   ],
   "schema_version": "1.0.0"
