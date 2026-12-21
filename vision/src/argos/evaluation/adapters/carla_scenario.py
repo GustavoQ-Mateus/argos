@@ -199,6 +199,7 @@ class CarlaRecording:
         self._not_spawned: list[str] = []
         self._props_without_volume: set[str] = set()
         self._camera_attributes: dict[str, str] = {}
+        self._sun: dict[str, float] = {}
         self._profile_applied = False
 
     @property
@@ -218,9 +219,11 @@ class CarlaRecording:
             "hidden_map_vehicles": self._hidden_map_vehicles,
             "props_without_volume": sorted(self._props_without_volume),
             "camera_attributes": dict(self._camera_attributes),
+            "sun": dict(self._sun),
         }
 
     def start(self) -> None:
+        self._light_the_scene()
         library = self._world.get_blueprint_library()
         for name in SENSORS:
             blueprint = library.find(name)
@@ -237,6 +240,20 @@ class CarlaRecording:
             self._sensors.append(sensor)
             self._queues.append(frames)
         self._camera_attributes = dict(self._sensors[0].attributes)
+
+    def _light_the_scene(self) -> None:
+        sun = self._view.sun
+        if sun is not None:
+            weather = self._world.get_weather()
+            weather.sun_altitude_angle = sun.altitude_degrees
+            heading = self._camera_transform.rotation.yaw
+            weather.sun_azimuth_angle = (heading + sun.degrees_from_camera_heading) % 360.0
+            self._world.set_weather(weather)
+        applied = self._world.get_weather()
+        self._sun = {
+            "altitude_degrees": round(applied.sun_altitude_angle, 2),
+            "azimuth_degrees": round(applied.sun_azimuth_angle, 2),
+        }
 
     def shots(self) -> Iterator[Shot]:
         definition = self._plan.definition

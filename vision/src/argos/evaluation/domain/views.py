@@ -14,10 +14,17 @@ class Viewpoint:
 
 
 @dataclass(frozen=True, slots=True)
+class Sun:
+    altitude_degrees: float
+    degrees_from_camera_heading: float
+
+
+@dataclass(frozen=True, slots=True)
 class View:
     profile: str
     viewpoint: Viewpoint
     spot_offset: int = 0
+    sun: Sun | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -27,16 +34,26 @@ class SampleVariant:
     weather: Weather
     cargo: str
     view: View
+    traffic: bool = False
 
 
 MEASURED_VIEW = View("AutomotiveHDRClean", Viewpoint(6.0, 6.0, 18.0, 70.0))
 SHOWCASE_VIEW = View("AutomotiveHDRClean", Viewpoint(4.0, 5.0, 12.0, 60.0))
 SAMPLE_VARIANTS = (
     SampleVariant(
-        "a", 3001, Weather.SUNNY, "static.prop.travelcase", View("LegacyCCD", Viewpoint(3.5, 5.0, 12.0, 60.0), 0)
+        "a",
+        3001,
+        Weather.SUNNY,
+        "static.prop.travelcase",
+        View("LegacyCCD", Viewpoint(3.5, 5.0, 12.0, 60.0), 0),
+        traffic=True,
     ),
     SampleVariant(
-        "b", 3002, Weather.SUNNY, "static.prop.guitarcase", View("Cinematic", Viewpoint(4.5, 6.0, 14.0, 60.0), 1)
+        "b",
+        3002,
+        Weather.SUNNY,
+        "static.prop.guitarcase",
+        View("Cinematic", Viewpoint(4.5, 6.0, 14.0, 60.0), 1, Sun(18.0, 90.0)),
     ),
     SampleVariant(
         "c",
@@ -46,7 +63,12 @@ SAMPLE_VARIANTS = (
         View("AutomotiveHDRClean", Viewpoint(3.0, 4.5, 10.0, 55.0), 2),
     ),
     SampleVariant(
-        "d", 3004, Weather.SUNNY, "static.prop.travelcase", View("GoPro", Viewpoint(5.0, 6.0, 16.0, 60.0), 3)
+        "d",
+        3004,
+        Weather.SUNNY,
+        "static.prop.travelcase",
+        View("GoPro", Viewpoint(5.0, 6.0, 16.0, 60.0), 3, Sun(25.0, 225.0)),
+        traffic=True,
     ),
     SampleVariant(
         "e", 3005, Weather.SUNNY, "static.prop.briefcase", View("Dashcam", Viewpoint(2.5, 5.0, 11.0, 65.0), 4)

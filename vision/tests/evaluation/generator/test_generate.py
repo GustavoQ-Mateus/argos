@@ -17,7 +17,7 @@ from tests.evaluation.generator.fake_simulator import (
 )
 
 from argos.evaluation.domain.planner import Role, plan_scenario
-from argos.evaluation.domain.scenario import load_definition
+from argos.evaluation.domain.scenario import Weather, load_definition
 from argos.evaluation.domain.views import SAMPLE_VARIANTS
 from argos.evaluation.generator import run
 from argos.evaluation.generator.generate import generate_scenario
@@ -163,8 +163,8 @@ def test_a_vehicle_without_ground_truth_in_the_picture_rejects_the_scenario(tmp_
     assert "a vehicle without ground truth is visible in 600 frames" in saved["problems"]
 
 
-def test_the_sample_of_each_variant_has_only_its_target_entering_first() -> None:
-    for variant in SAMPLE_VARIANTS:
+def test_the_sample_without_traffic_has_only_its_target_entering_first() -> None:
+    for variant in (item for item in SAMPLE_VARIANTS if not item.traffic):
         plan = sample_plan(variant)
 
         assert [vehicle.role for vehicle in plan.vehicles] == [Role.TARGET]
@@ -231,7 +231,12 @@ def test_a_vehicle_without_ground_truth_is_saved_with_its_box_in_every_frame(tmp
 
 
 def test_a_sample_whose_target_is_never_annotated_still_leaves_the_picture_and_the_sensors(tmp_path: Path) -> None:
-    targets = {sample_plan(variant).vehicles[0].identity for variant in SAMPLE_VARIANTS}
+    targets = {
+        vehicle.identity
+        for variant in SAMPLE_VARIANTS
+        for vehicle in sample_plan(variant).vehicles
+        if vehicle.role == Role.TARGET
+    }
     arguments = ["--run", "samples", "--host", "x", "--definitions", str(DEFINITIONS), "--output", str(tmp_path)]
 
     code = run.main(arguments, lambda host: FakeSimulator(hidden=targets), lambda ffmpeg: FakeVideo)
@@ -244,3 +249,36 @@ def test_a_sample_whose_target_is_never_annotated_still_leaves_the_picture_and_t
     assert "target" not in report
     assert (samples / "sample-a.png").is_file()
     assert (samples / "sample-a.npz").is_file()
+
+
+def test_the_sample_with_traffic_keeps_every_vehicle_and_loads_the_target() -> None:
+    with_traffic = [variant for variant in SAMPLE_VARIANTS if variant.traffic]
+
+    assert with_traffic
+    for variant in with_traffic:
+        plan = sample_plan(variant)
+        target = next(vehicle for vehicle in plan.vehicles if vehicle.role == Role.TARGET)
+        assert len(plan.vehicles) == 14
+        assert target.cargo == variant.cargo
+
+
+def test_two_sunny_samples_have_a_low_afternoon_sun_with_different_directions() -> None:
+    low = [variant for variant in SAMPLE_VARIANTS if variant.view.sun is not None]
+
+    assert len(low) == 2
+    assert all(variant.weather == Weather.SUNNY for variant in low)
+    assert all(10.0 <= variant.view.sun.altitude_degrees <= 30.0 for variant in low if variant.view.sun)
+    assert len({variant.view.sun.degrees_from_camera_heading for variant in low if variant.view.sun}) == 2
+
+
+def test_the_sample_report_says_whether_there_is_traffic_and_where_the_low_sun_is(tmp_path: Path) -> None:
+    arguments = ["--run", "samples", "--host", "x", "--definitions", str(DEFINITIONS), "--output", str(tmp_path)]
+
+    run.main(arguments, lambda host: FakeSimulator(), lambda ffmpeg: FakeVideo)
+
+    low = read(tmp_path / "samples" / "sample-b.json")
+    assert low["traffic"] is False
+    assert low["low_sun"] == {"altitude_degrees": 18.0, "degrees_from_camera_heading": 90.0}
+    noon = read(tmp_path / "samples" / "sample-a.json")
+    assert noon["traffic"] is True
+    assert noon["low_sun"] is None
