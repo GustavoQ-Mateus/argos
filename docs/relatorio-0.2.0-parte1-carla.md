@@ -1,16 +1,16 @@
 # Relatório da spec 0.2.0, parte 1: CARLA e AWS
 
-Situação: em andamento. As sessões 1 (teste de fumaça) e 2 (limite de tempo) rodaram de ponta a ponta na AWS. Na sessão 3, só o T-05 publicou relatório e passou. O T-02 não terminou nas duas horas, e o T-01, o T-03, o T-04 e o T-06 não chegaram a rodar. A sessão 4 repete só o que faltou.
+Situação: em andamento. As sessões 1 (teste de fumaça) e 2 (limite de tempo) rodaram de ponta a ponta na AWS. Na sessão 3, só o T-05 publicou relatório e passou. Na sessão 4 os outros cinco testes publicaram relatório: o T-01 falhou com 8 câmeras e passou com 4, o T-03 e o T-04 não são suportados pela API, o T-06 teve 1 modelo reprovado e 2 sem julgamento, e o T-02 terminou a captura, mas sem a caixa visível. A captura do T-02 foi corrigida e precisa de uma sessão 5.
 
 ## Testes no CARLA
 | Teste | Medida | Resultado | Passou | Evidência |
 |---|---|---|---|---|
-| T-01 | não rodou na sessão 3 | não rodou na sessão 3 | não rodou na sessão 3 | a sessão 4 |
-| T-02 | não terminou na sessão 3 | sem relatório, causa do atraso não confirmada | não | a sessão 4 |
-| T-03 | não rodou na sessão 3 | não rodou na sessão 3 | não rodou na sessão 3 | a sessão 4 |
-| T-04 | não rodou na sessão 3 | não rodou na sessão 3 | não rodou na sessão 3 | a sessão 4 |
+| T-01 | 8 câmeras: 469,3 s para 60 s de cenário, 7,82 vezes; 4 câmeras: 91,5 s, 1,53 vez | não passou com 8 câmeras (limite de 5 vezes) e passou com 4 | não com 8, sim com 4 | `results/t01/report.json` da sessão 4 |
+| T-02 | 100 recortes feitos, 50 pares, veículo de pelo menos 227 px, mas a caixa não aparece nos recortes; classificação do SigLIP 2 não rodou | captura com falso positivo, caixa de 6 cm e invisível | não | `results/t02-capture/` e `logs/t02.log` da sessão 4 |
+| T-03 | modelos com mudança localizada da placa: 0 de 18, pedido 10 | não suportado: a chamada de textura por nome falhou nos 6 modelos com soquete de placa | não | `results/t03/report.json` da sessão 4 |
+| T-04 | rodas 0 de 18 modelos, vidro escuro 0 de 18, sujeira 0 de 18, adesivos 0 de 18 | não suportado pela API | não | `results/t04/report.json` da sessão 4 |
 | T-05 | diferença máxima entre duas execuções com a mesma semente: 0,000 m em 600 quadros, 20 veículos, 30 s, tolerância de 0,10 m, e com outra semente a diferença chega a 246,19 m em todos os quadros | diferença máxima de 0,000 m em 600 quadros | sim | `results/t05/report.json` da sessão 3, com `deterministic_collisions` ligado |
-| T-06 | não rodou na sessão 3 | não rodou na sessão 3 | não rodou na sessão 3 | a sessão 4 |
+| T-06 | 18 modelos fotografados por trás, conferidos a olho: 15 sem sinal de país, 1 reprovado (`taxi.ford`), 2 sem como julgar por reflexo | nenhuma placa de formato brasileiro, mas 1 modelo identifica um país | não | `results/t06/` da sessão 4, fora do git |
 
 Situação dos programas:
 - **Teste de fumaça** (`smoke`): passou na sessão 1. Sobe o CARLA sem tela, grava um quadro e lista o catálogo.
@@ -130,6 +130,53 @@ Ambiente gravado em `results/environment.json`: GPU NVIDIA L4, imagens do CARLA 
 
 Próxima sessão, a decidir pelo autor: `--run t03,t04,t06,t02,t01 --max-minutes 105`, com a soma dos limites em 81 minutos.
 
+## Sessão 4, o que faltou
+Comando: `argos cloud up --run t03,t04,t06,t02,t01 --max-minutes 105 --idle-minutes 15`, rodado pela sessão orquestradora com a autorização direta do autor, com o custo de até US$ 1,75 mostrado antes.
+
+| Item | Valor |
+|---|---|
+| Máquina criada | 2026-12-21 00:12:30 UTC |
+| Preparação | 254 s para baixar as imagens, em `results/environment.json` |
+| T-02 | relatório escrito às 00:29:16 UTC, e o processo foi parado pelo limite de 20 minutos |
+| `done.json` | `status: failed`, às 01:20:30 UTC, porque o T-02 foi parado pelo limite |
+| Desligamento | 01:39:49 UTC, `reason: idle` em `logs/shutdown.json`, 15 minutos depois do fim do trabalho |
+| Máquina em `terminated` | `shutting-down` às 01:40 UTC e `terminated` visto às 01:46 UTC |
+| Tempo ligada | cerca de 1 hora e 34 minutos |
+| Custo estimado | cerca de US$ 1,57, pelos US$ 1,00 por hora do `estimate` |
+| Custo real | aguardando o Cost Explorer |
+
+Os cinco testes publicaram `report.json`, e dessa vez os logs de cada teste subiram. O `fetch` baixou 303 arquivos e conferiu os hashes, o `down` apagou a sessão e o `leftovers` listou só as quatro peças permanentes. Um segundo `down`, que rodei em paralelo por engano com outro que já estava em andamento, falhou com 404 num arquivo que o primeiro já tinha apagado. Não sobrou nada.
+
+**T-01, gravar 8 câmeras em 1080p a 10 quadros por segundo.** Falhou com 8 câmeras e passou com 4. Cenário de 60 s, 600 quadros por câmera, nenhum quadro perdido.
+
+| Câmeras | Gravando e codificando | Só a simulação | Razão |
+|---|---|---|---|
+| 8 | 469,3 s | 460,6 s | 7,82 vezes, acima do limite de 5 |
+| 4 | 91,5 s | 90,2 s | 1,53 vez |
+
+O gargalo é o CARLA renderizando as câmeras, e não a codificação: a simulação sozinha leva quase o mesmo tempo, e o codificador só segurou a gravação por 40 s com 8 câmeras. Cada vídeo de 60 s tem cerca de 18 MB. O FFmpeg usado foi o `n8.1.3-1018-g945159fc5b-20261130`, com `--enable-version3` e sem `--enable-gpl` nem `--enable-nonfree`, com `libvpx-vp9` presente, conferido pelo programa antes de gravar. Não foi preciso medir com 2 câmeras, porque a de 4 passou.
+
+**T-02, caixa no teto.** A captura escreveu 100 recortes, 50 pares, com veículo de pelo menos 227 px de largura, e o JSON diz `passed: true`. Esse resultado é um falso positivo: a caixa não aparece nos recortes. Nos pares conferidos a olho (`box-2` e `empty-2`, `box-5` e `empty-5`) as duas imagens são iguais, e o log mostra `prop attached, height 0.06 m` em todas as 50 tentativas. Duas causas possíveis, nenhuma provada: o prop `creasedbox01` é de fato uma caixa achatada de 6 cm, e o código deslocava o prop com `set_transform` depois de preso ao veículo, que provavelmente usa coordenadas do mundo e o leva para longe do teto. A classificação do SigLIP 2 não foi rodada, porque sem caixa visível ela não mediria o que o critério pede.
+
+**T-02, o travamento no encerramento.** O `logs/t02.log` mostra a captura terminando em cerca de 30 s (50 tentativas, 100 recortes, `wrote report.json for t02` às 00:29:16 UTC), e depois o processo não terminou, até o limite de 20 minutos o parar. Esta é a causa observada do atraso, com o log como evidência: o programa escreveu o relatório e ficou preso no encerramento. O que prende dentro do encerramento do cliente CARLA não foi identificado. A sessão 3 provavelmente teve o mesmo travamento, porque os resultados só sobem quando o processo termina, o que combina com o que se viu, mas não há log dela para provar. O T-01, o T-03, o T-04 e o T-06 saíram sozinhos. Correção: o programa agora termina com `os._exit` logo depois de gravar o relatório e de descarregar as saídas, e um teste confere que um programa com uma thread bloqueada termina com o código pedido.
+
+**T-03, placa diferente por veículo.** Não suportado pela API de texturas. Dos 18 modelos com quatro rodas, 6 trazem soquetes chamados `plate-position-1` e `plate-position-2` (`mini.cooper`, `ue4.audi.tt`, `ue4.chevrolet.impala`, `ue4.ford.crown`, `ue4.ford.mustang`, `ue4.mercedes.ccc`) e os outros 12 não trazem nenhum nome de placa. Nos 6, `World.apply_color_texture_to_object` falhou com `unable to find Actor to apply the texture`: a chamada age em objetos do mapa, e não em partes de um veículo. `Actor.apply_texture` não recebe a parte e repinta o veículo inteiro (mais de 99% dos pixels). Modelos com mudança localizada: 0 de 18, e o critério pede 10. Página da documentação gravada no JSON: <https://carla-ue5.readthedocs.io/en/latest/python_api/>. Uma pista para a parte 2, sem teste: o cliente tem `World.spawn_custom_mesh`, que poderia pendurar uma placa própria no soquete.
+
+**T-04, rodas, vidro escuro, sujeira e adesivos.** Não suportado: rodas 0 de 18 modelos, vidro 0 de 18, sujeira 0 de 18, adesivos 0 de 18. Para rodas e vidros há nomes de parte em todos os modelos (`Wheel_Front_Left`, `SM_..._Glass...`), e a chamada falha com o mesmo erro do T-03. Para sujeira e adesivos nenhum nome de objeto, componente, osso ou soquete combina. O que funciona é repintar o veículo inteiro, e a cor pelo atributo `color` do blueprint.
+
+**Os números de mudança dos testes T-03 e T-04 estavam errados.** As tentativas que falharam com erro ainda traziam 76% a 91% de pixels mudados, que era ruído de renderização (a comparação exigia pixel idêntico). O veredicto não muda, porque cada chamada falhou, mas o código foi corrigido: a comparação ignora diferenças de até 16 níveis, e uma tentativa com erro nunca conta como suportada.
+
+**T-06, placas de fábrica.** Não passou. Conferi a vista traseira dos 18 modelos, e a frontal só do `mini.cooper`, a olho. Nenhum mostra placa com formato brasileiro.
+- Placa legível e claramente fictícia: `ue4.chevrolet.impala` e `ue4.ford.crown`, com a palavra `CARLA`.
+- Sem placa legível, só painel em branco ou liso: `tesla.model3`, `dodge.charger`, `dodgecop.charger`, `kia.niro`, `lincoln.mkz`, `mini.cooper`, `nissan.patrol`, `sprinter.mercedes`, `fuso.mitsubishi`, `carlacola.actors`, `firetruck.actors`, `ambulance.ford`.
+- `ue4.ford.mustang`: placa pequena com poucas letras, sem formato identificável.
+- **Reprovado:** `taxi.ford`, que traz um número de telefone no formato norte-americano pintado (`1-800 711-TAXI`) e uma placa com a palavra `DIAL 636`, o que identifica um país.
+- Sem como julgar, por reflexo do sol na região da placa: `ue4.audi.tt` e `ue4.mercedes.ccc`.
+
+Resumo: 15 de 18 sem sinal de país, 1 reprovado e 2 sem julgamento. As imagens ficam fora do git e de `docs/midia/`, porque trazem marcas de fabricante.
+
+**Correções feitas depois da sessão 4:** o T-02 agora mede cada prop candidato (`travelcase`, `guitarcase`, `creasedbox01`, `briefcase`), escolhe o primeiro com pelo menos 20 cm de altura, ou o mais alto, prende o prop com posição relativa ao veículo, e só passa se pelo menos 90% dos pares mostrarem a caixa, medida pela diferença dos pixels na área do prop acima do ruído de duas fotos sem caixa. O `run.py` termina logo depois do relatório.
+
 ## API do cliente carla 1.0 conferida sem servidor
 O cliente `carla==1.0` (roda do PyPI para Windows, instalada num ambiente descartável fora do repositório) foi inspecionado com `dir()`, sem servidor, antes da sessão 3. A documentação em `carla-ue5.readthedocs.io` não tem página por versão: a página `latest` se declara "CARLA 1.0, Unreal Engine 5.8", e as leituras dela batem com o cliente. A roda inspecionada é a do Windows, e a máquina da AWS usa a do Linux, da mesma versão.
 
@@ -159,9 +206,10 @@ Conferido também sem servidor: o inverso da matriz de uma `Transform` tem 4 por
 | 1, teste de fumaça | cerca de US$ 0,20 | aguardando o Cost Explorer |
 | 2, limite de tempo | cerca de US$ 0,28 | aguardando o Cost Explorer |
 | 3, T-05 e T-02 | cerca de US$ 2,00 | aguardando o Cost Explorer |
-| Total | cerca de US$ 2,50, de um teto de US$ 15 e de um ponto de parada em US$ 10 | aguardando o Cost Explorer |
+| 4, o que faltou | cerca de US$ 1,57 | aguardando o Cost Explorer |
+| Total | cerca de US$ 4,07, de um teto de US$ 15 e de um ponto de parada em US$ 10 | aguardando o Cost Explorer |
 
-O `argos cloud estimate` dá US$ 1,00 por hora para a máquina, o disco de 150 GB e o endereço público. As duas sessões do CA-03 já foram feitas. A sessão 4 roda só o que faltou da sessão 3.
+O `argos cloud estimate` dá US$ 1,00 por hora para a máquina, o disco de 150 GB e o endereço público. As duas sessões do CA-03 já foram feitas. A sessão 4 rodou o que faltou da sessão 3. Uma sessão 5 só para o T-02 custaria cerca de US$ 0,50 com o limite de 30 minutos.
 
 ## Decisões tomadas durante a implementação
 | Assunto | Decisão |

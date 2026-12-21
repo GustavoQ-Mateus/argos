@@ -63,6 +63,2358 @@
       "recorded_at": "2026-12-21T00:01:47Z",
       "sha256": "daea4ac23aaee5dee594910e889c67598838d7c360a1b3396070dee751e3e9c8",
       "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/done.json",
+      "recorded_at": "2026-12-21T01:47:12Z",
+      "sha256": "4321b7a49ff155a6140bd79df20c7fd0ff09cb6ef26f7ed61c016c5a87e56adc",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/environment.json",
+      "recorded_at": "2026-12-21T01:47:14Z",
+      "sha256": "d6d88a69028ab637cabd33f3ec7b016d5b4bb46a2696b77f9a146843d19855dd",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t01/report.json",
+      "recorded_at": "2026-12-21T01:47:17Z",
+      "sha256": "38c5ed79314a00a1ed8721162eb72ce16bd468e61e1414a40088510186d2b853",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-0.png",
+      "recorded_at": "2026-12-21T01:47:19Z",
+      "sha256": "f10e77ecd1aa51ab4b5e3c056fb330232548ced02b05dd33cb29d8bcc4091fb3",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-1.png",
+      "recorded_at": "2026-12-21T01:47:22Z",
+      "sha256": "f9c41dc77cb3f3efcacbf3edd9e36c16cce4e94eaa24ae09695b602834b7659c",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-10.png",
+      "recorded_at": "2026-12-21T01:47:25Z",
+      "sha256": "eb997f8d4d3627929434aa685832d8d139c198bd46acb9bcdfa0b0c757f721e8",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-11.png",
+      "recorded_at": "2026-12-21T01:47:28Z",
+      "sha256": "9477f351aa6dfd894a93b5c0050192986c268dbc3dbf8025ed4eabfbf391d52b",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-12.png",
+      "recorded_at": "2026-12-21T01:47:31Z",
+      "sha256": "dea2d4c276e567e63fb378b3fc861f8179f2b21dcdfb8dc070799df8ab796767",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-13.png",
+      "recorded_at": "2026-12-21T01:47:33Z",
+      "sha256": "b0bd64a3f5b12d0a4e5efd4c48d8b96d071594b890655acb5f2d21e2bfb4767a",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-14.png",
+      "recorded_at": "2026-12-21T01:47:36Z",
+      "sha256": "bf6ebe4dce70c9f948baeedbea50bd445f99d540f3392928ae396262d969fb27",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-15.png",
+      "recorded_at": "2026-12-21T01:47:39Z",
+      "sha256": "7470b2bc0db3ae63848596f2168c4821e8bf9eae85e3c8fb63416dda2316768b",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-16.png",
+      "recorded_at": "2026-12-21T01:47:42Z",
+      "sha256": "938a836519dfd022c575ac3c43968c51f544346e2d8e176688d55aa3e4be0751",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-17.png",
+      "recorded_at": "2026-12-21T01:47:44Z",
+      "sha256": "96b0194507865d273fda8fd4cd80c88d984fd5775ed28bb89445cef026032767",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-18.png",
+      "recorded_at": "2026-12-21T01:47:47Z",
+      "sha256": "5dff956d862621b467c134e0c01ab1caadc1337f89eea3baf4ac9837dfac1f28",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-19.png",
+      "recorded_at": "2026-12-21T01:47:50Z",
+      "sha256": "4a10717dcc7642113f964fa672a88fa2cc1e789099c7cfc9bc6bb237e614d35d",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-2.png",
+      "recorded_at": "2026-12-21T01:47:53Z",
+      "sha256": "efaa3bf36212fda9ecf2e8e20898c5aa874e95c4526b30bbe032ff16f3a19ff8",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-20.png",
+      "recorded_at": "2026-12-21T01:47:55Z",
+      "sha256": "9b75dc0aa8d11ea594da37ca63c0adde87d380520c424ecb7c70302ef96e6b07",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-21.png",
+      "recorded_at": "2026-12-21T01:47:58Z",
+      "sha256": "52bce3330af9b8dce1bf531d8d530459ae72a74a02f633d1353645add0bb50ee",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-22.png",
+      "recorded_at": "2026-12-21T01:48:01Z",
+      "sha256": "93e7e03e1ddc8a1c6d86ac65d53cc81c2dce76cb4c55d18ba857e7219f168d3d",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-23.png",
+      "recorded_at": "2026-12-21T01:48:03Z",
+      "sha256": "e6f6ddf3cffd03ece6b08a35773f7d6e99b56d61368337878eceef49ae0e1705",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-24.png",
+      "recorded_at": "2026-12-21T01:48:06Z",
+      "sha256": "12ced43202743c793e02e3de2f02b5e804eb34ec3bc8a502e69b3bf6d530b5bb",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-25.png",
+      "recorded_at": "2026-12-21T01:48:09Z",
+      "sha256": "382aebef220d59bfaa1709416c279b0dc0896343ffea283261f3bc78a66ba09d",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-26.png",
+      "recorded_at": "2026-12-21T01:48:12Z",
+      "sha256": "5e41aaf5a6a64b08d63f5cf27d5dbd2969c5f86072ab8b84f18bde0d720ec294",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-27.png",
+      "recorded_at": "2026-12-21T01:48:14Z",
+      "sha256": "05174ac070421cd27b602339ae1319f6f136ce5212b2f0c2abf9e9f0563f95c4",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-28.png",
+      "recorded_at": "2026-12-21T01:48:17Z",
+      "sha256": "6e63f0ebc6c11f38d40dad821e85365a66c819096e057b2156ca78893e1b98df",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-29.png",
+      "recorded_at": "2026-12-21T01:48:20Z",
+      "sha256": "7cdcb7538f3218c8338d20bf99ec527faa97b8f19314bbd474bb98b769f4a605",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-3.png",
+      "recorded_at": "2026-12-21T01:48:23Z",
+      "sha256": "526f2b3d947a9d1315987d8bbc75023572d8f15ff1e1b23a2741b48719dd6763",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-30.png",
+      "recorded_at": "2026-12-21T01:48:25Z",
+      "sha256": "b6684e5a7ccfb73a2754de006b321b153e272952875715049004c44b264bfaf8",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-31.png",
+      "recorded_at": "2026-12-21T01:48:28Z",
+      "sha256": "6d4f89ef034b2550ceaad52ffbc86d7b96b9b3c8250878bc3b90ed37687e576d",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-32.png",
+      "recorded_at": "2026-12-21T01:48:31Z",
+      "sha256": "0d7f57e3a02f10699f4a7292cdf4b326ac6b758824d81f045fe8a2c52d4d50bc",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-33.png",
+      "recorded_at": "2026-12-21T01:48:33Z",
+      "sha256": "d60ef4a670a293c8f28999b8b05e79a39016d5429558f33951b9f6c9309af80d",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-34.png",
+      "recorded_at": "2026-12-21T01:48:36Z",
+      "sha256": "aacb752f6be65f0e3670508cf20b6b742ddec5a2bdd4962b2102add41d21c64a",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-35.png",
+      "recorded_at": "2026-12-21T01:48:39Z",
+      "sha256": "b3773dc63d198bbb55a5aa9dd8ec46615c3e28ed8bef2583703ef919eba56f9b",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-36.png",
+      "recorded_at": "2026-12-21T01:48:42Z",
+      "sha256": "05282e4c4416edb0ff9a4f247fcfcb552da9ca1e4b7e369b4c6e603365b49697",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-37.png",
+      "recorded_at": "2026-12-21T01:48:44Z",
+      "sha256": "92cbc8c1e23d3e4107f80683344c9c1b63d3675fc526e8eca5bd745eec9020c6",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-38.png",
+      "recorded_at": "2026-12-21T01:48:47Z",
+      "sha256": "cf54939faa2f23dd81dc1c1840ff6ff5e9648227286523a4f532c9cca8eb8715",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-39.png",
+      "recorded_at": "2026-12-21T01:48:50Z",
+      "sha256": "2104d9d36b0ed0c6a552d1f90952a4c54f626424bb6cfb7997f1cf9075885f45",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-4.png",
+      "recorded_at": "2026-12-21T01:48:53Z",
+      "sha256": "936118621721c071fc2ac6d175270cb3bd3f45fa9b7191a5f06a41c39132322c",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-40.png",
+      "recorded_at": "2026-12-21T01:48:55Z",
+      "sha256": "8bbd71bd2e927566adacffd7cd9de23cce1e0ac5ed9915f9f9bd9a27c26a16eb",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-41.png",
+      "recorded_at": "2026-12-21T01:48:58Z",
+      "sha256": "0388ada1471e7c99f0a34024260498252b62a5717dac340f33d42dddbb35d76e",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-42.png",
+      "recorded_at": "2026-12-21T01:49:01Z",
+      "sha256": "62230e9011eb519f2aed68f820bc652838c1d057f1e977007ed23aca9e1056fe",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-43.png",
+      "recorded_at": "2026-12-21T01:49:03Z",
+      "sha256": "49fb15afe53368687456d7e4be1d17e04739fd8f92146e896094c834ccce951e",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-44.png",
+      "recorded_at": "2026-12-21T01:49:06Z",
+      "sha256": "9272b5a4c0624026f22be6ea484de145b7d6d4ea58053c520d33eb94a47de9b7",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-45.png",
+      "recorded_at": "2026-12-21T01:49:09Z",
+      "sha256": "6c44d1d37ffbfc93bd4c72588221e177ee5964ddca86a188efab5a67e2dddc32",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-46.png",
+      "recorded_at": "2026-12-21T01:49:12Z",
+      "sha256": "f9ddfdb63eaee4322ea6d344230c3974079c4463cf06e8b59575e4a566ea5435",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-47.png",
+      "recorded_at": "2026-12-21T01:49:14Z",
+      "sha256": "e2f2de14b84cc3dcf8dbfcf2d052b766a6a9b8f800ebdd23af0932f748c76688",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-48.png",
+      "recorded_at": "2026-12-21T01:49:17Z",
+      "sha256": "85398735634205c3a9018f4eaf2481053909a2a045f6b775d7e6a214c47f3912",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-49.png",
+      "recorded_at": "2026-12-21T01:49:19Z",
+      "sha256": "22c2188210ed61c91456107b4fa5f688e98cc13989bbe8305d1e8608c6e415d9",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-5.png",
+      "recorded_at": "2026-12-21T01:49:22Z",
+      "sha256": "43f1719981e1f9b5f8fbeabf2e286b9d981e24fdac7821b1b08f8ef0a388323f",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-6.png",
+      "recorded_at": "2026-12-21T01:49:25Z",
+      "sha256": "6e3da203339436e4080e42cd7b867696e931f46da41d49a8f8529f56dd2df2b7",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-7.png",
+      "recorded_at": "2026-12-21T01:49:28Z",
+      "sha256": "5c0b63f804eca91d5314a8169c1791fbeca02c54cddfd07c8ef0cae22e86cec3",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-8.png",
+      "recorded_at": "2026-12-21T01:49:30Z",
+      "sha256": "fecfcb3a99cd840fc06594ebbe1ce897e9ad9201ff61df1e8e964f000c88b42a",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/box-9.png",
+      "recorded_at": "2026-12-21T01:49:33Z",
+      "sha256": "9e0a80ffffcbd5f98ef865ccfc57a2249a1918d7d8c539318d19579aa492bc77",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/crops.json",
+      "recorded_at": "2026-12-21T01:49:35Z",
+      "sha256": "7aa07e119674b19f7c9de93241390a403c425bd051419448277d3bdd6529b80a",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-0.png",
+      "recorded_at": "2026-12-21T01:49:38Z",
+      "sha256": "50d55b0ece3004d8c389d74fda0322bbf157a08e9cf9a3084fc04adc88026b09",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-1.png",
+      "recorded_at": "2026-12-21T01:49:41Z",
+      "sha256": "b1d9cc403ee134c22a90a1de6697fa4bbdd0d2e2857c50c71beeeb9314db38bf",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-10.png",
+      "recorded_at": "2026-12-21T01:49:44Z",
+      "sha256": "817eceae5b893458d2c5f5e640e2d2d8443e9f3f4e12bd4615f30e361f6758ae",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-11.png",
+      "recorded_at": "2026-12-21T01:49:46Z",
+      "sha256": "cc70f1483ba365809345aba93302c1a61720911ee44b516cca19bbc1a1e9fa65",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-12.png",
+      "recorded_at": "2026-12-21T01:49:49Z",
+      "sha256": "6920025a8cfc39e28622edfcdf2a20f04440b9bc78049cb2569f5576f9981b04",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-13.png",
+      "recorded_at": "2026-12-21T01:49:52Z",
+      "sha256": "fa619cad6e6740a497f02a81faab739d2c69294c08e1a98abe15c23a9964b662",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-14.png",
+      "recorded_at": "2026-12-21T01:49:54Z",
+      "sha256": "b277125c8fad88ef592918a5e518434287fbaaf2c89b284a09c4f7b01478ee49",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-15.png",
+      "recorded_at": "2026-12-21T01:49:57Z",
+      "sha256": "b0350a313b30505e64c4217f303c48306a6ab8fe7acd782e6e55e016e63071e1",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-16.png",
+      "recorded_at": "2026-12-21T01:50:00Z",
+      "sha256": "1e1fea444c468aefc255cae74d3c541069c99ed18faf8d08d2a4b462167b09f0",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-17.png",
+      "recorded_at": "2026-12-21T01:50:02Z",
+      "sha256": "cae289a6725a2b42fdeb2b8d2bca854474ca2dcee262797939ed811fb168a34f",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-18.png",
+      "recorded_at": "2026-12-21T01:50:05Z",
+      "sha256": "be30397959024c93ebeb4066be05dbfbd1ea9806522ab91ac7efebd2c29bf236",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-19.png",
+      "recorded_at": "2026-12-21T01:50:08Z",
+      "sha256": "5b8d286c462d01d0a01a9a7ee3e356443530f101cd4d9b3f51bfa28e71b421e9",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-2.png",
+      "recorded_at": "2026-12-21T01:50:10Z",
+      "sha256": "fc988aa5a0d94730db2f9aafbb28f5a8af8c43423a2932b4dfd766a295114d3c",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-20.png",
+      "recorded_at": "2026-12-21T01:50:13Z",
+      "sha256": "647a15eb6e5e156833e47a7f6d47a4a47ebb880c27465f8626b7e9f7b56e854d",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-21.png",
+      "recorded_at": "2026-12-21T01:50:15Z",
+      "sha256": "bd1153259f13c3073138ec517e106bc5dca6677de69d82ce983f64ac61411fe1",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-22.png",
+      "recorded_at": "2026-12-21T01:50:18Z",
+      "sha256": "9d56486a08397a0ebfbcde8c92b8ac76f28ac17259bf08ba71915936ce8ec8df",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-23.png",
+      "recorded_at": "2026-12-21T01:50:21Z",
+      "sha256": "ad510ddf83e57da50ad3e2cd358203d961174a46954a49a461f20ec7ebeacf03",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-24.png",
+      "recorded_at": "2026-12-21T01:50:24Z",
+      "sha256": "465d38a12695042895ac68b972899902bd7825b89e8929900cc9d8d065b61a67",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-25.png",
+      "recorded_at": "2026-12-21T01:50:26Z",
+      "sha256": "5576ab526f1ac6307332d0c256696db1ea39d00dafde70a587dfc2a41f2d39fd",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-26.png",
+      "recorded_at": "2026-12-21T01:50:29Z",
+      "sha256": "2c9f00e3a98de4c574bef0858a2408a6ec7a9ef7025221d946e61cb576efb439",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-27.png",
+      "recorded_at": "2026-12-21T01:50:32Z",
+      "sha256": "e62f50fdec0a5943659fe6eb5fe9567c136a6c1d3121c467caf2a9c13d16a9e4",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-28.png",
+      "recorded_at": "2026-12-21T01:50:34Z",
+      "sha256": "b4da505c042508f564a102714c21a838d9cbc60806ef5edfce8f05d1aea5c818",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-29.png",
+      "recorded_at": "2026-12-21T01:50:37Z",
+      "sha256": "807f86a59e5228c9918cad0ae1802c947d1a6e6b74d1fe00f14c4b48c743b6d5",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-3.png",
+      "recorded_at": "2026-12-21T01:50:40Z",
+      "sha256": "ac65d0cdacff679d10d3caf2ba2eb71995ce83e1c18137c89716461bc1c70d31",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-30.png",
+      "recorded_at": "2026-12-21T01:50:42Z",
+      "sha256": "82bfe304f6a549808d91580db3b41610355b9ea9d792bb2da8113df08f3b6d75",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-31.png",
+      "recorded_at": "2026-12-21T01:50:45Z",
+      "sha256": "d54cec012736a7a00023d1bf8e4a837728c58485c884930c73c40a73fc5d1e4c",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-32.png",
+      "recorded_at": "2026-12-21T01:50:48Z",
+      "sha256": "222adc5b05751484eebef77a117e34209accf85576c1e7c85b7f2e0bb72fac51",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-33.png",
+      "recorded_at": "2026-12-21T01:50:50Z",
+      "sha256": "c3e51b9b42179014b87626b629b31afe785e9d968cb25e02ee5a5240b00aab3e",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-34.png",
+      "recorded_at": "2026-12-21T01:50:53Z",
+      "sha256": "da6ed1b1591182d48016a5f206e867d53545a6f9ccb00bc3db84e1071164a1fe",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-35.png",
+      "recorded_at": "2026-12-21T01:50:56Z",
+      "sha256": "3603951e4f82146c142ba93f5d986514ec1d92781ec5edaa62cfea6b5d448013",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-36.png",
+      "recorded_at": "2026-12-21T01:50:58Z",
+      "sha256": "af00bfa1fb5f07e7df72c8f192d8f446ed3e0663228d39c38bda4afd4d1e2f7b",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-37.png",
+      "recorded_at": "2026-12-21T01:51:01Z",
+      "sha256": "ed3e6b45c82faff42bf575076ec7500f045ef52dd6308d933ee2b97a4960a9ae",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-38.png",
+      "recorded_at": "2026-12-21T01:51:04Z",
+      "sha256": "d5ff5a18206b004088593dfd34a61076d38b9d7fcabe075a0cc9a72411418af2",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-39.png",
+      "recorded_at": "2026-12-21T01:51:07Z",
+      "sha256": "dc43070374697c5f859c8422fea3e08ebb4f167d501214345167d31ce796ef6a",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-4.png",
+      "recorded_at": "2026-12-21T01:51:09Z",
+      "sha256": "40f58e302fcfc08214adb2cbb9a01b283e2de9536d47820594130999d2489a1d",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-40.png",
+      "recorded_at": "2026-12-21T01:51:12Z",
+      "sha256": "133604a90609c5feca0e01f48d5fc4b468e31b423c62b3dbde20bf55023de267",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-41.png",
+      "recorded_at": "2026-12-21T01:51:15Z",
+      "sha256": "17213a4b5434c8153de8c74901e309c5589720aef57b5b9dc907a3b190073465",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-42.png",
+      "recorded_at": "2026-12-21T01:51:18Z",
+      "sha256": "25a798fa519a609e6d0485f6968c30a4e8de142c9e4cb642a8ab67b9434ac9df",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-43.png",
+      "recorded_at": "2026-12-21T01:51:20Z",
+      "sha256": "2290a544d3857aa4d129e3bbe0c68f8ac83b84560244bb8366c4e17755d6d20b",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-44.png",
+      "recorded_at": "2026-12-21T01:51:23Z",
+      "sha256": "87bc31665af467e98d336dacc5e456cb26692191a7ef4319e6c2b3463ca0979f",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-45.png",
+      "recorded_at": "2026-12-21T01:51:26Z",
+      "sha256": "01f8750cfbf64c9f91f1a6cecf51d350311dfe4ea6aaec608cf4384f5f195afa",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-46.png",
+      "recorded_at": "2026-12-21T01:51:29Z",
+      "sha256": "23aeb6c6fb8738341110a94e73c9cff38d8c0115506015bb4b0d215a9309c005",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-47.png",
+      "recorded_at": "2026-12-21T01:51:31Z",
+      "sha256": "659ee8d9dbe1e8ba6f84cba6ab24cc6c620179dba62250e39dff55406c74435a",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-48.png",
+      "recorded_at": "2026-12-21T01:51:34Z",
+      "sha256": "780d96ce53a8c94060356ffb958186710ffb752a68027fafbce8c7fb96ac2c01",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-49.png",
+      "recorded_at": "2026-12-21T01:51:36Z",
+      "sha256": "50db32e3af36d7d2bb5d8dd4ea36b26f626b443da78776c3bba5add4ab8d12ea",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-5.png",
+      "recorded_at": "2026-12-21T01:51:39Z",
+      "sha256": "2dfd368a8f8e6ddc9234df82dd11ff0b2b6c64149460a4b73f1d49d3e2bcb655",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-6.png",
+      "recorded_at": "2026-12-21T01:51:42Z",
+      "sha256": "9d8f9adf28f09f31e2ae3954319b60f897b9bb74ae143f68551de0a69c693578",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-7.png",
+      "recorded_at": "2026-12-21T01:51:45Z",
+      "sha256": "02ff666b575418e9a423f6de92c1f5059b7e0dbe94b64da33d98949671af0f0e",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-8.png",
+      "recorded_at": "2026-12-21T01:51:47Z",
+      "sha256": "1cf416b68b96eb65b204f1c09515b01f08ec5481b3a3d99dbcd7034686bb2760",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/empty-9.png",
+      "recorded_at": "2026-12-21T01:51:50Z",
+      "sha256": "07deea783722b57abf73bbbb0ccc2a152a7ce85127c932c12fdfb5b6af1b638e",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t02-capture/report.json",
+      "recorded_at": "2026-12-21T01:51:52Z",
+      "sha256": "521dba9b146fc68e3100c570b8ec0afba2196cbe2cc05890ee59f0d4a1853e64",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-ambulance-ford-body-after.png",
+      "recorded_at": "2026-12-21T01:51:55Z",
+      "sha256": "9d00bd300b680c6eedd2d4b09200010e4fa929aba8579d1cb80ae903ae3adbbc",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-ambulance-ford-body-before.png",
+      "recorded_at": "2026-12-21T01:51:58Z",
+      "sha256": "370bf68d8a7d017eb5dc44ba6926b04e300a6b2bad90f7a1eb41fa9dc18e7ab6",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-carlacola-actors-body-after.png",
+      "recorded_at": "2026-12-21T01:52:01Z",
+      "sha256": "15a10b96ba13633c57bed98da5bf005bfa729afea4cfeb4a443076a3f19569da",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-carlacola-actors-body-before.png",
+      "recorded_at": "2026-12-21T01:52:04Z",
+      "sha256": "62833a95e21270fdca879c4a6d7318e4e64c297795240dd1fb70a38c0e879917",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-dodge-charger-body-after.png",
+      "recorded_at": "2026-12-21T01:52:07Z",
+      "sha256": "9b76bc95559690a3690c1fb08309c7c494be2935da53c2b137259694544d07d7",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-dodge-charger-body-before.png",
+      "recorded_at": "2026-12-21T01:52:10Z",
+      "sha256": "8bb96782d4420c962c0a1d0e6b16e1fc5ca6ef9d814867f6ef50b86aeecac9dc",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-dodgecop-charger-body-after.png",
+      "recorded_at": "2026-12-21T01:52:13Z",
+      "sha256": "1d9a45e9c2319be30fe9cee80029faf203f7537a624a5cf81b4c134521fcb9ed",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-dodgecop-charger-body-before.png",
+      "recorded_at": "2026-12-21T01:52:15Z",
+      "sha256": "c0a76e88b31fc81a9dda15cee5eb117a096388c438fef99213ab7750b1eba43d",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-firetruck-actors-body-after.png",
+      "recorded_at": "2026-12-21T01:52:18Z",
+      "sha256": "2ab720ef667417b60db0478b2665004e2a33e34faf68839e9b6954a5f4825dc3",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-firetruck-actors-body-before.png",
+      "recorded_at": "2026-12-21T01:52:21Z",
+      "sha256": "6aa7d8cd932409de8141e2dcf7bab8eb8b9720a1a54166de923a70ae20761ce2",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-fuso-mitsubishi-body-after.png",
+      "recorded_at": "2026-12-21T01:52:24Z",
+      "sha256": "32a3628ec44d8c37b1456db8084b440fd7f7867dcff98f7c05bc166c211525d8",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-fuso-mitsubishi-body-before.png",
+      "recorded_at": "2026-12-21T01:52:27Z",
+      "sha256": "daa8dcd23af9ddeb738a07b9d29b7584bef4eca6a643e9f6b078078a75935c22",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-kia-niro-body-after.png",
+      "recorded_at": "2026-12-21T01:52:30Z",
+      "sha256": "88d1bf97d60decdaaed8e215ebd66e6ee5ff3479254cc9768af85332bb5fe950",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-kia-niro-body-before.png",
+      "recorded_at": "2026-12-21T01:52:33Z",
+      "sha256": "443145cf7bd65933e2ade93bb8779054552068d799fccb15a9c0f912d6b04dab",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-lincoln-mkz-body-after.png",
+      "recorded_at": "2026-12-21T01:52:36Z",
+      "sha256": "cb4f255a04d24bfcdbab77acd14548de762f61d89ac5f7607c00a572d5f7c4d5",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-lincoln-mkz-body-before.png",
+      "recorded_at": "2026-12-21T01:52:39Z",
+      "sha256": "900c9fc2bd6ae48740542a96c67e510fe979fcd1175b8d4311df8e774d5b8f2e",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-mini-cooper-body-after.png",
+      "recorded_at": "2026-12-21T01:52:42Z",
+      "sha256": "713e4d038e114e2c2b91081fb4e31614f1607d627b92a07c664556bde7d1a8df",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-mini-cooper-body-before.png",
+      "recorded_at": "2026-12-21T01:52:45Z",
+      "sha256": "92be9b001c8a1e0bac456b7f67ac00e795185b9d650eb38738aa05610b702bc3",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-mini-cooper-plate-after.png",
+      "recorded_at": "2026-12-21T01:52:48Z",
+      "sha256": "a0b447ed3b66290970e80d03d0eeb7b7838919580edf725841fe0a6aef5e36bb",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-mini-cooper-plate-before.png",
+      "recorded_at": "2026-12-21T01:52:51Z",
+      "sha256": "ee1d53745266bd0f0b053dd844e4d973adf0e64af25ca24da24fab35e28667a0",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-nissan-patrol-body-after.png",
+      "recorded_at": "2026-12-21T01:52:53Z",
+      "sha256": "dfd1a6d4097ba6bc31ae86022bb223b89babe2b62cd2dd1990fb5a4afa7f8a3d",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-nissan-patrol-body-before.png",
+      "recorded_at": "2026-12-21T01:52:56Z",
+      "sha256": "39c4237ad94584b8f189ca0391561367406b8959ba69517d81acc44701798685",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-sprinter-mercedes-body-after.png",
+      "recorded_at": "2026-12-21T01:52:59Z",
+      "sha256": "4bfa08fb7c459186febffde7f87abca43b75841c85a63807439e3e5e804f0c1a",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-sprinter-mercedes-body-before.png",
+      "recorded_at": "2026-12-21T01:53:02Z",
+      "sha256": "0948e9e77f0b28240fc0a8e036141fcdc0718e395e84e7d556ccac6b10d9b479",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-taxi-ford-body-after.png",
+      "recorded_at": "2026-12-21T01:53:06Z",
+      "sha256": "bb2a891d8d8513b3c5bcf6644887a05a3868aae56708d89a1eaa6b5b72a5a5ef",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-taxi-ford-body-before.png",
+      "recorded_at": "2026-12-21T01:53:12Z",
+      "sha256": "cbcfaf513b8c8685b26dce816b0bcc84556805fe3feb5c8ce734e0a4c89a4052",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-tesla-model3-body-after.png",
+      "recorded_at": "2026-12-21T01:53:16Z",
+      "sha256": "3b2719a0f10dea6cacce887cb71b6a7ec71dbd55b57332ffe65c05372477b56e",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-tesla-model3-body-before.png",
+      "recorded_at": "2026-12-21T01:53:19Z",
+      "sha256": "840f67d1e4861c3292cea8ca3860295ec7081d974e26a3bf80a2503c0846e3f4",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-ue4-audi-tt-body-after.png",
+      "recorded_at": "2026-12-21T01:53:22Z",
+      "sha256": "9d9a8d7409a0d016eba260624827da88dd3ecb0b9164bd9f3e56810e36600684",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-ue4-audi-tt-body-before.png",
+      "recorded_at": "2026-12-21T01:53:25Z",
+      "sha256": "44311782a6e59cec5a3db92538e3a8665037dbd7e2f6cc62197e5a75d1cf1bba",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-ue4-audi-tt-plate-after.png",
+      "recorded_at": "2026-12-21T01:53:29Z",
+      "sha256": "1923a074724b38e29b2d3c26e583bbf8b0210564436ec52d715ee2ef826188b2",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-ue4-audi-tt-plate-before.png",
+      "recorded_at": "2026-12-21T01:53:33Z",
+      "sha256": "309f78046a9fb6a9bec77d5e1fa4a108de88aafeb6a43620fac4dfdd8d6b2af2",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-ue4-chevrolet-impala-body-after.png",
+      "recorded_at": "2026-12-21T01:53:35Z",
+      "sha256": "890a5e6bae047d8e7736bb3fb2071047a22e390dd1ff02d8d60ea4a8a02bec1d",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-ue4-chevrolet-impala-body-before.png",
+      "recorded_at": "2026-12-21T01:53:38Z",
+      "sha256": "9a6c1b18b46abf540d74e6c6dcbc13e7ea460fce43ba4538c831afe84d2e906e",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-ue4-chevrolet-impala-plate-after.png",
+      "recorded_at": "2026-12-21T01:53:41Z",
+      "sha256": "be2b0fba4b93405390c4c6ca30fb8e5a73ef0da10992acbc46767769bea53b4c",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-ue4-chevrolet-impala-plate-before.png",
+      "recorded_at": "2026-12-21T01:53:44Z",
+      "sha256": "c54f8072e8cba9884b750f891640b495781519ec3bf87fbc70edfe5b35df35c1",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-ue4-ford-crown-body-after.png",
+      "recorded_at": "2026-12-21T01:53:47Z",
+      "sha256": "a692b6b6c1f7e02dc8cffa1a69aec84c3b27d93fa0dd6216675500890f75d397",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-ue4-ford-crown-body-before.png",
+      "recorded_at": "2026-12-21T01:53:50Z",
+      "sha256": "60cf7317bb189a1d7cdbb603a2ff9c72cef73edfc5f4ad247d51f3aa7a4482b7",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-ue4-ford-crown-plate-after.png",
+      "recorded_at": "2026-12-21T01:53:53Z",
+      "sha256": "95aa2dca3907980fac4ee3c470b2f9898ec514c5a20d748b07d172f0dc39af05",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-ue4-ford-crown-plate-before.png",
+      "recorded_at": "2026-12-21T01:53:56Z",
+      "sha256": "9352facefe46e7b045182a713880f54a3104bc00c4a9d678ebefdaf025d4e45e",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-ue4-ford-mustang-body-after.png",
+      "recorded_at": "2026-12-21T01:53:59Z",
+      "sha256": "eb53b04884169587568994d3d66c5bf3846bab3041724f7edeffe120f30e898f",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-ue4-ford-mustang-body-before.png",
+      "recorded_at": "2026-12-21T01:54:02Z",
+      "sha256": "3eb838ff0896c9888e98a20987e2b773068c90cce5c607e83bd3566f2f3c140f",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-ue4-ford-mustang-plate-after.png",
+      "recorded_at": "2026-12-21T01:54:04Z",
+      "sha256": "935e30b2ec51bfa50ec70e69e5d147eb3c970a6f8d03de5dcd0c2c307be8554c",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-ue4-ford-mustang-plate-before.png",
+      "recorded_at": "2026-12-21T01:54:07Z",
+      "sha256": "2005eeb192995d9c590e7004c6d67c64df9ea553ec44dde08dba27785ac9ddfd",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-ue4-mercedes-ccc-body-after.png",
+      "recorded_at": "2026-12-21T01:54:10Z",
+      "sha256": "89179a73c19050ed8550f01401a285bebf42ee57831242d7a7dbbb4bb52709fd",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-ue4-mercedes-ccc-body-before.png",
+      "recorded_at": "2026-12-21T01:54:13Z",
+      "sha256": "eadd5de7de4d269c80b752aecda7fb248e35bd20edd81dea498051ee8a3acfa4",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-ue4-mercedes-ccc-plate-after.png",
+      "recorded_at": "2026-12-21T01:54:16Z",
+      "sha256": "2c47334112d7bc13ef58c386376cb950e29dfe79e552243902083fd2c4e15463",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/images/vehicle-ue4-mercedes-ccc-plate-before.png",
+      "recorded_at": "2026-12-21T01:54:19Z",
+      "sha256": "141187653bd20437b6bd4022b52df8cdf770fb0792d52bf5e3c2e9005faeec1c",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t03/report.json",
+      "recorded_at": "2026-12-21T01:54:21Z",
+      "sha256": "5e37ecf09afac97681437d5ec5edd64c14b0d7dc2001c282023e1d70c703c923",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-ambulance-ford-body-after.png",
+      "recorded_at": "2026-12-21T01:54:24Z",
+      "sha256": "f64d5d27fa0aaa15880b837ec1f4a59c5979c45516d3c1d25fa241ae33d5529a",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-ambulance-ford-body-before.png",
+      "recorded_at": "2026-12-21T01:54:27Z",
+      "sha256": "b82d51f3b48f5981664bc2dc94aa37c2dd42f4ef1377e33c545ba38671e46cdb",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-ambulance-ford-tint-after.png",
+      "recorded_at": "2026-12-21T01:54:30Z",
+      "sha256": "7f39cbfa694b4a2b89cc1e740d221bf4f3a5e4bb694b4cb426b648c2a5ae86b5",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-ambulance-ford-tint-before.png",
+      "recorded_at": "2026-12-21T01:54:34Z",
+      "sha256": "3ca793e9fd407f6285566425086c9e081ccee9b3b97f5cdee7466e11fbd11542",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-ambulance-ford-wheels-after.png",
+      "recorded_at": "2026-12-21T01:54:36Z",
+      "sha256": "d41039cd6f15130f107f5994fc47555357948f58ccc12186eeb26765bb849e0b",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-ambulance-ford-wheels-before.png",
+      "recorded_at": "2026-12-21T01:54:39Z",
+      "sha256": "24f8f134783715bf736019a6e0947b149ec80c64649b43620e363206a81edd0e",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-carlacola-actors-body-after.png",
+      "recorded_at": "2026-12-21T01:54:42Z",
+      "sha256": "1e44a2fbe3fcb4e1227976223b164d248dd1fbd2b29426cf1c1cf8415637b020",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-carlacola-actors-body-before.png",
+      "recorded_at": "2026-12-21T01:54:45Z",
+      "sha256": "a407ae9bc689f79cb090e8c688f771ddee7fb6b1d59f932142b3a7ae71273544",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-carlacola-actors-tint-after.png",
+      "recorded_at": "2026-12-21T01:54:48Z",
+      "sha256": "0a4b9b16e9d2e6296cc4820bba95825ecfa1770d1087d5d671c3fe0997c50b11",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-carlacola-actors-tint-before.png",
+      "recorded_at": "2026-12-21T01:54:51Z",
+      "sha256": "be77a033effe82c75aa88b42359486c09b15e132f66bf56df0093964f0d11d01",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-carlacola-actors-wheels-after.png",
+      "recorded_at": "2026-12-21T01:54:54Z",
+      "sha256": "8a993fe4465a2c7445f0d4efaced5384fe5fcd82619ea331237dea300ab1b33a",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-carlacola-actors-wheels-before.png",
+      "recorded_at": "2026-12-21T01:54:57Z",
+      "sha256": "368b14b143e9275b18471d37c8b7af14577792a8b33a8d8e11e386f08f1871e3",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-dodge-charger-body-after.png",
+      "recorded_at": "2026-12-21T01:55:00Z",
+      "sha256": "ae8782966acd3122ee4a573e1f91e3809a10a215ea47a818b95138a07b1043e2",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-dodge-charger-body-before.png",
+      "recorded_at": "2026-12-21T01:55:03Z",
+      "sha256": "a98ee64550328a81544e25f767e95e7d85aa7b92eee2964133bf0c75ae0b7932",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-dodge-charger-tint-after.png",
+      "recorded_at": "2026-12-21T01:55:06Z",
+      "sha256": "6aec453d6c8b7f9ba3209af1e1976e2d0005a949b60504bceb21d83c2a1bbacf",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-dodge-charger-tint-before.png",
+      "recorded_at": "2026-12-21T01:55:09Z",
+      "sha256": "f1916df619b51466972fdd9ef8927e100d0acafb7cd14860e3e2c8126ff6b973",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-dodge-charger-wheels-after.png",
+      "recorded_at": "2026-12-21T01:55:12Z",
+      "sha256": "c31017dd5b5aad2e0bfc4ffc663f061aa2a2771249a044588e487eaa75ea14ca",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-dodge-charger-wheels-before.png",
+      "recorded_at": "2026-12-21T01:55:14Z",
+      "sha256": "f20733e5d935bb012d06595484e771a650851e29b87dcff11f10458595404117",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-dodgecop-charger-body-after.png",
+      "recorded_at": "2026-12-21T01:55:17Z",
+      "sha256": "9646165147b2a7782d2d9126a233d2396aa47f6555d708d7cff7f6f3a1fce19f",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-dodgecop-charger-body-before.png",
+      "recorded_at": "2026-12-21T01:55:20Z",
+      "sha256": "4d9f6be555fb19ae34cb8c4873bcfa6f264e73efbcc1b340a168444c7b6697d4",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-dodgecop-charger-tint-after.png",
+      "recorded_at": "2026-12-21T01:55:23Z",
+      "sha256": "fbeacd1471423667d3d2ebf1c728d55d0392fa7958508430a53cea248ae55315",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-dodgecop-charger-tint-before.png",
+      "recorded_at": "2026-12-21T01:55:26Z",
+      "sha256": "ea447757973b2f6ec29e3e45fb04dee1b053802aaef25041bae0ccf559a8e821",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-dodgecop-charger-wheels-after.png",
+      "recorded_at": "2026-12-21T01:55:29Z",
+      "sha256": "67bfad9170d75ca4e9b71b8120506f369da529ab22560828d33b5e8c7e8b4f8b",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-dodgecop-charger-wheels-before.png",
+      "recorded_at": "2026-12-21T01:55:32Z",
+      "sha256": "42be171b47fe8319c6ff0a3e7f0edaa29168e3547a36a3dc56f254097d3cb386",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-firetruck-actors-body-after.png",
+      "recorded_at": "2026-12-21T01:55:34Z",
+      "sha256": "17b088f192350c7d2bca94a2817ca088d68180fe5465dd6c628d0e8e2cee4676",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-firetruck-actors-body-before.png",
+      "recorded_at": "2026-12-21T01:55:37Z",
+      "sha256": "2c64e8f3c1a9b198dc384aaf8a77235898f3b73f7008686b4b43490d4f9bc4ae",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-firetruck-actors-tint-after.png",
+      "recorded_at": "2026-12-21T01:55:40Z",
+      "sha256": "5b76e4f871047484c4f43e3c53ae016544565ffc2091916592d68d0787fa6078",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-firetruck-actors-tint-before.png",
+      "recorded_at": "2026-12-21T01:55:43Z",
+      "sha256": "dae3242ac312b3efc225d9b3a14e4223e5f3315416c547be0131562b910e6721",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-firetruck-actors-wheels-after.png",
+      "recorded_at": "2026-12-21T01:55:46Z",
+      "sha256": "62916d7e1ae47275c1d897af4d171fb91da45f247ee8c77ea4cecdecd7f2c10c",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-firetruck-actors-wheels-before.png",
+      "recorded_at": "2026-12-21T01:55:49Z",
+      "sha256": "d2faf6ef28ac23a01056e6b9acf1516a7bf9a86b30e96dd4c9466d65d7ce971f",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-fuso-mitsubishi-body-after.png",
+      "recorded_at": "2026-12-21T01:55:52Z",
+      "sha256": "7a782a216cf8b624eaf0b36ae1b94134c7630ce995ec38a691faa500d769ca34",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-fuso-mitsubishi-body-before.png",
+      "recorded_at": "2026-12-21T01:55:55Z",
+      "sha256": "3685156b015ee9e79d91c47d2966af804f33cf0bf98a22752dbda356e7c544ff",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-fuso-mitsubishi-tint-after.png",
+      "recorded_at": "2026-12-21T01:55:58Z",
+      "sha256": "4e1af668701ac63bdeca1ff10d38ab190ccfc8ec8b9a18288c49fa482cca303f",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-fuso-mitsubishi-tint-before.png",
+      "recorded_at": "2026-12-21T01:56:01Z",
+      "sha256": "6cd89eb4468262f4c4d9aa63230b9b2999098b5e7c5bc6ed854890457e6575fb",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-fuso-mitsubishi-wheels-after.png",
+      "recorded_at": "2026-12-21T01:56:04Z",
+      "sha256": "cf6965aef8f73f045cbe46b4cee1bcc25421a691a1480e5f60e9e3498e872071",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-fuso-mitsubishi-wheels-before.png",
+      "recorded_at": "2026-12-21T01:56:07Z",
+      "sha256": "aff10e86fc457f4d6b8bb2ad08083349a1f1f9a9094e5ffa97153aefbc5aed73",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-kia-niro-body-after.png",
+      "recorded_at": "2026-12-21T01:56:10Z",
+      "sha256": "d7bfb4fa91c5bb99683aefa08bb8573d10a6b8d2acc562f14834f388d7215b9e",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-kia-niro-body-before.png",
+      "recorded_at": "2026-12-21T01:56:13Z",
+      "sha256": "a88de639ced53b54f6d16d772d26990c3c6997f409912a27d205b67bd2adbfc7",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-kia-niro-tint-after.png",
+      "recorded_at": "2026-12-21T01:56:16Z",
+      "sha256": "74e8585ae73d5eb22ff208d7f2ef689172f8ad2a9e0c2f03a39292eeda89717d",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-kia-niro-tint-before.png",
+      "recorded_at": "2026-12-21T01:56:19Z",
+      "sha256": "9f38882127635e549490a1f85bbcdcc11d36b75cd05e8f740cb7788cee64bdf9",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-kia-niro-wheels-after.png",
+      "recorded_at": "2026-12-21T01:56:22Z",
+      "sha256": "75853941b4a4ef4bfe7ba28596523d18139065e027db3832206175fc9bc01097",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-kia-niro-wheels-before.png",
+      "recorded_at": "2026-12-21T01:56:25Z",
+      "sha256": "ea355e74997723bfa3c1febcf0128bc13c10043e713eb1c2c7ada13c88f76665",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-lincoln-mkz-body-after.png",
+      "recorded_at": "2026-12-21T01:56:28Z",
+      "sha256": "a58a0fd7aebb6f5ad856b89ce53ca6b1e6fcbc50c4d8b94d55b06a74a3831e0a",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-lincoln-mkz-body-before.png",
+      "recorded_at": "2026-12-21T01:56:31Z",
+      "sha256": "50f5b1fe8c9f04b68e01e1aa091249db6efe6f4da6f755c01f40890001168f37",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-lincoln-mkz-tint-after.png",
+      "recorded_at": "2026-12-21T01:56:34Z",
+      "sha256": "ff3f88619e9c71b07d2264323bc8943c3cc5cfa306c91e70955de5fa09c1df6b",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-lincoln-mkz-tint-before.png",
+      "recorded_at": "2026-12-21T01:56:37Z",
+      "sha256": "9d46438e4c8f3a6b4080fe98fe4bd394ef3a810c477fb60f59b36b605b3a26bd",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-lincoln-mkz-wheels-after.png",
+      "recorded_at": "2026-12-21T01:56:40Z",
+      "sha256": "8f2914879ec081d188faf1c07038bb62cc32a0325e8592d1433ebe47629559cd",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-lincoln-mkz-wheels-before.png",
+      "recorded_at": "2026-12-21T01:56:43Z",
+      "sha256": "ef4edc636344e57029895b449c28096e83f6b99dd332bb052ddfbb0d1d658783",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-mini-cooper-body-after.png",
+      "recorded_at": "2026-12-21T01:56:46Z",
+      "sha256": "80219eea4ff03e7811d944547ef8040dc05dddd6bc16acfa6e1540a481cbb3d0",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-mini-cooper-body-before.png",
+      "recorded_at": "2026-12-21T01:56:49Z",
+      "sha256": "19e6b2566be9c523002386d10bba5125c0b7ba52d3f9eb55e159700b992bef00",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-mini-cooper-tint-after.png",
+      "recorded_at": "2026-12-21T01:56:52Z",
+      "sha256": "97b16279bf8ac5bc04cc28985088f276a6deb2c3923d0f51568c9a1798a41f22",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-mini-cooper-tint-before.png",
+      "recorded_at": "2026-12-21T01:56:55Z",
+      "sha256": "533ce29b1b7d161f390a365fd6d409032eabb18cedd91952531cb317457b9318",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-mini-cooper-wheels-after.png",
+      "recorded_at": "2026-12-21T01:56:58Z",
+      "sha256": "47168996f74780ca80c00293404f62b9a893379212aea41f459c96050929bd71",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-mini-cooper-wheels-before.png",
+      "recorded_at": "2026-12-21T01:57:01Z",
+      "sha256": "d5b9e686c766cd7566392394c852149cac29390daf9b4df08ec35189f2f059c2",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-nissan-patrol-body-after.png",
+      "recorded_at": "2026-12-21T01:57:04Z",
+      "sha256": "3b5b7a379740fc1163c80104f84a8e79f5f5a90f10e12b85894a5d789b8858b5",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-nissan-patrol-body-before.png",
+      "recorded_at": "2026-12-21T01:57:07Z",
+      "sha256": "14165d86d387beb1c373df49796e80c4a08de9d7f309d1370079196d3e1f114c",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-nissan-patrol-tint-after.png",
+      "recorded_at": "2026-12-21T01:57:10Z",
+      "sha256": "e7c45f8532f9aaae4744eac37e308391b08df6d610aedeec87a39d0a797941e5",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-nissan-patrol-tint-before.png",
+      "recorded_at": "2026-12-21T01:57:13Z",
+      "sha256": "7fe03f3a261d5e52bfdff2fa21b81e877de0a64ce30cf44f9418f9b412311b03",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-nissan-patrol-wheels-after.png",
+      "recorded_at": "2026-12-21T01:57:16Z",
+      "sha256": "60bef4c49942b9be501c8fa9634c2cc08194a2e4d19793c216a2748301309932",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-nissan-patrol-wheels-before.png",
+      "recorded_at": "2026-12-21T01:57:19Z",
+      "sha256": "a9152822230ef7bc84d9bd7e2e8ed2a772eda7ab9f6cac8441cd4c50cada31fd",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-sprinter-mercedes-body-after.png",
+      "recorded_at": "2026-12-21T01:57:22Z",
+      "sha256": "d1e048db1d2a2cf25eb7e948a609608d62abbec55dff5fbd4c083f78a5d35cc1",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-sprinter-mercedes-body-before.png",
+      "recorded_at": "2026-12-21T01:57:25Z",
+      "sha256": "6a4cb9e29e4b63187ea85a9495cbdb1aef5cf57cf12fabf5e87109ffece92ea5",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-sprinter-mercedes-tint-after.png",
+      "recorded_at": "2026-12-21T01:57:28Z",
+      "sha256": "14b4eb2003f714e385bbc0a182a9a26c0d12b13c569dfef0208dcf227fc847e8",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-sprinter-mercedes-tint-before.png",
+      "recorded_at": "2026-12-21T01:57:31Z",
+      "sha256": "364eb9b4bdebf8d806d9bcc3f0858eeaa9286e59bd8ec233ce7fdb7c6700bc8d",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-sprinter-mercedes-wheels-after.png",
+      "recorded_at": "2026-12-21T01:57:33Z",
+      "sha256": "374a2d09e129529d855dbc2f787d2e988d3c5a280628ade89edd239c467cf0df",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-sprinter-mercedes-wheels-before.png",
+      "recorded_at": "2026-12-21T01:57:36Z",
+      "sha256": "8ad3429bf94532a8db1f741ec987170696c74526814764b0dfa01b424a1da323",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-taxi-ford-body-after.png",
+      "recorded_at": "2026-12-21T01:57:39Z",
+      "sha256": "7365a71b28da46bab72d2a488de8a24f8f8c52f5c800e77988c9be695a76e13f",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-taxi-ford-body-before.png",
+      "recorded_at": "2026-12-21T01:57:42Z",
+      "sha256": "4958ab0dc730b1aed2d370d6b9e7c7f4b00c142669f36f2fcbdad00719e407f6",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-taxi-ford-tint-after.png",
+      "recorded_at": "2026-12-21T01:57:45Z",
+      "sha256": "d9f566a95b7168fafe9a6b4b3e94b1d36c061502e14d9820abe9da702a6deb5e",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-taxi-ford-tint-before.png",
+      "recorded_at": "2026-12-21T01:57:48Z",
+      "sha256": "949fb855cc03a94e3fd73f26227e79ba268cf7728347695fe71b03b9627c7cf7",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-taxi-ford-wheels-after.png",
+      "recorded_at": "2026-12-21T01:57:51Z",
+      "sha256": "837d8f1baa6430e5cfe1bfaa89a59664d9c3514b96924d89aa52a003d853b548",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-taxi-ford-wheels-before.png",
+      "recorded_at": "2026-12-21T01:57:54Z",
+      "sha256": "6db4db607343d84f3aa7486572af13546825ac386854c1922cfe1707c4a60ff9",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-tesla-model3-body-after.png",
+      "recorded_at": "2026-12-21T01:57:57Z",
+      "sha256": "61bb889e59d7652b04cf9ff91ff0ad9cc366f7cd1e8b3c2f2b63a3c74b5770dc",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-tesla-model3-body-before.png",
+      "recorded_at": "2026-12-21T01:57:59Z",
+      "sha256": "e0f9673d7a00c76035d3b9f9a9421cb4f3c89d494afebe6e8ca6ce0b8355d3e6",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-tesla-model3-tint-after.png",
+      "recorded_at": "2026-12-21T01:58:02Z",
+      "sha256": "549af9f7c1d513fd9068c9c4467491cae281524cdee46cfa594345b36f128061",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-tesla-model3-tint-before.png",
+      "recorded_at": "2026-12-21T01:58:05Z",
+      "sha256": "3caaff794d6c00c61876dce2deca070bb2884a031babe070d4bc22ac881ecfd3",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-tesla-model3-wheels-after.png",
+      "recorded_at": "2026-12-21T01:58:08Z",
+      "sha256": "38582ca20b9038b4a058d2788352b9a08cb7bae20edb1ec980440321d77cfbf4",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-tesla-model3-wheels-before.png",
+      "recorded_at": "2026-12-21T01:58:11Z",
+      "sha256": "c33b09fc7db2218130cf91d2d5b7f4ed22ae837b94e19c14d30da3010cb875b3",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-ue4-audi-tt-body-after.png",
+      "recorded_at": "2026-12-21T01:58:14Z",
+      "sha256": "be775a5b571fc36796ab3412d1b18ac8443931ca530c7662a84e7593e07177be",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-ue4-audi-tt-body-before.png",
+      "recorded_at": "2026-12-21T01:58:17Z",
+      "sha256": "b5511492f05490ae538ee918ee04b73af3738a7524b27852bfb645eae8d35998",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-ue4-audi-tt-wheels-after.png",
+      "recorded_at": "2026-12-21T01:58:20Z",
+      "sha256": "5efc82a40e8ebae34956232caf6a4e8aefda0a124051d3c74f9b0f3a79a7c0d2",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-ue4-audi-tt-wheels-before.png",
+      "recorded_at": "2026-12-21T01:58:23Z",
+      "sha256": "0ce94cca459955ab9f8452985e2cafd0fd14804ca6e6cf71f8cbc2800741e7c6",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-ue4-chevrolet-impala-body-after.png",
+      "recorded_at": "2026-12-21T01:58:26Z",
+      "sha256": "56307805a3032664897bd8693aa70fda92fe5869d8f4f4c57bb6e6af5a2e462f",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-ue4-chevrolet-impala-body-before.png",
+      "recorded_at": "2026-12-21T01:58:29Z",
+      "sha256": "7eeb7e1d757f16891ccfbe4b236633b49c5724b8f788f05919ce5afe342c594a",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-ue4-chevrolet-impala-wheels-after.png",
+      "recorded_at": "2026-12-21T01:58:32Z",
+      "sha256": "cc15c9b8ff89778fdca3c2afdb37602b6fa4c1c3cd4dc1d8dba7d37e1fb87484",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-ue4-chevrolet-impala-wheels-before.png",
+      "recorded_at": "2026-12-21T01:58:35Z",
+      "sha256": "caa0757e4da18e67dbf6ebd6d39177fd34a0e1ca7073ae8c65461d3d34d30aae",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-ue4-ford-crown-body-after.png",
+      "recorded_at": "2026-12-21T01:58:38Z",
+      "sha256": "30da0e3469b4516380d61e81b46962348880b29e9909118ef8a2ba4dc197e1e8",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-ue4-ford-crown-body-before.png",
+      "recorded_at": "2026-12-21T01:58:41Z",
+      "sha256": "3ed21420cd03f3149396882542d1aedb8f6b2d5973aea7628aa0ce4e3228fe7b",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-ue4-ford-crown-tint-after.png",
+      "recorded_at": "2026-12-21T01:58:44Z",
+      "sha256": "c5ec020f49c4f4c889b002c1806ab34da2396d80c0d931bff9eaee5e055a863b",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-ue4-ford-crown-tint-before.png",
+      "recorded_at": "2026-12-21T01:58:47Z",
+      "sha256": "84346cd499414c3a816aa77da0cca61eaba5baa6d508cf0eef10f8d8ea0265e0",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-ue4-ford-crown-wheels-after.png",
+      "recorded_at": "2026-12-21T01:58:50Z",
+      "sha256": "93578aacab15dec949b6e4d0162156d5f71bfdf693f6ac76475d7237b765ede9",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-ue4-ford-crown-wheels-before.png",
+      "recorded_at": "2026-12-21T01:58:53Z",
+      "sha256": "3f69e86445ced463400680360939a736b2f46f809769167c78819a9f54302885",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-ue4-ford-mustang-body-after.png",
+      "recorded_at": "2026-12-21T01:58:56Z",
+      "sha256": "92017a48a8aaf08d2a6068d5b68bfd67d7367bce159ea28e54a2dcf62ef460ea",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-ue4-ford-mustang-body-before.png",
+      "recorded_at": "2026-12-21T01:58:59Z",
+      "sha256": "c80bb51ac3792e61b0b9d4e0e07bf74dec90dff9f45c4908c50ea53bc8d34cf6",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-ue4-ford-mustang-wheels-after.png",
+      "recorded_at": "2026-12-21T01:59:02Z",
+      "sha256": "4ee1860f1b8863b1f10a9a2e51b34d4b87112ad2bd5c6862a6c8a285fd4e995d",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-ue4-ford-mustang-wheels-before.png",
+      "recorded_at": "2026-12-21T01:59:05Z",
+      "sha256": "dd3f5389f8268381c6e6b9b5b39814e2f29a0c3c1db386aaf12e7684629a3a24",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-ue4-mercedes-ccc-body-after.png",
+      "recorded_at": "2026-12-21T01:59:08Z",
+      "sha256": "d2b503edac954ac4431a9a5ee787235f57dec2e5f7c60bb36d70681a7377aedd",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-ue4-mercedes-ccc-body-before.png",
+      "recorded_at": "2026-12-21T01:59:11Z",
+      "sha256": "fc5d39c997799df18d232879add430e0d536c708ac4a896b187a32c999776e1b",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-ue4-mercedes-ccc-tint-after.png",
+      "recorded_at": "2026-12-21T01:59:14Z",
+      "sha256": "a9a82394a2950462b2a181547a569d0d73b22d07d71fd8d156d802daec6de9c9",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-ue4-mercedes-ccc-tint-before.png",
+      "recorded_at": "2026-12-21T01:59:17Z",
+      "sha256": "a574ad1bacfdb799019d3070cfc0936b762de2c3ca5996a15cdd89bdb5965c76",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-ue4-mercedes-ccc-wheels-after.png",
+      "recorded_at": "2026-12-21T01:59:20Z",
+      "sha256": "44fdb22cb40f788e2b757c62e99bda918dcda5cde7bfcf6c8ec7c83762db3add",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/images/vehicle-ue4-mercedes-ccc-wheels-before.png",
+      "recorded_at": "2026-12-21T01:59:23Z",
+      "sha256": "f3b60fda5c8ff6b54c734445d5db5a9e73a257b9c135094d0821e24d785ef850",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t04/report.json",
+      "recorded_at": "2026-12-21T01:59:26Z",
+      "sha256": "debe5dd8dfd2908e82071fe6fdc14a05224faf4965c7b6e78abbd79a17d49d6a",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t06/images/vehicle-ambulance-ford-front.png",
+      "recorded_at": "2026-12-21T01:59:29Z",
+      "sha256": "1a2ab6995e160721833c19cc77731c4b1e835b7deb36c53c3c73f52d61803284",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t06/images/vehicle-ambulance-ford-rear.png",
+      "recorded_at": "2026-12-21T01:59:32Z",
+      "sha256": "20573111e4d7e6e9ed0d10d4db356c2cbe6cb3f2093ffd1a24a8d34bdd64d5a3",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t06/images/vehicle-carlacola-actors-front.png",
+      "recorded_at": "2026-12-21T01:59:35Z",
+      "sha256": "c46b135726aab6974b4c5480a90a5e53b68ca17c07ea57be51d9177ae0dad4db",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t06/images/vehicle-carlacola-actors-rear.png",
+      "recorded_at": "2026-12-21T01:59:38Z",
+      "sha256": "a6b4fce780a64c5c7d9afcf4a76eafa4abbaa82a170773ed410ce3b063235391",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t06/images/vehicle-dodge-charger-front.png",
+      "recorded_at": "2026-12-21T01:59:41Z",
+      "sha256": "98a1d64e54111eac3bca9cf5f8b394a6bf89359747f31df90a63b9115baedea9",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t06/images/vehicle-dodge-charger-rear.png",
+      "recorded_at": "2026-12-21T01:59:44Z",
+      "sha256": "722a5060c2cabd3d9cad62f52f9ae6fa4cf12d7484bf934805018fc0783beb04",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t06/images/vehicle-dodgecop-charger-front.png",
+      "recorded_at": "2026-12-21T01:59:47Z",
+      "sha256": "649235763e794bc80a0bcdae70e604ed2460f638c99826d669f93fed5ead5b49",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t06/images/vehicle-dodgecop-charger-rear.png",
+      "recorded_at": "2026-12-21T01:59:50Z",
+      "sha256": "b5d15f29ba2c5eb9934b7a69fa4a06e21f3be36d610b2b6c09e71b0f024b86d3",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t06/images/vehicle-firetruck-actors-front.png",
+      "recorded_at": "2026-12-21T01:59:53Z",
+      "sha256": "2d129c798351ac8eaee1ce124be6356b74f1ec4fbd8b8c26784814373ef860c2",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t06/images/vehicle-firetruck-actors-rear.png",
+      "recorded_at": "2026-12-21T01:59:56Z",
+      "sha256": "398f54d88f81566154cef872c9528632152b26b126e94362703f68670702de3c",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t06/images/vehicle-fuso-mitsubishi-front.png",
+      "recorded_at": "2026-12-21T01:59:59Z",
+      "sha256": "652f5718da27a805feb2457e1285ae57197816b5bf0759e42c061563852e8bea",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t06/images/vehicle-fuso-mitsubishi-rear.png",
+      "recorded_at": "2026-12-21T02:00:02Z",
+      "sha256": "971af814b8bcc179cfd45d61ae8a8b8635f872de5db87631daf59b364962e71b",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t06/images/vehicle-kia-niro-front.png",
+      "recorded_at": "2026-12-21T02:00:05Z",
+      "sha256": "449f15040d4366c7165990296d6317db466ac2d3c76c5fd820d47da843f85031",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t06/images/vehicle-kia-niro-rear.png",
+      "recorded_at": "2026-12-21T02:00:08Z",
+      "sha256": "3ac99a9001597f83bf41943e8ab55956b1c66e25aab01d675e057cf1dbb17a12",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t06/images/vehicle-lincoln-mkz-front.png",
+      "recorded_at": "2026-12-21T02:00:11Z",
+      "sha256": "47b8c82ac582c8fde0634d2e62513e05f09dac44f998203b319079be2b8f55a6",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t06/images/vehicle-lincoln-mkz-rear.png",
+      "recorded_at": "2026-12-21T02:00:14Z",
+      "sha256": "77e99b36e6255d3b931bb950506ebcbc4ca4165b5712687e880250417b3a9914",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t06/images/vehicle-mini-cooper-front.png",
+      "recorded_at": "2026-12-21T02:00:17Z",
+      "sha256": "562e6a3ccbf59be0a1d163b40d44fa2dacd8991c95f8a67959143afc9a5c35e2",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t06/images/vehicle-mini-cooper-rear.png",
+      "recorded_at": "2026-12-21T02:00:20Z",
+      "sha256": "c4af11fbcea473910a36850af59e48108924b94975b6f82f842aa13ed00e66d8",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t06/images/vehicle-nissan-patrol-front.png",
+      "recorded_at": "2026-12-21T02:00:23Z",
+      "sha256": "1a7b9219eaf9e91afb2655a25e0093077d61770d8132aa1673c97ae88bc9b482",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t06/images/vehicle-nissan-patrol-rear.png",
+      "recorded_at": "2026-12-21T02:00:26Z",
+      "sha256": "94c2c8005c062f5261ca1d63f43c623561c46c0840efe92997141246495726ad",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t06/images/vehicle-sprinter-mercedes-front.png",
+      "recorded_at": "2026-12-21T02:00:29Z",
+      "sha256": "f0b8713c5dfe883e61346cd602d625cac6ca28db1191db4cc3bf78176494851e",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t06/images/vehicle-sprinter-mercedes-rear.png",
+      "recorded_at": "2026-12-21T02:00:31Z",
+      "sha256": "0811d18de8f1e9c55ffef88b65e2661b5b9c4430317e0ba32ba64ecf90ca22f9",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t06/images/vehicle-taxi-ford-front.png",
+      "recorded_at": "2026-12-21T02:00:35Z",
+      "sha256": "0298c8797b248c51cd7689682a8ed9dafda73c48aebc5f7c75e95f9d6c10417b",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t06/images/vehicle-taxi-ford-rear.png",
+      "recorded_at": "2026-12-21T02:00:38Z",
+      "sha256": "c79218243accba5e9da02b554248e2461f95f6148bfc80a76b2c4a3202ce199a",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t06/images/vehicle-tesla-model3-front.png",
+      "recorded_at": "2026-12-21T02:00:41Z",
+      "sha256": "07e50ad779291bc3adef2a6a306de277634ef2dfd208d824d9b87df7922d24cf",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t06/images/vehicle-tesla-model3-rear.png",
+      "recorded_at": "2026-12-21T02:00:44Z",
+      "sha256": "ab0acf6df125bae47d55764b4f240c8938aba7e3a18f422aa91c2f0b97235cc9",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t06/images/vehicle-ue4-audi-tt-front.png",
+      "recorded_at": "2026-12-21T02:00:47Z",
+      "sha256": "7bb7bb72100d01eb1dd85f403bd621c6a15893eb26c9c418de85de2dc7d25973",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t06/images/vehicle-ue4-audi-tt-rear.png",
+      "recorded_at": "2026-12-21T02:00:50Z",
+      "sha256": "55ffd4c45b97785141d3645c045c7cd9aa3ba75480bd7bf265d82f227587ea12",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t06/images/vehicle-ue4-chevrolet-impala-front.png",
+      "recorded_at": "2026-12-21T02:00:53Z",
+      "sha256": "43c984d5e9edc8f45ea334be043f29f0a098b651d69f610269eb013227e5f928",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t06/images/vehicle-ue4-chevrolet-impala-rear.png",
+      "recorded_at": "2026-12-21T02:00:56Z",
+      "sha256": "66cad04e5b4b37c0b6d8120c2bfd699c812cc6706af8e19bdf3899e1edb6b782",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t06/images/vehicle-ue4-ford-crown-front.png",
+      "recorded_at": "2026-12-21T02:00:59Z",
+      "sha256": "f4f4ae270e3a9fe9b430c7b6d01d377b053b60ab6ed1aef29e6773b8001ed3b1",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t06/images/vehicle-ue4-ford-crown-rear.png",
+      "recorded_at": "2026-12-21T02:01:02Z",
+      "sha256": "03596ddb025cb7c00a424abde07cb3e3e7a542ad34b75060831f187eaefb5a89",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t06/images/vehicle-ue4-ford-mustang-front.png",
+      "recorded_at": "2026-12-21T02:01:05Z",
+      "sha256": "17c87f3bab8f92f1218256db25d2607dcd493806f103689719092693a9102bb0",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t06/images/vehicle-ue4-ford-mustang-rear.png",
+      "recorded_at": "2026-12-21T02:01:08Z",
+      "sha256": "2a9c93e6ed8a154c05b70bcba9c71f7004dd5758d35c344f9554ba13e4e54a49",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t06/images/vehicle-ue4-mercedes-ccc-front.png",
+      "recorded_at": "2026-12-21T02:01:11Z",
+      "sha256": "91ed1e4b37c82056a4d7de45b1aaefe66c0e62f551550f3c12b3a364bd5a7577",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t06/images/vehicle-ue4-mercedes-ccc-rear.png",
+      "recorded_at": "2026-12-21T02:01:14Z",
+      "sha256": "8f7b4c7bae257261688972206cdc35a351c388b1af6a694bd8256b485b2b8457",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T001211Z/results/t06/report.json",
+      "recorded_at": "2026-12-21T02:01:17Z",
+      "sha256": "3c5fee18f1b36dba1d2393b66029f0a69ce6b08b6646963673abd7e9bfbdd706",
+      "source_url": "https://github.com/carla-simulator/carla"
     }
   ],
   "schema_version": "1.0.0"
