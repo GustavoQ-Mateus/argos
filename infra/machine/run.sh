@@ -6,6 +6,8 @@ set -uo pipefail
 . /etc/argos/session.env
 # shellcheck disable=SC1091
 . /opt/argos/machine/pins.env
+# shellcheck disable=SC1091
+. /opt/argos/machine/probes.sh
 
 results=/opt/argos/results
 logs=/opt/argos/logs
@@ -49,18 +51,6 @@ prepare() {
     "$RUNNER_IMAGE" uv sync --locked --only-group carla --no-install-project
 }
 
-run_probe() {
-  local ffmpeg_arguments=()
-  if [ -x /opt/argos/ffmpeg/ffmpeg ]; then
-    ffmpeg_arguments=(-v /opt/argos/ffmpeg:/ffmpeg:ro)
-  fi
-  docker run --rm --network argos \
-    -v /opt/argos/vision:/app:ro -v argos-venv:/venv:ro -v "$results:/results" "${ffmpeg_arguments[@]}" \
-    -e PYTHONPATH=/app/src -e PYTHONDONTWRITEBYTECODE=1 -w /app \
-    "$RUNNER_IMAGE" /venv/bin/python -m argos.evaluation.probe.run --test "$1" --host carla --output /results \
-    ${ffmpeg_arguments:+--ffmpeg /ffmpeg/ffmpeg}
-}
-
 record_environment() {
   cat >"$results/environment.json" <<EOF
 {
@@ -81,10 +71,7 @@ if [ "$ARGOS_RUN" != "none" ]; then
   if [ "$prepared" -eq 0 ]; then
     pull_seconds=$(cat /run/argos/pull-seconds)
     record_environment
-    for test in ${ARGOS_RUN//,/ }; do
-      run_probe "$test" >"$logs/$test.log" 2>&1 || status=failed
-      publish "$results" results
-    done
+    run_probes "$ARGOS_RUN"
   else
     status=failed
   fi

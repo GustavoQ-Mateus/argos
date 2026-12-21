@@ -30,6 +30,7 @@ cat >/usr/local/sbin/argos-shutdown <<'EOF'
 # usage: argos-shutdown <reason>
 printf '{"reason":"%s","at":"%s"}\n' "$1" "$(date -u +%FT%TZ)" >/run/argos/shutdown.json
 timeout 60 /usr/local/sbin/argos-upload /run/argos/shutdown.json logs/shutdown.json || true
+timeout 120 bash -c 'for f in /opt/argos/logs/*; do [ -f "$f" ] && /usr/local/sbin/argos-upload "$f" "logs/$(basename "$f")"; done' || true
 cp /var/log/argos.log /run/argos/machine.log
 timeout 60 /usr/local/sbin/argos-upload /run/argos/machine.log logs/machine.log || true
 shutdown -h now
