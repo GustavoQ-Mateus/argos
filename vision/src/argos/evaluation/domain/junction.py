@@ -12,6 +12,7 @@ ARRIVAL_DISTANCE_METERS = 20.0
 RED_HOLD_SECONDS = 4.0
 STOPPED_METERS_PER_SECOND = 0.2
 MINIMUM_TARGET_WIDTH_SHARE = 0.25
+MAXIMUM_LAMP_VIEW_DEGREES = 60.0
 TARGET_NEVER_STOPPED = "the target never stopped at the red light"
 CAR_HALF_LENGTH_METERS = 2.5
 CAR_HALF_WIDTH_METERS = 1.1
@@ -111,11 +112,19 @@ def aim_at(position: Vector, points: Sequence[Vector]) -> tuple[float, float]:
     return math.degrees((min(climbs) + max(climbs)) / 2.0), math.degrees(yaw)
 
 
+def shows_the_lamps(point: StopPoint, position: Vector, light_box: tuple[Vector, ...]) -> bool:
+    x, y = (sum(corner[axis] for corner in light_box) / len(light_box) - position[axis] for axis in (0, 1))
+    ahead = x * point.forward[0] + y * point.forward[1]
+    return ahead >= math.hypot(x, y) * math.cos(math.radians(MAXIMUM_LAMP_VIEW_DEGREES))
+
+
 def camera_pose(
     point: StopPoint, camera: CameraModel, placement: Vector, light_box: tuple[Vector, ...]
 ) -> CameraPose | None:
     along, right, up = placement
     position = offset_from_stop(point, stopped_car_center_along() + along, right, up)
+    if not shows_the_lamps(point, position, light_box):
+        return None
     car = stopped_car_corners(point)
     points = (*car, *light_box)
     pitch, yaw = aim_at(position, points)

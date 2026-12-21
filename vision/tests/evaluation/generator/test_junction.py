@@ -1,7 +1,10 @@
+import math
+
 from argos.evaluation.domain.framing import project
 from argos.evaluation.domain.ground_truth import CameraModel
 from argos.evaluation.domain.junction import (
     ARRIVAL_DISTANCE_METERS,
+    MAXIMUM_LAMP_VIEW_DEGREES,
     MINIMUM_TARGET_WIDTH_SHARE,
     RED_HOLD_SECONDS,
     LightCycle,
@@ -115,3 +118,22 @@ def test_nothing_drives_ahead_of_the_target_in_its_lane() -> None:
     assert [(vehicle.identity, vehicle.model, vehicle.cargo) for vehicle in cleared.vehicles] == [
         (vehicle.identity, vehicle.model, vehicle.cargo) for vehicle in plan.vehicles
     ]
+
+
+NEAR_CORNER = stop(light_box(1.0, 4.0, 3.0))
+
+
+def test_a_light_at_the_near_corner_is_never_filmed_from_behind_its_lamps() -> None:
+    poses = camera_poses(NEAR_CORNER, CAMERA)
+
+    assert poses
+    assert all(pose.position[0] < 0.8 for pose in poses)
+
+
+def test_a_light_seen_almost_from_its_side_is_refused() -> None:
+    beside_the_camera = stop(light_box(-2.0, 4.0, 3.0))
+
+    for pose in camera_poses(beside_the_camera, CAMERA):
+        ahead = -2.0 - pose.position[0]
+        aside = abs(4.0 - pose.position[1])
+        assert math.degrees(math.atan2(aside, ahead)) <= MAXIMUM_LAMP_VIEW_DEGREES
