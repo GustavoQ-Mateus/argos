@@ -1,6 +1,8 @@
 import time
 import traceback
+from collections import deque
 from collections.abc import Callable, Mapping
+from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
 
 from argos.evaluation.domain.acceptance import MINIMUM_WIDTH_PIXELS, check_scenario, frames_with_unclaimed_vehicles
@@ -22,6 +24,7 @@ from argos.evaluation.generator.records import (
 from argos.evaluation.generator.stopwatch import Stopwatch
 
 SENSOR_SAMPLE_SHARES = (0.25, 0.5, 0.75)
+MAXIMUM_FRAMES_AWAITING_GROUND_TRUTH = 4
 
 
 def record_frames(
@@ -30,19 +33,30 @@ def record_frames(
     kept = {int(expected_frames * share) for share in SENSOR_SAMPLE_SHARES}
     frames: list[Observation] = []
     solids: list[tuple[VehicleSolid, ...]] = []
-    try:
-        for index, shot in enumerate(watch.each("simulator", recording.shots())):
+    awaiting: deque[Future[Observation]] = deque()
+
+    def collect_until(remaining: int) -> None:
+        with watch.measure("waiting_for_ground_truth"):
+            while len(awaiting) > remaining:
+                frames.append(awaiting.popleft().result())
+
+    with ThreadPoolExecutor(max_workers=1) as worker:
+        try:
+            for index, shot in enumerate(watch.each("simulator", recording.shots())):
+                with watch.measure("video"):
+                    video.write(shot.bgra)
+                awaiting.append(
+                    worker.submit(observe, shot.sensors, recording.camera, shot.vehicles, MINIMUM_WIDTH_PIXELS)
+                )
+                solids.append(shot.vehicles)
+                collect_until(MAXIMUM_FRAMES_AWAITING_GROUND_TRUTH)
+                if index in kept:
+                    with watch.measure("sensor_samples"):
+                        save_sensors(folder / "sensors" / f"frame-{index:04d}.npz", shot)
+        finally:
             with watch.measure("video"):
-                video.write(shot.bgra)
-            with watch.measure("ground_truth"):
-                frames.append(observe(shot.sensors, recording.camera, shot.vehicles, MINIMUM_WIDTH_PIXELS))
-            solids.append(shot.vehicles)
-            if index in kept:
-                with watch.measure("sensor_samples"):
-                    save_sensors(folder / "sensors" / f"frame-{index:04d}.npz", shot)
-    finally:
-        with watch.measure("video"):
-            video.finish()
+                video.finish()
+        collect_until(0)
     return frames, solids
 
 

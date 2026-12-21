@@ -217,7 +217,7 @@ def test_the_report_says_how_long_each_step_took(tmp_path: Path) -> None:
 
     steps = read(folder_of(tmp_path) / "report.json")["seconds_by_step"]
 
-    assert set(steps) == {"setup", "simulator", "video", "ground_truth", "sensor_samples", "alone_checks"}
+    assert set(steps) == {"setup", "simulator", "video", "waiting_for_ground_truth", "sensor_samples", "alone_checks"}
 
 
 def test_a_vehicle_without_ground_truth_is_saved_with_its_box_in_every_frame(tmp_path: Path) -> None:
