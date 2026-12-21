@@ -135,7 +135,7 @@ uv run argos cloud leftovers
 | Comando | Faz |
 |---|---|
 | `estimate` | Mostra o custo por hora e o teto da sessão, com a fonte e a data do preço |
-| `up` | Mostra a conta mascarada, a região e o custo, pede confirmação e cria a sessão. Recusa se já houver uma |
+| `up` | Mostra a conta mascarada, a região, o custo e as zonas, pede confirmação e cria a sessão. Recusa se já houver uma ou se já existir uma máquina do projeto |
 | `fetch` | Baixa os resultados e os logs para `data/carla-probe/`, confere o hash e registra os resultados no manifesto |
 | `down` | Apaga a sessão. Recusa se um arquivo não foi baixado, tem hash diferente ou se a máquina ainda trabalha |
 | `leftovers` | Lista o que existe do projeto, separando a base permanente das sobras. Sai com erro se houver sobra |
@@ -143,6 +143,38 @@ uv run argos cloud leftovers
 Opções do `up`: `--run` com os testes separados por vírgula, ou `none`; `--max-minutes`, de 5 a 360; e `--idle-minutes`, de 3 a 360.
 
 O `down --delete-unfetched` apaga mesmo perdendo arquivos, depois de listar o que será perdido e pedir nova confirmação. É para quando a máquina falha sem gerar nada.
+
+## Falta de capacidade
+A AWS pode não ter uma g6.2xlarge livre numa zona. O `up` tenta as zonas que oferecem o tipo, em ordem alfabética, e mostra qual está usando. Uma confirmação vale para as tentativas, e só uma máquina é criada: antes de cada nova zona ele confere que não existe nenhuma do projeto. Só a falta de capacidade passa para a zona seguinte. Qualquer outra falha para na hora. Se todas as zonas estiverem cheias, rode `down` e tente mais tarde.
+
+## Se o `up` falhar ou for cortado
+A mensagem de erro diz o que ficou. O `up` corta o Terraform depois de 20 minutos, ou quando você aperta Ctrl+C: ele pede a parada, espera até 2 minutos e encerra o Terraform com tudo o que ele abriu.
+
+Quando a máquina foi só recusada, rode `argos cloud down` e depois `argos cloud leftovers`.
+
+Depois de um corte, faça nesta ordem:
+
+1. Confira que não sobrou processo do Terraform. O comando precisa não listar nada. Se listar, espere terminar. Se for sobra da execução cortada, encerre pelo id com `Stop-Process -Id <id>`:
+
+```powershell
+Get-Process terraform* -ErrorAction SilentlyContinue
+```
+
+2. Rode `argos cloud leftovers`.
+3. Se aparecer uma máquina e `terraform -chdir=infra state list` não mostrar `aws_instance.machine`, ela ficou fora do estado e o `down` não a apaga. Pegue o id e encerre:
+
+```powershell
+aws ec2 describe-instances --filters Name=tag:project,Values=argos --query "Reservations[].Instances[].[InstanceId,State.Name]" --output table
+aws ec2 terminate-instances --instance-ids <id-da-máquina> --query "TerminatingInstances[].CurrentState.Name"
+```
+
+4. Se o próximo comando disser que o estado está travado, libere a trava, só depois do passo 1:
+
+```powershell
+terraform -chdir=infra force-unlock <id-da-trava>
+```
+
+5. Rode `argos cloud down` e `argos cloud leftovers`.
 
 ## Gerar cenários
 O `--run` também aceita `samples`, que são as amostras do vídeo de divulgação, e o nome de um cenário de `vision/scenarios/`, como `val01`. A partir de `vision/`:
@@ -193,7 +225,7 @@ A AWS para de listar uma máquina encerrada cerca de uma hora depois.
 
 ## Se o `down` falhar
 1. Rode de novo. O Terraform continua de onde parou.
-2. Se o erro for de estado travado por uma execução interrompida, rode `terraform -chdir=infra force-unlock <id-da-trava>`.
+2. Se o erro for de estado travado por uma execução interrompida, confira antes que nenhum Terraform está rodando, com `Get-Process terraform*`, e só então rode `terraform -chdir=infra force-unlock <id-da-trava>`.
 3. Rode `argos cloud leftovers`. Apague no console o que sobrar, começando pela máquina.
 4. A máquina encerra sozinha mesmo que o `down` nunca rode, e os arquivos do bucket expiram em 7 dias.
 

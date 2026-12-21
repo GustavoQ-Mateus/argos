@@ -1,5 +1,5 @@
 import pytest
-from tests.platform.cloud.support import FakeCloud
+from tests.platform.cloud.support import SESSION_BUCKET, FakeCloud
 from tests.platform.cloud.test_up import accept, terraform_variables
 
 from argos.platform.cloud.errors import CloudError
@@ -106,3 +106,46 @@ def test_up_refuses_when_no_zone_offers_the_machine(cloud: FakeCloud, context: C
 
     assert error.value.code == "no_zone"
     assert cloud.terraform_commands() == []
+
+
+def test_after_a_refused_machine_up_says_what_stayed_and_how_to_clean(cloud: FakeCloud, context: CloudContext) -> None:
+    cloud.apply_outcomes = ["Error: api error UnauthorizedOperation"]
+
+    with pytest.raises(CloudError) as error:
+        up(context, UpOptions(), accept)
+
+    assert error.value.code == "terraform_failed"
+    assert "UnauthorizedOperation" in error.value.message
+    assert f"Left behind: bucket {SESSION_BUCKET}." in error.value.message
+    assert "argos cloud down" in error.value.message
+
+
+@pytest.mark.parametrize(
+    ("outcome", "code"), [(CloudError("tool_timeout", "cut"), "tool_timeout"), (KeyboardInterrupt(), "interrupted")]
+)
+def test_after_a_cut_up_asks_to_check_that_terraform_stopped_before_cleaning(
+    cloud: FakeCloud, context: CloudContext, outcome: BaseException, code: str
+) -> None:
+    cloud.apply_outcomes = [outcome]
+    cloud.instance_after_a_failed_apply = "pending"
+
+    with pytest.raises(CloudError) as error:
+        up(context, UpOptions(), accept)
+
+    assert error.value.code == code
+    assert "no terraform process is still running" in error.value.message
+    assert "instance i-****abcd" in error.value.message
+
+
+def test_up_still_reports_the_failure_when_what_stayed_cannot_be_listed(
+    cloud: FakeCloud, context: CloudContext
+) -> None:
+    cloud.apply_outcomes = ["Error: the first failure"]
+    cloud.roles_error = "AccessDenied"
+
+    with pytest.raises(CloudError) as error:
+        up(context, UpOptions(), accept)
+
+    assert "the first failure" in error.value.message
+    assert "Could not check what was left" in error.value.message
+    assert "AccessDenied" in error.value.message

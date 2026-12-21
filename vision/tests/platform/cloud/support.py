@@ -40,6 +40,7 @@ class FakeCloud:
     policies: list[str] = field(default_factory=lambda: ["argos-session-manager"])
     budgets: list[str] = field(default_factory=lambda: ["argos-monthly"])
     terraform_error: str | None = None
+    roles_error: str | None = None
     apply_outcomes: list[str | BaseException | None] = field(default_factory=list[str | BaseException | None])
     instance_after_a_failed_apply: str | None = None
     offering_zones: list[str] = field(default_factory=lambda: ["zone-c", "zone-a", "zone-b", "zone-e"])
@@ -115,7 +116,7 @@ class FakeCloud:
             ("ec2", "describe-network-interfaces"): lambda: {
                 "NetworkInterfaces": [{"NetworkInterfaceId": name} for name in self.network_interfaces]
             },
-            ("iam", "list-roles"): lambda: {"Roles": [{"RoleName": name} for name in self.roles]},
+            ("iam", "list-roles"): lambda: self._roles(),
             ("iam", "list-instance-profiles"): lambda: {
                 "InstanceProfiles": [{"InstanceProfileName": name} for name in self.instance_profiles]
             },
@@ -126,6 +127,11 @@ class FakeCloud:
         if isinstance(response, CommandResult):
             return response
         return CommandResult(0, json.dumps(response), "")
+
+    def _roles(self) -> dict[str, object] | CommandResult:
+        if self.roles_error is not None:
+            return CommandResult(254, "", self.roles_error)
+        return {"Roles": [{"RoleName": name} for name in self.roles]}
 
     def _budget(self, options: dict[str, str]) -> dict[str, object] | CommandResult:
         name = options["--budget-name"]

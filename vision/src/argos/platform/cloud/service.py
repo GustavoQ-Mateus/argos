@@ -39,6 +39,7 @@ MINUTES_PER_HOUR = 60
 RESULT_ORIGIN = "CARLA 1.0 probe session"
 RESULT_LICENSE = "CC-BY-4.0"
 RESULT_SOURCE_URL = "https://github.com/carla-simulator/carla"
+CUT_CODES = ("tool_timeout", "interrupted")
 
 
 @dataclass(frozen=True, slots=True)
@@ -133,7 +134,33 @@ def up(
         "bundle_path": bundle.resolve().as_posix(),
         "bundle_sha256": digest,
     }
-    return apply_where_there_is_capacity(context, variables, zones, report_attempt)
+    try:
+        return apply_where_there_is_capacity(context, variables, zones, report_attempt)
+    except KeyboardInterrupt:
+        raise explained(context, CloudError("interrupted", "up was interrupted")) from None
+    except CloudError as error:
+        raise explained(context, error) from error
+
+
+def explained(context: CloudContext, error: CloudError) -> CloudError:
+    if error.code in CUT_CODES:
+        advice = (
+            "Before anything else, check that no terraform process is still running, as in "
+            "docs/operacao/carla-na-aws.md. Then run argos cloud leftovers."
+        )
+    else:
+        advice = "To clean up, run argos cloud down and then argos cloud leftovers."
+    return CloudError(error.code, f"{error.message}\n{what_was_left(context)}\n{advice}")
+
+
+def what_was_left(context: CloudContext) -> str:
+    try:
+        remaining = [resource for resource in leftovers(context) if not resource.expected]
+    except CloudError as error:
+        return f"Could not check what was left: {error.message}"
+    if not remaining:
+        return "Nothing was left behind."
+    return "Left behind: " + ", ".join(f"{resource.kind} {resource.name}" for resource in remaining) + "."
 
 
 def candidate_zones(context: CloudContext) -> tuple[str, ...]:
