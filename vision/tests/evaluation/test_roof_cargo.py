@@ -17,12 +17,16 @@ class FakeScorer:
     def __init__(self, wrong: int = 0) -> None:
         self.wrong = wrong
         self.asked: list[tuple[list[str], list[str]]] = []
+        self.scales: list[Sequence[float] | None] = []
 
     def versions(self) -> Mapping[str, str]:
         return {"model": "fake"}
 
-    def score(self, images: Sequence[Path], texts: Sequence[str]) -> Sequence[Sequence[float]]:
+    def score(
+        self, images: Sequence[Path], texts: Sequence[str], scales: Sequence[float] | None = None
+    ) -> Sequence[Sequence[float]]:
         self.asked.append(([image.name for image in images], list(texts)))
+        self.scales.append(scales)
         scores: list[list[float]] = []
         for position, image in enumerate(images):
             has_box = image.name.startswith("box")
@@ -139,3 +143,58 @@ def test_the_program_fails_with_the_reason_when_the_sample_is_refused(
 
     assert code == 1
     assert "100 crops" in capsys.readouterr().err
+
+
+def test_excluded_pairs_leave_the_sample_and_the_comparison_keeps_all_crops(tmp_path: Path) -> None:
+    crops = write_crops(tmp_path / "crops")
+
+    path = run_roof_cargo(FakeScorer(), crops, tmp_path / "out", [3, 4], "the empty shot had no vehicle")
+    measure = report_of(path)["measure"]
+
+    assert measure["crops"] == 96
+    assert measure["crops_with_box"] == 48
+    assert measure["excluded_pairs"] == [3, 4]
+    assert measure["exclusion_reason"] == "the empty shot had no vehicle"
+    assert measure["comparison_all_crops"]["crops"] == 100
+
+
+@pytest.mark.parametrize(("wrong", "passed"), [(16, True), (17, False)])
+def test_the_criterion_is_85_percent_of_the_crops_that_were_kept(tmp_path: Path, wrong: int, passed: bool) -> None:
+    crops = write_crops(tmp_path / "crops")
+
+    report = report_of(run_roof_cargo(FakeScorer(wrong), crops, tmp_path / "out", [3, 4], "defective shots"))
+
+    assert report["passed"] is passed
+
+
+def test_excluded_pairs_need_a_reason(tmp_path: Path) -> None:
+    crops = write_crops(tmp_path / "crops")
+
+    with pytest.raises(SampleError, match="reason"):
+        run_roof_cargo(FakeScorer(), crops, tmp_path / "out", [3], "  ")
+
+
+def test_an_excluded_pair_that_is_not_in_the_sample_is_refused(tmp_path: Path) -> None:
+    crops = write_crops(tmp_path / "crops")
+
+    with pytest.raises(SampleError, match="99"):
+        run_roof_cargo(FakeScorer(), crops, tmp_path / "out", [99], "defective shots")
+
+
+def test_the_extra_measure_scales_each_vehicle_down_to_96_pixels(tmp_path: Path) -> None:
+    scorer = FakeScorer()
+    crops = write_crops(tmp_path / "crops", width=240)
+
+    measure = report_of(run_roof_cargo(scorer, crops, tmp_path / "out"))["measure"]
+
+    assert scorer.scales[0] is None
+    assert scorer.scales[1] == [0.4] * 100
+    assert measure["extra_reduced_to_minimum_width"]["crops"] == 100
+
+
+def test_a_vehicle_already_at_the_minimum_width_is_not_scaled_up(tmp_path: Path) -> None:
+    scorer = FakeScorer()
+
+    run_roof_cargo(scorer, write_crops(tmp_path / "crops", width=96), tmp_path / "out")
+
+    assert scorer.scales[1] == [1.0] * 100

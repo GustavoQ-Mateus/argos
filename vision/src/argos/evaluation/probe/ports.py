@@ -62,7 +62,9 @@ class BuildInfo:
 class ImageTextScorer(Protocol):
     def versions(self) -> Mapping[str, str]: ...
 
-    def score(self, images: Sequence[Path], texts: Sequence[str]) -> Sequence[Sequence[float]]: ...
+    def score(
+        self, images: Sequence[Path], texts: Sequence[str], scales: Sequence[float] | None = None
+    ) -> Sequence[Sequence[float]]: ...
 
 
 class FrameSink(Protocol):

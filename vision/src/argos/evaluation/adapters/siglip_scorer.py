@@ -6,12 +6,19 @@ from typing import Self
 import torch
 import transformers
 from transformers import AutoModel, AutoProcessor
-from transformers.image_utils import load_image
+from transformers.image_utils import LoadedImage, load_image
 
 from argos.evaluation.adapters.model_files import SIGLIP2_BASE_256, fetch_model
 
 TEXT_LENGTH = 64
 BATCH_SIZE = 16
+
+
+def scaled(image: LoadedImage, factor: float) -> LoadedImage:
+    if factor >= 1.0:
+        return image
+    width, height = image.size
+    return image.resize((max(1, round(width * factor)), max(1, round(height * factor))))
 
 
 class SiglipScorer:
@@ -42,12 +49,16 @@ class SiglipScorer:
             "weights_sha256": SIGLIP2_BASE_256.hashes["model.safetensors"],
         }
 
-    def score(self, images: Sequence[Path], texts: Sequence[str]) -> Sequence[Sequence[float]]:
+    def score(
+        self, images: Sequence[Path], texts: Sequence[str], scales: Sequence[float] | None = None
+    ) -> Sequence[Sequence[float]]:
+        factors = scales if scales is not None else [1.0] * len(images)
         scores: list[list[float]] = []
         for start in range(0, len(images), BATCH_SIZE):
+            batch = zip(images[start : start + BATCH_SIZE], factors[start : start + BATCH_SIZE], strict=True)
             inputs = self._processor(
                 text=list(texts),
-                images=[load_image(str(image)) for image in images[start : start + BATCH_SIZE]],
+                images=[scaled(load_image(str(image)), factor) for image, factor in batch],
                 padding="max_length",
                 max_length=TEXT_LENGTH,
                 truncation=True,

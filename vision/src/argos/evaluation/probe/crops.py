@@ -30,6 +30,13 @@ def read_crops(folder: Path) -> Sequence[Crop]:
     return crops
 
 
+def pair_number(file: str) -> int:
+    try:
+        return int(Path(file).stem.rsplit("-", 1)[1])
+    except (IndexError, ValueError) as error:
+        raise SampleError(f"crop {file!r} has no pair number in its name") from error
+
+
 def to_crop(entry: Any) -> Crop:
     file, has_box, width = entry["file"], entry["has_box"], entry["vehicle_width_px"]
     if not isinstance(file, str) or not isinstance(has_box, bool) or not isinstance(width, int):
