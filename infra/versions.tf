@@ -14,6 +14,7 @@ terraform {
 provider "aws" {
   region              = var.region
   allowed_account_ids = [var.expected_account_id]
+  max_retries         = var.provider_max_retries
 
   default_tags {
     tags = {

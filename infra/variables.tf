@@ -13,6 +13,11 @@ variable "expected_account_id" {
   }
 }
 
+variable "provider_max_retries" {
+  type    = number
+  default = 25
+}
+
 variable "region" {
   type    = string
   default = "us-east-1"

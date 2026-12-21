@@ -6,6 +6,7 @@ from argos.platform.cloud.runner import CommandRunner
 
 INIT_TIMEOUT_SECONDS = 600
 CHANGE_TIMEOUT_SECONDS = 1200
+APPLY_MAXIMUM_ATTEMPTS = 8
 ERROR_TAIL_CHARACTERS = 2000
 
 
@@ -31,7 +32,8 @@ class Terraform:
         self._run("init", ["-reconfigure", "-lockfile=readonly", *settings], INIT_TIMEOUT_SECONDS)
 
     def apply(self, variables: Mapping[str, str]) -> None:
-        values = [argument for name, value in variables.items() for argument in ("-var", f"{name}={value}")]
+        chosen = {**variables, "provider_max_retries": str(APPLY_MAXIMUM_ATTEMPTS)}
+        values = [argument for name, value in chosen.items() for argument in ("-var", f"{name}={value}")]
         self._run("apply", ["-auto-approve", *values], CHANGE_TIMEOUT_SECONDS)
 
     def destroy(self) -> None:

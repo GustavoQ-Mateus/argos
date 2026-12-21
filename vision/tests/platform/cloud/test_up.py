@@ -1,3 +1,5 @@
+import itertools
+import re
 import zipfile
 from pathlib import Path
 
@@ -7,7 +9,9 @@ from tests.platform.cloud.support import ACCOUNT, SESSION_BUCKET, USER_ARN, Fake
 from argos.platform.cloud.bundle import build_bundle
 from argos.platform.cloud.errors import CloudError
 from argos.platform.cloud.pricing import estimate
-from argos.platform.cloud.service import CloudContext, UpOptions, UpPlan, up
+from argos.platform.cloud.service import CloudContext, UpOptions, UpPlan, down, up
+
+INFRA_VARIABLES = Path(__file__).parents[4] / "infra" / "variables.tf"
 
 
 def refuse(plan: UpPlan) -> bool:
@@ -137,3 +141,26 @@ def test_estimate_adds_machine_disk_and_address() -> None:
 
     assert session.hourly_usd == pytest.approx(0.9776 + 0.005 + 150 * 0.08 / 730)
     assert session.total_usd == pytest.approx(session.hourly_usd * 6)
+
+
+def terraform_variables(cloud: FakeCloud, command: str) -> list[dict[str, str]]:
+    calls = [call for call in cloud.calls if call[0] == "terraform" and call[2] == command]
+    return [dict(value.split("=", 1) for name, value in itertools.pairwise(call) if name == "-var") for call in calls]
+
+
+def test_up_gives_up_early_on_a_refused_machine_and_down_keeps_the_provider_default(
+    cloud: FakeCloud, context: CloudContext
+) -> None:
+    up(context, UpOptions(), accept)
+    down(context, True, lambda problems: True)
+
+    assert terraform_variables(cloud, "apply")[0]["provider_max_retries"] == "8"
+    assert "provider_max_retries" not in terraform_variables(cloud, "destroy")[0]
+
+
+def test_every_variable_given_to_terraform_is_declared(cloud: FakeCloud, context: CloudContext) -> None:
+    declared = set(re.findall(r'^variable "(\w+)"', INFRA_VARIABLES.read_text(encoding="utf-8"), re.MULTILINE))
+
+    up(context, UpOptions(), accept)
+
+    assert set(terraform_variables(cloud, "apply")[0]) <= declared
