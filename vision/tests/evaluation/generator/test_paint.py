@@ -24,14 +24,19 @@ def test_gray_and_silver_use_the_values_the_author_chose_from_the_photographs() 
     assert (PAINTS[Color.GRAY], PAINTS[Color.SILVER]) == ((125, 125, 125), (200, 205, 215))
 
 
+def test_brown_replaces_yellow_in_the_palette_with_the_value_the_author_chose() -> None:
+    assert PAINTS[Color.BROWN] == (150, 85, 35)
+    assert Color.YELLOW not in PAINTS
+
+
 def test_only_the_new_colors_are_photographed_and_none_of_them_is_in_the_palette() -> None:
     candidates = calibration_candidates()
 
-    assert Counter(item.color for item in candidates) == {Color.ORANGE: 3, Color.BROWN: 2, Color.WHITE: 1}
+    assert Counter(item.color for item in candidates) == {Color.ORANGE: 3, Color.WHITE: 1}
     assert [item.rgb for item in candidates if item.color == Color.WHITE] == [(255, 255, 255)]
     assert not {item.rgb for item in candidates} & set(PAINTS.values())
     assert len({item.rgb for item in candidates}) == len(candidates)
-    assert not {Color.ORANGE, Color.BROWN} & set(PAINTS)
+    assert Color.ORANGE not in PAINTS
 
 
 def test_only_vehicle_pixels_that_change_with_the_paint_are_bodywork() -> None:

@@ -11,7 +11,7 @@ PAINTS: dict[Color, tuple[int, int, int]] = {
     Color.RED: (170, 15, 15),
     Color.BLUE: (15, 45, 150),
     Color.GREEN: (20, 110, 40),
-    Color.YELLOW: (230, 190, 10),
+    Color.BROWN: (150, 85, 35),
 }
 
 

@@ -12,7 +12,6 @@ Mask = npt.NDArray[np.bool_]
 REFERENCE_PAINTS: tuple[Rgb, Rgb] = ((255, 0, 255), (0, 255, 0))
 CANDIDATE_PAINTS: dict[Color, tuple[Rgb, ...]] = {
     Color.ORANGE: ((255, 90, 0), (255, 120, 0), (255, 150, 0)),
-    Color.BROWN: ((110, 55, 15), (150, 85, 35)),
     Color.WHITE: ((255, 255, 255),),
 }
 MINIMUM_PAINT_DIFFERENCE = 80

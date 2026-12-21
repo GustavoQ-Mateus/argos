@@ -12,7 +12,7 @@ from argos.evaluation.domain.views import SAMPLE_VARIANTS
 
 DEFINITIONS = sorted((Path(__file__).resolve().parents[3] / "scenarios").glob("*.json"))
 SEED_STEP_AFTER_A_REJECTED_GENERATION = 10_000
-PLANS_DIGEST = "54a4197de5a126c748010a9b37d997353b5f11b24354cb0751231164c30bb205"
+PLANS_DIGEST = "7fe0651cf4b6509b9cbfaf238b6b83ec7b39e1db9f6c58b19e5d510490f01cfc"
 
 
 def document(**changes: object) -> dict[str, object]:
@@ -87,6 +87,12 @@ def test_the_file_name_is_the_scenario_id(tmp_path: Path) -> None:
 
     with pytest.raises(ScenarioError, match="names must match"):
         load_definition(path)
+
+
+def test_no_plan_paints_a_vehicle_yellow() -> None:
+    plans = [plan_scenario(load_definition(path)) for path in DEFINITIONS]
+
+    assert "yellow" not in json.dumps([asdict(plan) for plan in plans], default=str)
 
 
 def test_no_change_to_the_generator_redraws_a_scenario_that_is_already_defined() -> None:
