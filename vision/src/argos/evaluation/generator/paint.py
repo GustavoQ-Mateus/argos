@@ -31,6 +31,7 @@ PAINT_PLAN_FRAMES_PER_SECOND = 10
 PAINT_MODELS = ("vehicle.nissan.patrol", "vehicle.kia.niro")
 PAINT_WEATHERS = (Weather.SUNNY, Weather.CLOUDY)
 MINIMUM_BODYWORK_PIXELS = 500
+ROAD_TAG = 1
 CROP_MARGIN_PIXELS = 20
 
 
@@ -61,10 +62,16 @@ def file_name(weather: Weather, model: str, candidate: PaintCandidate) -> str:
     return f"{weather}-{model.rsplit('.', 1)[-1]}-{candidate.color}-{red}-{green}-{blue}.png"
 
 
+def road_median(picture: Picture, shot: Shot) -> list[int]:
+    road = picture[shot.sensors.tags == ROAD_TAG]
+    return [round(float(value)) for value in np.median(road, axis=0)]
+
+
 def measure_candidate(
     recording: Recording, weather: Weather, model: str, candidate: PaintCandidate, bodywork: Mask, folder: Path
 ) -> Mapping[str, object]:
-    picture = picture_of(recording.portrait(model, candidate.rgb), recording.camera)
+    shot = recording.portrait(model, candidate.rgb)
+    picture = picture_of(shot, recording.camera)
     name = file_name(weather, model, candidate)
     save_crop(picture, bodywork, folder / name)
     return {
@@ -74,6 +81,7 @@ def measure_candidate(
         "rgb": list(candidate.rgb),
         "current": candidate.current,
         "file": name,
+        "road_median": road_median(picture, shot),
     } | asdict(measured_paint(picture, bodywork))
 
 

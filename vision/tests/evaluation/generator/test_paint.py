@@ -72,6 +72,7 @@ def test_the_calibration_photographs_both_suvs_in_every_candidate_under_both_wea
     for item in measurements:
         assert item["median"] == item["rgb"]
         assert item["pixels"] == PAINTED_PIXELS
+        assert item["road_median"] == [0, 0, 0]
         assert (tmp_path / "paint" / item["file"]).is_file()
     assert [view.profile for view in simulator.views] == ["AutomotiveHDRClean", "AutomotiveHDRClean"]
 

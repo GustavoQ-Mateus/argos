@@ -18,7 +18,7 @@ status=ok
 pull_seconds=0
 
 publish() {
-  find "$1" -type f -not -path "$1/scenarios/*" -not -path "$1/samples/*" -printf '%P\n' | while read -r file; do
+  find "$1" -type f -not -path "$1/scenarios/*" -not -path "$1/samples/*" -not -path "$1/paint/*" -printf '%P\n' | while read -r file; do
     /usr/local/sbin/argos-upload "$1/$file" "$2/$file" || echo "upload failed: $2/$file"
   done
 }
