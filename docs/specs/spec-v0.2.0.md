@@ -3,7 +3,7 @@
 Status: Aprovada
 Classificação: Post, idealização
 Data: 2026-12-17
-Revisada em: 2026-12-18, pela ADR 0012, 2026-12-19, pelo papel de acesso à AWS e pela política mínima da máquina, 2026-12-20, pelas ADRs 0013 e 0014, e 2026-12-21, pelo cenário de divulgação e pelas decisões do plano da parte 2, todas sem código escrito na parte afetada. Também em 2026-12-21, com o gerador já escrito, pelo semáforo no cenário de divulgação e pelos tons de cinza e prata
+Revisada em: 2026-12-18, pela ADR 0012, 2026-12-19, pelo papel de acesso à AWS e pela política mínima da máquina, 2026-12-20, pelas ADRs 0013 e 0014, e 2026-12-21, pelo cenário de divulgação e pelas decisões do plano da parte 2, todas sem código escrito na parte afetada. Também em 2026-12-21, com o gerador já escrito, pelo semáforo no cenário de divulgação, pelos tons de cinza e prata e pelo marrom no lugar do amarelo
 Branch: `feature/primeiro-veiculo`
 Depende de: spec 0.1.0 entregue e cota de GPU liberada na AWS
 
@@ -257,3 +257,5 @@ Gasto estimado da parte 1: cerca de US$ 4,62. O valor real entra quando o consol
 ### 2026-12-21, decisões do autor depois das amostras
 - O cenário de divulgação mostra o procurado parado no semáforo. A segunda opção é o ponto de rua da amostra `b` da sessão de conferência.
 - A pintura cinza passa a (125, 125, 125) e a prata a (200, 205, 215). Nas fotos de calibração, o cinza anterior ficava perto do preto. Com os novos valores, preto, cinza, prata e branco ficam mais separados. A troca vem antes da fixação do conjunto de avaliação.
+- O amarelo sai da pintura dos veículos. Nas fotos de calibração, ele ficava bege ou verde-limão claro. Cada veículo amarelo passa a marrom (150, 85, 35), na mesma posição, e os outros veículos dos planos não mudam. O laranja também foi fotografado e ficou cor de tijolo, perto do vermelho, por isso não entrou. A troca vem antes da fixação do conjunto de avaliação.
+- A parada A fica com as amostras `a`, `b`, `d` e `e`. A amostra `c` foi recusada porque, no único cruzamento que serviria, galhos e um poste tapam o carro ou o semáforo em todos os ângulos.
