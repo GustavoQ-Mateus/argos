@@ -17,7 +17,7 @@ folder="$WORK/results/scenarios/$item"
 [ "$item" = "paint" ] && folder="$WORK/results/paint"
 mkdir -p "$folder"
 echo video > "$folder/video.webm"
-[ "$item" = "$FAILING_ITEM" ] && exit 1
+[ "$item" = "$FAILING_ITEM" ] && exit "$FAILING_CODE"
 [ "$item" = "$HANGING_ITEM" ] && exec sleep 30
 echo '{}' > "$folder/report.json"
 """
@@ -55,6 +55,7 @@ def run_bash(script: str, work: Path, environment: dict[str, str]) -> subprocess
         "ARGOS_UPLOAD": (binaries / "upload").as_posix(),
         "HANGING_ITEM": "none",
         "FAILING_ITEM": "none",
+        "FAILING_CODE": "1",
         "FAILING_UPLOAD": "nothing",
         **environment,
     }
@@ -150,6 +151,13 @@ def test_an_item_that_fails_restarts_the_simulator_and_the_next_ones_still_run(t
     assert restarts(tmp_path) == 1
     assert "results/scenarios/val01/video.webm" in uploads(tmp_path)
     assert "results/scenarios/val02/report.json" in uploads(tmp_path)
+    assert (tmp_path / "status.txt").read_text().strip() == "status=failed"
+
+
+def test_a_rejected_item_marks_the_session_but_leaves_the_simulator_running(tmp_path: Path) -> None:
+    run_bash(HARNESS, tmp_path, {"ITEMS": "val01,val02", "FAILING_ITEM": "val01", "FAILING_CODE": "2"})
+
+    assert not (tmp_path / "docker.txt").exists() or restarts(tmp_path) == 0
     assert (tmp_path / "status.txt").read_text().strip() == "status=failed"
 
 

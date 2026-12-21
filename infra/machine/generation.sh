@@ -5,6 +5,7 @@ GENERATION_LIMIT_SAMPLES_MINUTES=20
 GENERATION_LIMIT_SCENARIO_MINUTES=25
 GENERATION_LIMIT_SHOWCASE_MINUTES=40
 GENERATION_LIMIT_PAINT_MINUTES=10
+EXIT_CODE_REJECTED=2
 UPLOAD="${ARGOS_UPLOAD:-/usr/local/sbin/argos-upload}"
 
 is_probe() {
@@ -83,8 +84,12 @@ run_items() {
       continue
     fi
     local started=$SECONDS
-    if ! generate_item "$item" >"$logs/$item.log" 2>&1; then
+    local code=0
+    generate_item "$item" >"$logs/$item.log" 2>&1 || code=$?
+    if [ "$code" -ne 0 ]; then
       status=failed
+    fi
+    if [ "$code" -ne 0 ] && [ "$code" -ne "$EXIT_CODE_REJECTED" ]; then
       docker restart carla >>"$logs/$item.log" 2>&1
     fi
     echo "item $item ran for $((SECONDS - started)) seconds" >>"$logs/$item.log"

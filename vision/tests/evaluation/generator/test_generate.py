@@ -242,7 +242,7 @@ def test_a_sample_whose_target_is_never_annotated_still_leaves_the_picture_and_t
     code = run.main(arguments, lambda host: FakeSimulator(hidden=targets), lambda ffmpeg: FakeVideo)
 
     samples = tmp_path / "samples"
-    assert code == 1
+    assert code == 2
     report = read(samples / "sample-a.json")
     assert report["passed"] is False
     assert report["file"] == "sample-a.png"
@@ -344,3 +344,11 @@ def test_the_report_lists_the_frames_measured_against_the_vehicle_alone(tmp_path
 
     assert report["frames_measured_alone"] == []
     assert "hidden_vehicles" in report["seconds_by_step"]
+
+
+def test_the_entry_point_tells_a_rejected_scenario_apart_from_a_crash(tmp_path: Path) -> None:
+    arguments = ["--run", "val01", "--host", "x", "--definitions", str(DEFINITIONS), "--output", str(tmp_path)]
+
+    code = run.main(arguments, lambda host: FakeSimulator(floating_cargo=True), lambda ffmpeg: FakeVideo)
+
+    assert code == 2

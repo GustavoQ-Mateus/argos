@@ -1,6 +1,6 @@
 import argparse
 import sys
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 
 from argos.evaluation.domain.scenario import load_definition
@@ -15,6 +15,7 @@ CARLA_PORT = 2000
 CONNECT_DEADLINE_SECONDS = 900
 SAMPLES_RUN = "samples"
 PAINT_RUN = "paint"
+REJECTED_EXIT_CODE = 2
 
 
 def parse(arguments: Sequence[str]) -> argparse.Namespace:
@@ -52,6 +53,13 @@ def keep_code(code: int) -> int:
     return code
 
 
+def exit_code(reports: Sequence[Mapping[str, object]]) -> int:
+    if all(report["passed"] for report in reports):
+        return 0
+    broke = any(report.get("error") or report.get("errors") for report in reports)
+    return 1 if broke else REJECTED_EXIT_CODE
+
+
 def main(
     arguments: Sequence[str],
     connector: Callable[[str], Simulator] = connect,
@@ -70,7 +78,7 @@ def main(
         reports = [generate_scenario(definition, connector(options.host), open_video, options.output)]
     for report in reports:
         print(f"{options.run}: passed {report['passed']} {report.get('problems', '')}", flush=True)
-    return finish(0 if all(report["passed"] for report in reports) else 1)
+    return finish(exit_code(reports))
 
 
 if __name__ == "__main__":
