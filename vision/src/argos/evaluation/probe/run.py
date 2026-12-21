@@ -1,7 +1,9 @@
 import argparse
+import os
 import sys
 from collections.abc import Callable, Sequence
 from pathlib import Path
+from typing import NoReturn
 
 from argos.evaluation.probe.appearance_trials import run_appearance, run_plates
 from argos.evaluation.probe.context import ProbeContext
@@ -76,5 +78,11 @@ def main(
     return 0
 
 
+def exit_without_teardown(code: int) -> NoReturn:
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(code)
+
+
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    exit_without_teardown(main(sys.argv[1:]))
