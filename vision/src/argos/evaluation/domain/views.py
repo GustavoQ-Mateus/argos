@@ -45,7 +45,7 @@ SAMPLE_VARIANTS = (
         3032,
         Weather.SUNNY,
         "static.prop.travelcase",
-        View("LegacyCCD", Viewpoint(3.5, 5.0, 12.0, 60.0), 0),
+        View("LegacyCCD", Viewpoint(3.5, 6.0, 9.0, 40.0), 0),
         traffic=True,
     ),
     SampleVariant(
@@ -53,25 +53,25 @@ SAMPLE_VARIANTS = (
         3018,
         Weather.SUNNY,
         "static.prop.guitarcase",
-        View("Cinematic", Viewpoint(4.5, 6.0, 14.0, 60.0), 1, Sun(18.0, 90.0)),
+        View("Cinematic", Viewpoint(4.5, 8.0, 14.0, 40.0), 1, Sun(18.0, 90.0)),
     ),
     SampleVariant(
         "c",
         3011,
         Weather.CLOUDY,
         "static.prop.briefcase",
-        View("AutomotiveHDRClean", Viewpoint(3.0, 4.5, 10.0, 55.0), 2),
+        View("AutomotiveHDRClean", Viewpoint(3.0, 6.5, 13.0, 45.0), 2),
     ),
     SampleVariant(
         "d",
         3032,
         Weather.SUNNY,
         "static.prop.travelcase",
-        View("GoPro", Viewpoint(5.0, 6.0, 16.0, 60.0), 3, Sun(25.0, 225.0)),
+        View("GoPro", Viewpoint(5.0, 7.0, 13.0, 40.0), 3, Sun(25.0, 225.0)),
         traffic=True,
     ),
     SampleVariant(
-        "e", 3063, Weather.SUNNY, "static.prop.briefcase", View("Dashcam", Viewpoint(2.5, 5.0, 11.0, 65.0), 4)
+        "e", 3063, Weather.SUNNY, "static.prop.briefcase", View("Dashcam", Viewpoint(2.5, 7.0, 11.0, 55.0), 4)
     ),
 )
 
