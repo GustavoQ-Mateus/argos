@@ -6,7 +6,7 @@ import pytest
 
 MACHINE = Path(__file__).resolve().parents[4] / "infra" / "machine"
 BASH = shutil.which("bash")
-SESSION_MAX_MINUTES = 60
+SESSION_MAX_MINUTES = 105
 PREPARATION_MINUTES = 10
 FAKE_DOCKER = """#!/bin/bash
 [ "$1" = "run" ] || { echo "$*" >> "$WORK/docker.txt"; exit 0; }
@@ -88,18 +88,18 @@ def test_the_log_of_each_item_says_how_long_it_ran_and_was_published(tmp_path: P
     assert "item val01 ran and was published in " in log
 
 
-def test_the_limits_of_the_first_generation_session_fit_with_the_preparation(tmp_path: Path) -> None:
+def test_the_limits_of_the_session_that_records_the_samples_fit_with_the_preparation(tmp_path: Path) -> None:
     script = """
 . "$MACHINE/probes.sh"
 . "$MACHINE/generation.sh"
-for item in val01 samples paint; do generation_limit_seconds "$item"; done
+for item in val01 val03 samples paint; do generation_limit_seconds "$item"; done
 """
 
     result = run_bash(script, tmp_path, {})
 
     seconds = [int(line) for line in result.stdout.split()]
-    assert seconds == [1500, 1200, 600]
-    assert sum(seconds[:2]) / 60 <= SESSION_MAX_MINUTES - PREPARATION_MINUTES
+    assert seconds == [1500, 1500, 1800, 600]
+    assert sum(seconds) / 60 <= SESSION_MAX_MINUTES - PREPARATION_MINUTES
 
 
 def test_a_session_cut_during_the_second_item_has_already_published_the_first(tmp_path: Path) -> None:

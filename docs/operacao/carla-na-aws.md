@@ -180,7 +180,7 @@ terraform -chdir=infra force-unlock <id-da-trava>
 O `--run` também aceita `samples`, que são as amostras do vídeo de divulgação, `paint`, que é a calibração de cor, e o nome de um cenário de `vision/scenarios/`, como `val01`. A partir de `vision/`:
 
 ```powershell
-uv run argos cloud up --run val01,samples --max-minutes 60 --idle-minutes 10
+uv run argos cloud up --run val01,samples --max-minutes 75 --idle-minutes 10
 uv run argos cloud fetch
 uv run argos cloud down
 uv run argos cloud leftovers
@@ -192,7 +192,7 @@ Os itens rodam na ordem escrita. Cada um é enviado ao bucket assim que termina,
 
 | Item | Limite de tempo | Onde fica depois do `fetch` |
 |---|---|---|
-| `samples` | 20 minutos | `data/carla-probe/<sessão>/results/samples/` |
+| `samples` | 30 minutos | `data/carla-probe/<sessão>/results/samples/` |
 | `paint` | 10 minutos | `data/carla-probe/<sessão>/results/paint/` |
 | Cenário de validação ou de avaliação | 25 minutos | `data/scenarios/<id>/` |
 | Cenário de divulgação | 40 minutos | `data/scenarios/<id>/` |
