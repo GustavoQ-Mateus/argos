@@ -1,14 +1,18 @@
+import hashlib
 import json
 from collections import Counter
+from dataclasses import asdict
 from pathlib import Path
 
 import pytest
 
+from argos.evaluation.domain.planner import plan_scenario
 from argos.evaluation.domain.scenario import ScenarioError, Usage, Weather, load_definition
 from argos.evaluation.domain.views import SAMPLE_VARIANTS
 
 DEFINITIONS = sorted((Path(__file__).resolve().parents[3] / "scenarios").glob("*.json"))
 SEED_STEP_AFTER_A_REJECTED_GENERATION = 10_000
+PLANS_DIGEST = "54a4197de5a126c748010a9b37d997353b5f11b24354cb0751231164c30bb205"
 
 
 def document(**changes: object) -> dict[str, object]:
@@ -83,3 +87,12 @@ def test_the_file_name_is_the_scenario_id(tmp_path: Path) -> None:
 
     with pytest.raises(ScenarioError, match="names must match"):
         load_definition(path)
+
+
+def test_no_change_to_the_generator_redraws_a_scenario_that_is_already_defined() -> None:
+    digest = hashlib.sha256()
+    for path in DEFINITIONS:
+        plan = plan_scenario(load_definition(path))
+        digest.update(json.dumps(asdict(plan), default=str, sort_keys=True).encode())
+
+    assert digest.hexdigest() == PLANS_DIGEST
