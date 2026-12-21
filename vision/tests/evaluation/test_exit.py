@@ -6,7 +6,7 @@ EXIT_CODE = 3
 HANGING_THREAD = (
     "import threading, time\n"
     "threading.Thread(target=time.sleep, args=(120,)).start()\n"
-    "from argos.evaluation.probe.run import exit_without_teardown\n"
+    "from argos.evaluation.process_exit import exit_without_teardown\n"
     "print('report written', flush=True)\n"
     f"exit_without_teardown({EXIT_CODE})\n"
 )
@@ -55,7 +55,7 @@ BLOCKING_DESTRUCTOR = (
     "import sys, time\n"
     f"sys.path.insert(0, {str(VISION_FOLDER)!r})\n"
     "from tests.evaluation.support import FakeSimulator\n"
-    "from argos.evaluation.probe.run import main, exit_without_teardown\n"
+    "from argos.evaluation.probe.run import main\nfrom argos.evaluation.process_exit import exit_without_teardown\n"
     "class SlowToDestroy(FakeSimulator):\n"
     "    def __del__(self):\n"
     "        time.sleep(120)\n"

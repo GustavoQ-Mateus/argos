@@ -1,13 +1,9 @@
-import struct
-import zlib
-
+from argos.evaluation.domain.png import BYTES_PER_RGB_PIXEL, encode_png
 from argos.evaluation.probe.geometry import PixelBox
 
-SIGNATURE = b"\x89PNG\r\n\x1a\n"
+__all__ = ["changed_share", "crop_to_rgb", "encode_png"]
+
 BYTES_PER_BGRA_PIXEL = 4
-BYTES_PER_RGB_PIXEL = 3
-COLOR_TYPE_RGB = 2
-BIT_DEPTH = 8
 PIXEL_TOLERANCE_LEVELS = 16
 
 
@@ -22,18 +18,6 @@ def crop_to_rgb(bgra: bytes, frame_width: int, box: PixelBox) -> bytes:
         converted[2::3] = source[0::4]
         rows.append(bytes(converted))
     return b"".join(rows)
-
-
-def encode_png(rgb: bytes, width: int, height: int) -> bytes:
-    stride = width * BYTES_PER_RGB_PIXEL
-    scanlines = b"".join(b"\x00" + rgb[row * stride : (row + 1) * stride] for row in range(height))
-    header = struct.pack(">IIBBBBB", width, height, BIT_DEPTH, COLOR_TYPE_RGB, 0, 0, 0)
-    return SIGNATURE + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(scanlines)) + chunk(b"IEND", b"")
-
-
-def chunk(kind: bytes, data: bytes) -> bytes:
-    checksum = zlib.crc32(kind + data)
-    return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", checksum)
 
 
 def changed_share(first: bytes, second: bytes, tolerance: int = PIXEL_TOLERANCE_LEVELS) -> float:

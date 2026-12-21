@@ -1,7 +1,5 @@
 import argparse
-import os
 import sys
-import traceback
 from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import NoReturn
@@ -15,6 +13,7 @@ from argos.evaluation.probe.repeat import run_repeat
 from argos.evaluation.probe.report import ProbeReport, write_report
 from argos.evaluation.probe.roof_capture import run_roof_capture
 from argos.evaluation.probe.smoke import run_smoke
+from argos.evaluation.process_exit import run_and_exit as run_until_exit
 
 CARLA_PORT = 2000
 CONNECT_DEADLINE_SECONDS = 900
@@ -84,19 +83,8 @@ def main(
     return finish(0)
 
 
-def exit_without_teardown(code: int) -> NoReturn:
-    sys.stdout.flush()
-    sys.stderr.flush()
-    os._exit(code)
-
-
 def run_and_exit(arguments: Sequence[str], entry: Callable[..., int] = main) -> NoReturn:
-    try:
-        code = entry(arguments, finish=exit_without_teardown)
-    except Exception:
-        traceback.print_exc()
-        exit_without_teardown(1)
-    exit_without_teardown(code)
+    run_until_exit(arguments, entry)
 
 
 if __name__ == "__main__":
