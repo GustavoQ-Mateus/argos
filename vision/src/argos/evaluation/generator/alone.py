@@ -79,9 +79,7 @@ def solid_of(solids: Sequence[VehicleSolid], identity: str) -> VehicleSolid:
     return next(vehicle for vehicle in solids if vehicle.identity == identity)
 
 
-def measurements_needed(
-    frames: Sequence[Sequence[VehicleAnnotation]], solids: Sequence[Sequence[VehicleSolid]]
-) -> int:
+def measurements_needed(frames: Sequence[Sequence[VehicleAnnotation]], solids: Sequence[Sequence[VehicleSolid]]) -> int:
     return len(
         {
             pose_of(solid_of(solids[index], item.identity))
