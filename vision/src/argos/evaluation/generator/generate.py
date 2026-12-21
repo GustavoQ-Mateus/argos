@@ -19,25 +19,30 @@ from argos.evaluation.generator.records import (
     scenario_folder,
     write_json,
 )
+from argos.evaluation.generator.stopwatch import Stopwatch
 
 SENSOR_SAMPLE_SHARES = (0.25, 0.5, 0.75)
 
 
 def record_frames(
-    recording: Recording, video: VideoWriter, folder: Path, expected_frames: int
+    recording: Recording, video: VideoWriter, folder: Path, expected_frames: int, watch: Stopwatch
 ) -> tuple[list[Observation], list[tuple[VehicleSolid, ...]]]:
     kept = {int(expected_frames * share) for share in SENSOR_SAMPLE_SHARES}
     frames: list[Observation] = []
     solids: list[tuple[VehicleSolid, ...]] = []
     try:
-        for index, shot in enumerate(recording.shots()):
-            video.write(shot.bgra)
-            frames.append(observe(shot.sensors, recording.camera, shot.vehicles, MINIMUM_WIDTH_PIXELS))
+        for index, shot in enumerate(watch.each("simulator", recording.shots())):
+            with watch.measure("video"):
+                video.write(shot.bgra)
+            with watch.measure("ground_truth"):
+                frames.append(observe(shot.sensors, recording.camera, shot.vehicles, MINIMUM_WIDTH_PIXELS))
             solids.append(shot.vehicles)
             if index in kept:
-                save_sensors(folder / "sensors" / f"frame-{index:04d}.npz", shot)
+                with watch.measure("sensor_samples"):
+                    save_sensors(folder / "sensors" / f"frame-{index:04d}.npz", shot)
     finally:
-        video.finish()
+        with watch.measure("video"):
+            video.finish()
     return frames, solids
 
 
@@ -68,16 +73,19 @@ def generate_scenario(
     plan = plan_scenario(definition)
     view = view_for(definition)
     started = clock()
+    watch = Stopwatch(clock)
     with simulator.record(plan, view) as recording:
+        setup_seconds = round(clock() - started, 1)
         camera = recording.camera
         video = open_video(folder / VIDEO_NAME, camera.width, camera.height, definition.frames_per_second)
         expected = definition.duration_seconds * definition.frames_per_second
-        observations, solids = record_frames(recording, video, folder, expected)
+        observations, solids = record_frames(recording, video, folder, expected, watch)
         frames = [observation.annotations for observation in observations]
         unclaimed = [observation.unclaimed_pixels for observation in observations]
         problems = check_scenario(plan, frames, camera.width, unclaimed)
         write_json(folder / GROUND_TRUTH_NAME, ground_truth_document(plan, camera, observations))
-        visible_share_checks = check_visible_shares(recording, observations, solids)
+        with watch.measure("alone_checks"):
+            visible_share_checks = check_visible_shares(recording, observations, solids)
         report: dict[str, object] = {
             "scenario": definition.id,
             "usage": definition.usage,
@@ -89,6 +97,7 @@ def generate_scenario(
             "frames_with_unclaimed_vehicles": frames_with_unclaimed_vehicles(unclaimed),
             "largest_unclaimed_vehicle_pixels": max(unclaimed, default=0),
             "wall_seconds": round(clock() - started, 1),
+            "seconds_by_step": {"setup": setup_seconds} | watch.seconds,
             **visible_share_checks,
             "view": {"profile": view.profile, "spot_offset": view.spot_offset},
             "recording": dict(recording.details),

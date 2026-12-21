@@ -53,6 +53,7 @@ def annotation_document(item: VehicleAnnotation) -> dict[str, object]:
         "identity": item.identity,
         "box": box_document(item.box),
         "visible_share": round(item.visible_share, 4),
+        "share_counting_only_vehicles": round(item.share_counting_only_vehicles, 4),
         "visible_pixels": item.visible_pixels,
         "cargo_pixels": item.cargo_pixels,
     }

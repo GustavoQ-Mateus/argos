@@ -6,7 +6,15 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from tests.evaluation.generator.fake_simulator import HEIGHT, WIDTH, FakeSimulator, FakeVideo, MachineCrashError
+from tests.evaluation.generator.fake_simulator import (
+    CAR,
+    HEIGHT,
+    POLE,
+    WIDTH,
+    FakeSimulator,
+    FakeVideo,
+    MachineCrashError,
+)
 
 from argos.evaluation.domain.planner import Role, plan_scenario
 from argos.evaluation.domain.scenario import load_definition
@@ -181,15 +189,35 @@ def test_a_sample_that_fails_is_recorded_and_the_others_are_still_captured(tmp_p
     assert read(samples / "sample-a.json")["wall_seconds"] >= 0
 
 
-def test_partly_hidden_vehicles_are_compared_with_the_same_vehicle_alone(tmp_path: Path) -> None:
-    generate_scenario(DEFINITION, FakeSimulator(occluded=True), FakeVideo, tmp_path)
+def test_vehicles_partly_hidden_by_a_vehicle_are_compared_with_the_same_vehicle_alone(tmp_path: Path) -> None:
+    generate_scenario(DEFINITION, FakeSimulator(occluder=CAR), FakeVideo, tmp_path)
 
     checks = read(folder_of(tmp_path) / "report.json")["alone_checks"]
 
     assert len(checks) == 5
     assert len({check["identity"] for check in checks}) == 5
-    assert all(0.7 <= check["estimated_visible_share"] <= 0.8 for check in checks)
+    assert all(0.7 <= check["estimated_share_counting_only_vehicles"] <= 0.8 for check in checks)
     assert all(abs(check["difference"]) <= 0.02 for check in checks)
+
+
+def test_a_vehicle_hidden_only_by_a_pole_is_not_compared_because_the_pole_stays(tmp_path: Path) -> None:
+    generate_scenario(DEFINITION, FakeSimulator(occluder=POLE), FakeVideo, tmp_path)
+
+    report = read(folder_of(tmp_path) / "report.json")
+    truth = read(folder_of(tmp_path) / "ground-truth.json")
+
+    assert report["alone_checks"] == []
+    hidden = truth["frames"][0]["vehicles"][0]
+    assert 0.7 <= hidden["visible_share"] <= 0.8
+    assert hidden["share_counting_only_vehicles"] == 1.0
+
+
+def test_the_report_says_how_long_each_step_took(tmp_path: Path) -> None:
+    generate_scenario(DEFINITION, FakeSimulator(), FakeVideo, tmp_path)
+
+    steps = read(folder_of(tmp_path) / "report.json")["seconds_by_step"]
+
+    assert set(steps) == {"setup", "simulator", "video", "ground_truth", "sensor_samples", "alone_checks"}
 
 
 def test_a_vehicle_without_ground_truth_is_saved_with_its_box_in_every_frame(tmp_path: Path) -> None:

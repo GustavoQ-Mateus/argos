@@ -87,6 +87,7 @@ class VehicleAnnotation:
     visible_pixels: int
     visible_share: float
     cargo_pixels: int
+    share_counting_only_vehicles: float
 
 
 @dataclass(frozen=True, slots=True)
@@ -157,11 +158,13 @@ def cargo_mask(frame: SensorFrame, camera: CameraModel, cargo: OrientedBox | Non
     return mask
 
 
-def hidden_pixels(frame: SensorFrame, camera: CameraModel, body: OrientedBox, own: Mask) -> int:
+def hidden_pixels(frame: SensorFrame, camera: CameraModel, body: OrientedBox, own: Mask) -> Mask:
+    mask = np.zeros(frame.tags.shape, dtype=np.bool_)
     rows, columns = projected_pixels(body, camera)
     entry = body.entry_depths(camera.rays(rows, columns))
     in_front = np.isfinite(entry) & (frame.depth[rows, columns] < entry - OCCLUSION_TOLERANCE_METERS)
-    return int(np.count_nonzero(in_front & ~own[rows, columns]))
+    mask[rows[in_front], columns[in_front]] = True
+    return mask & ~own
 
 
 def unclaimed_vehicles(frame: SensorFrame, labels: npt.NDArray[np.int32], minimum_width: int) -> list[UnclaimedRegion]:
@@ -184,14 +187,21 @@ def unclaimed_vehicles(frame: SensorFrame, labels: npt.NDArray[np.int32], minimu
 def annotations_of(
     frame: SensorFrame, camera: CameraModel, vehicles: Sequence[VehicleSolid], labels: npt.NDArray[np.int32]
 ) -> list[VehicleAnnotation]:
+    cargos = [cargo_mask(frame, camera, vehicle.cargo) for vehicle in vehicles]
+    vehicle_pixels = np.isin(frame.tags, VEHICLE_TAGS)
     annotations: list[VehicleAnnotation] = []
     for index, vehicle in enumerate(vehicles):
         visible = labels == index
         count = int(np.count_nonzero(visible))
         if not count:
             continue
-        cargo = cargo_mask(frame, camera, vehicle.cargo)
-        hidden = hidden_pixels(frame, camera, vehicle.body, visible | cargo)
+        hidden = hidden_pixels(frame, camera, vehicle.body, visible | cargos[index])
+        of_vehicles = vehicle_pixels.copy()
+        for other, cargo in enumerate(cargos):
+            if other != index:
+                of_vehicles |= cargo
+        hidden_count = int(np.count_nonzero(hidden))
+        hidden_by_vehicles = int(np.count_nonzero(hidden & of_vehicles))
         rows, columns = np.nonzero(visible)
         box = BoundingBox(
             int(columns.min()),
@@ -200,7 +210,14 @@ def annotations_of(
             int(rows.max() - rows.min() + 1),
         )
         annotations.append(
-            VehicleAnnotation(vehicle.identity, box, count, count / (count + hidden), int(np.count_nonzero(cargo)))
+            VehicleAnnotation(
+                vehicle.identity,
+                box,
+                count,
+                count / (count + hidden_count),
+                int(np.count_nonzero(cargos[index])),
+                count / (count + hidden_by_vehicles),
+            )
         )
     return annotations
 

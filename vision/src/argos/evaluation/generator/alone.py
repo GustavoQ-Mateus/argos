@@ -18,7 +18,7 @@ class Candidate:
 
 
 def partly_hidden(annotation: VehicleAnnotation) -> bool:
-    in_band = LOWEST_CHECKED_SHARE <= annotation.visible_share <= HIGHEST_CHECKED_SHARE
+    in_band = LOWEST_CHECKED_SHARE <= annotation.share_counting_only_vehicles <= HIGHEST_CHECKED_SHARE
     return in_band and annotation.box.width >= MINIMUM_WIDTH_PIXELS
 
 
@@ -42,12 +42,13 @@ def compare_with_the_vehicle_alone(recording: Recording, candidate: Candidate) -
     frame = recording.alone(candidate.frame_index, candidate.solid.identity)
     alone = annotate(frame, recording.camera, [candidate.solid])
     pixels = alone[0].visible_pixels if alone else 0
-    estimated = candidate.annotation.visible_share
+    estimated = candidate.annotation.share_counting_only_vehicles
     measured = candidate.annotation.visible_pixels / pixels if pixels else None
     return {
         "frame_index": candidate.frame_index,
         "identity": candidate.solid.identity,
-        "estimated_visible_share": round(estimated, 4),
+        "estimated_visible_share": round(candidate.annotation.visible_share, 4),
+        "estimated_share_counting_only_vehicles": round(estimated, 4),
         "measured_visible_share": None if measured is None else round(measured, 4),
         "difference": None if measured is None else round(estimated - measured, 4),
         "pixels": candidate.annotation.visible_pixels,

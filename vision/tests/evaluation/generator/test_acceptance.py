@@ -10,7 +10,7 @@ FRAME_WIDTH = 1920
 
 
 def seen(identity: str, width: int = 100, share: float = 0.9, cargo: int = 0) -> VehicleAnnotation:
-    return VehicleAnnotation(identity, BoundingBox(10, 10, width, 60), 4000, share, cargo)
+    return VehicleAnnotation(identity, BoundingBox(10, 10, width, 60), 4000, share, cargo, share)
 
 
 def good_frames(plan: ScenarioPlan, width: int = 100, frames: int = 20) -> list[list[VehicleAnnotation]]:

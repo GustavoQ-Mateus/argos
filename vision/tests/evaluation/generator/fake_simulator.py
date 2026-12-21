@@ -40,7 +40,7 @@ class FakeRecording:
         crash: Callable[[], None],
         parked_vehicle: bool,
     ) -> None:
-        self.occluded = False
+        self.occluder: int | None = None
         self._parked_vehicle = parked_vehicle
         self.camera = CAMERA
         self.details: Mapping[str, object] = {"spot": plan.spot_choice}
@@ -66,8 +66,7 @@ class FakeRecording:
                 solids.append(self._solid(vehicle))
                 if vehicle.identity not in self._hidden:
                     self._draw(frame, vehicle, turn)
-                if self.occluded and position < FRAMES_IN_VIEW // 2:
-                    paint(frame, slice(140, 220), slice(343, 400), POLE, 900, DISTANCE - 2.0)
+                self._occlude(frame, position)
             yield Shot(picture, frame, tuple(solids))
 
     def alone(self, shot_index: int, identity: str) -> SensorFrame:
@@ -75,7 +74,13 @@ class FakeRecording:
         assert self._plan.vehicles[turn].identity == identity
         frame = self._empty_frame()
         self._draw(frame, self._plan.vehicles[turn], turn)
+        if self.occluder != CAR:
+            self._occlude(frame, shot_index % FRAMES_PER_TURN)
         return frame
+
+    def _occlude(self, frame: SensorFrame, position: int) -> None:
+        if self.occluder is not None and position < FRAMES_IN_VIEW // 2:
+            paint(frame, slice(140, 220), slice(343, 400), self.occluder, 900, DISTANCE - 2.0)
 
     def _empty_frame(self) -> SensorFrame:
         return SensorFrame(
@@ -110,9 +115,9 @@ class FakeSimulator:
         crash: Callable[[], None] = raise_crash,
         parked_vehicle: bool = False,
         broken_profile: str | None = None,
-        occluded: bool = False,
+        occluder: int | None = None,
     ) -> None:
-        self.occluded = occluded
+        self.occluder = occluder
         self.broken_profile = broken_profile
         self.parked_vehicle = parked_vehicle
         self.fail_at = fail_at
@@ -129,7 +134,7 @@ class FakeSimulator:
         if view.profile == self.broken_profile:
             raise MachineCrashError("this camera profile is not there")
         recording = FakeRecording(plan, self.fail_at, self.hidden, self.crash, self.parked_vehicle)
-        recording.occluded = self.occluded
+        recording.occluder = self.occluder
         yield recording
 
 

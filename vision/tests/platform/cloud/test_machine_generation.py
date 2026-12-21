@@ -88,13 +88,13 @@ def test_the_limits_of_the_first_generation_session_fit_with_the_preparation(tmp
     script = """
 . "$MACHINE/probes.sh"
 . "$MACHINE/generation.sh"
-for item in samples val01; do generation_limit_seconds "$item"; done
+for item in val01 samples; do generation_limit_seconds "$item"; done
 """
 
     result = run_bash(script, tmp_path, {})
 
     seconds = [int(line) for line in result.stdout.split()]
-    assert seconds == [1200, 1500]
+    assert seconds == [1500, 1200]
     assert sum(seconds) / 60 <= SESSION_MAX_MINUTES - PREPARATION_MINUTES
 
 
