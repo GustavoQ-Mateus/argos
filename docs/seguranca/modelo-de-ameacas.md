@@ -103,11 +103,11 @@ O risco combina chance e impacto. A coluna "Entra em" diz quando a mitigação p
 ### AWS
 | Id | STRIDE | Ameaça | Risco | Mitigação | Entra em |
 |---|---|---|---|---|---|
-| N-01 | Falsificação | Credencial vazada cria recursos na conta | Alto | Sessão temporária, nenhuma chave no repositório e conta confirmada antes de cada `apply` | 0.2.0 |
-| N-02 | Negação | Máquina esquecida gera custo | Médio | Encerramento em 6 horas ou após 30 minutos parada, e comando que procura sobras. O alerta de orçamento é só um aviso | 0.2.0 |
-| N-03 | Elevação | Programa na máquina usa a permissão dela para mexer na conta | Médio | Acesso só ao bucket do projeto, e serviço de metadados com IMDSv2 | 0.2.0 |
-| N-04 | Adulteração | Alguém acessa o CARLA pela internet | Médio | Nenhuma porta de entrada e acesso pelo Session Manager | 0.2.0 |
-| N-05 | Divulgação | Bucket exposto | Médio | Bloqueio de acesso público, criptografia e só HTTPS. Vídeo real nunca vai para a AWS | 0.2.0 |
+| N-01 | Falsificação | Credencial vazada cria recursos na conta | Alto | Nenhuma chave de longa duração: o perfil `argos` assume o papel `argos-operator` por `role_arn`. O `argos cloud` recusa conta diferente da esperada (`vision/src/argos/platform/cloud/service.py`, teste `test_expected_account.py`) e mascara conta e identificadores em toda saída (`redaction.py`, teste `test_redaction.py`). O `.gitignore` cobre estado, variáveis e plano do Terraform, e o gitleaks roda no commit e no CI | 0.2.0 |
+| N-02 | Negação | Máquina esquecida gera custo | Médio | Temporizadores na máquina: limite de tempo (padrão de 6 horas) e de ociosidade (padrão de 30 minutos), com desligamento de reserva 5 minutos depois do limite (`infra/user_data.sh.tftpl`). Limite de tempo por teste (`infra/machine/probes.sh`, teste `test_machine_probes.py`). `argos cloud leftovers` lista sobras (`test_leftovers.py`) e `down` recusa apagar trabalho não baixado (`test_fetch_and_down.py`). O alerta de orçamento é só um aviso | 0.2.0 |
+| N-03 | Elevação | Programa na máquina usa a permissão dela para mexer na conta | Médio | O papel da máquina só ganha a política mínima do Session Manager e, no bucket da sessão, ler `bundle/` e gravar `results/` e `logs/`. Serviço de metadados só com IMDSv2 e limite de salto 1 (`infra/main.tf`) | 0.2.0 |
+| N-04 | Adulteração | Alguém acessa o CARLA pela internet | Médio | Grupo de segurança sem nenhuma regra de entrada, e acesso só pelo Session Manager (`infra/main.tf`). O CARLA fica numa rede interna do Docker, sem porta publicada | 0.2.0 |
+| N-05 | Divulgação | Bucket exposto | Médio | Bloqueio de acesso público, criptografia, política que nega tráfego sem TLS e expiração por regra de ciclo de vida (`infra/main.tf`). O `fetch` confere o hash de cada arquivo. Vídeo real nunca vai para a AWS | 0.2.0 |
 
 ## O que a etapa 4 traz
 A spec da etapa 4 revisa este documento antes do código. Os temas já conhecidos são:
