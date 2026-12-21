@@ -1,21 +1,21 @@
 # Relatório da spec 0.2.0, parte 1: CARLA e AWS
 
-Situação: em andamento. As sessões 1 (teste de fumaça) e 2 (limite de tempo) rodaram de ponta a ponta na AWS. Os programas dos testes T-01 a T-06 estão escritos e testados com um simulador falso, e ainda não rodaram no CARLA.
+Situação: em andamento. As sessões 1 (teste de fumaça) e 2 (limite de tempo) rodaram de ponta a ponta na AWS. Na sessão 3, só o T-05 publicou relatório e passou. O T-02 não terminou nas duas horas, e o T-01, o T-03, o T-04 e o T-06 não chegaram a rodar. A sessão 4 repete só o que faltou.
 
 ## Testes no CARLA
 | Teste | Medida | Resultado | Passou | Evidência |
 |---|---|---|---|---|
-| T-01 | aguardando sessão na AWS | aguardando sessão na AWS | aguardando sessão na AWS | aguardando sessão na AWS |
-| T-02 | aguardando sessão na AWS | aguardando sessão na AWS | aguardando sessão na AWS | aguardando sessão na AWS |
-| T-03 | aguardando sessão na AWS | aguardando sessão na AWS | aguardando sessão na AWS | aguardando sessão na AWS |
-| T-04 | aguardando sessão na AWS | aguardando sessão na AWS | aguardando sessão na AWS | aguardando sessão na AWS |
-| T-05 | aguardando sessão na AWS | aguardando sessão na AWS | aguardando sessão na AWS | aguardando sessão na AWS |
-| T-06 | aguardando sessão na AWS | aguardando sessão na AWS | aguardando sessão na AWS | aguardando sessão na AWS |
+| T-01 | não rodou na sessão 3 | não rodou na sessão 3 | não rodou na sessão 3 | a sessão 4 |
+| T-02 | não terminou na sessão 3 | sem relatório, causa do atraso não confirmada | não | a sessão 4 |
+| T-03 | não rodou na sessão 3 | não rodou na sessão 3 | não rodou na sessão 3 | a sessão 4 |
+| T-04 | não rodou na sessão 3 | não rodou na sessão 3 | não rodou na sessão 3 | a sessão 4 |
+| T-05 | diferença máxima entre duas execuções com a mesma semente: 0,000 m em 600 quadros, 20 veículos, 30 s, tolerância de 0,10 m, e com outra semente a diferença chega a 246,19 m em todos os quadros | diferença máxima de 0,000 m em 600 quadros | sim | `results/t05/report.json` da sessão 3, com `deterministic_collisions` ligado |
+| T-06 | não rodou na sessão 3 | não rodou na sessão 3 | não rodou na sessão 3 | a sessão 4 |
 
 Situação dos programas:
 - **Teste de fumaça** (`smoke`): passou na sessão 1. Sobe o CARLA sem tela, grava um quadro e lista o catálogo.
 - **T-02, classificação:** escrita e testada. A regra está em `vision/src/argos/evaluation/probe/roof_cargo.py` e o modelo em `vision/src/argos/evaluation/adapters/siglip_scorer.py`. O modelo real passou na RTX 4060 com duas imagens sintéticas, uma vermelha e uma azul, o que confere o carregamento e o pré-processamento, e não diz nada sobre caixas em teto.
-- **T-02, recorte no simulador,** e T-01, T-03, T-04, T-05 e T-06: ainda não escritos.
+- **T-02, recorte no simulador,** T-01, T-03, T-04, T-05 e T-06: escritos e testados contra um simulador falso, e conferidos contra os nomes do cliente real. Só o T-05 rodou no CARLA, e passou.
 
 Para classificar os recortes, depois do `fetch`, a partir de `vision/`:
 
@@ -93,6 +93,43 @@ Comando: `argos cloud up --run none --max-minutes 15 --idle-minutes 60`, rodado 
 
 O `fetch` baixou 3 arquivos e conferiu os hashes, o `down` apagou a sessão e o `leftovers` listou só as quatro peças permanentes, com código 0. O motivo gravado é `max_time`, e não `max`.
 
+## Sessão 3, os testes de verdade
+Comando: `argos cloud up --run t05,t02,t03,t04,t06,t01 --max-minutes 120 --idle-minutes 15`, rodado pelo autor, com o custo de até US$ 2,00 mostrado antes.
+
+| Item | Valor |
+|---|---|
+| Máquina criada | 2026-12-20 21:53:45 UTC |
+| Preparação | cerca de 8 minutos, com 245 s para baixar as imagens |
+| T-05 publicado | 22:01 UTC, passou |
+| T-02 | começou por volta de 22:01 e não publicou relatório até o desligamento |
+| Desligamento por tempo | 23:54:37 UTC, `reason: max_time` em `logs/shutdown.json` |
+| Máquina em `terminated` | `shutting-down` visto às 23:55 UTC e `terminated` às 00:01 UTC |
+| Tempo ligada | cerca de 2 horas e 8 minutos |
+| Custo estimado | cerca de US$ 2,00, pelos US$ 1,00 por hora do `estimate` |
+| Custo real | aguardando o Cost Explorer |
+
+O `fetch` baixou 5 arquivos e conferiu os hashes, o `down` apagou a sessão e o `leftovers` listou só as quatro peças permanentes.
+
+Ambiente gravado em `results/environment.json`: GPU NVIDIA L4, imagens do CARLA e do executor fixadas por hash, e 245 s para baixar as imagens.
+
+**T-05.** Duas execuções com a semente 20260101 dão posições iguais, com 20 veículos, 600 quadros e `deterministic_collisions` ligado. Uma execução com a semente 20260102 difere em todos os 600 quadros, até 246,19 m. O relatório publicado não prova que os veículos andaram. O programa agora grava também `largest_displacement_meters`, o maior deslocamento de um veículo na repetição.
+
+**T-02.** Só chegou o `box-5.png`, de 1,5 MB, que fica fora do git e de `docs/midia/`. Nele aparece o teto de um micro-ônibus branco, coberto em parte por galhos e por um poste, e a caixa não se vê. Não há `crops.json` nem relatório.
+
+**Causa do atraso do T-02: não confirmada.** O `logs/t02.log` não existe, porque os logs só subiam no fim do script, e o desligamento por tempo só enviava `shutdown.json` e `machine.log`. O papel `argos-operator` não tem SSM nem CloudWatch, então a máquina não pôde ser vista por dentro, e isso não foi contornado. Duas hipóteses, nenhuma provada:
+1. O cliente esperou 60 s por tick ou por quadro, e o programa tratou cada falha como veículo pulado, até 150 tentativas, sem parar depois de falhas seguidas.
+2. O teste terminou tarde, e o envio dos cerca de 100 recortes foi cortado pelo desligamento, o que combina com um único recorte ter chegado.
+
+**T-01, T-03, T-04 e T-06** não rodaram, porque cada teste esperava o anterior sem limite de tempo.
+
+**Correções feitas depois da sessão 3:**
+- Cada teste agora tem limite de tempo: 12 minutos por padrão, 20 para o T-02 e 25 para o T-01. Passando do limite, o contêiner é parado, o log registra o estouro e o teste seguinte roda. Os valores ficam em constantes em `infra/machine/probes.sh`, e um teste local simula o estouro.
+- Os logs e os resultados sobem logo depois de cada teste, e o desligamento por tempo tenta enviar a pasta de logs antes de desligar.
+- T-02: para depois de 5 falhas seguidas ou de 15 minutos, grava cada tentativa com a hora, a etapa e a altura da caixa medida, e só fotografa de um ponto onde `cast_ray` não encontra nada entre a câmera e o teto, tentando as cinco direções.
+- T-03 e T-04: o teste de controle com o corpo todo (`body`) não conta mais como item suportado.
+
+Próxima sessão, a decidir pelo autor: `--run t03,t04,t06,t02,t01 --max-minutes 105`, com a soma dos limites em 81 minutos.
+
 ## API do cliente carla 1.0 conferida sem servidor
 O cliente `carla==1.0` (roda do PyPI para Windows, instalada num ambiente descartável fora do repositório) foi inspecionado com `dir()`, sem servidor, antes da sessão 3. A documentação em `carla-ue5.readthedocs.io` não tem página por versão: a página `latest` se declara "CARLA 1.0, Unreal Engine 5.8", e as leituras dela batem com o cliente. A roda inspecionada é a do Windows, e a máquina da AWS usa a do Linux, da mesma versão.
 
@@ -121,9 +158,10 @@ Conferido também sem servidor: o inverso da matriz de uma `Transform` tem 4 por
 |---|---|---|
 | 1, teste de fumaça | cerca de US$ 0,20 | aguardando o Cost Explorer |
 | 2, limite de tempo | cerca de US$ 0,28 | aguardando o Cost Explorer |
-| Total | cerca de US$ 0,48, de um teto de US$ 15 | aguardando o Cost Explorer |
+| 3, T-05 e T-02 | cerca de US$ 2,00 | aguardando o Cost Explorer |
+| Total | cerca de US$ 2,50, de um teto de US$ 15 e de um ponto de parada em US$ 10 | aguardando o Cost Explorer |
 
-O `argos cloud estimate` dá US$ 1,00 por hora para a máquina, o disco de 150 GB e o endereço público. As duas sessões do CA-03 já foram feitas. A próxima roda os testes T-01 a T-06 numa sessão só.
+O `argos cloud estimate` dá US$ 1,00 por hora para a máquina, o disco de 150 GB e o endereço público. As duas sessões do CA-03 já foram feitas. A sessão 4 roda só o que faltou da sessão 3.
 
 ## Decisões tomadas durante a implementação
 | Assunto | Decisão |
