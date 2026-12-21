@@ -3,7 +3,7 @@
 Status: Aprovada
 Classificação: Post, idealização
 Data: 2026-12-17
-Revisada em: 2026-12-18, pela ADR 0012, 2026-12-19, pelo papel de acesso à AWS e pela política mínima da máquina, e 2026-12-20, pelas ADRs 0013 e 0014, todas sem código escrito na parte afetada
+Revisada em: 2026-12-18, pela ADR 0012, 2026-12-19, pelo papel de acesso à AWS e pela política mínima da máquina, 2026-12-20, pelas ADRs 0013 e 0014, e 2026-12-21, pelo cenário de divulgação, todas sem código escrito na parte afetada
 Branch: `feature/primeiro-veiculo`
 Depende de: spec 0.1.0 entregue e cota de GPU liberada na AWS
 
@@ -62,6 +62,25 @@ A definição de cada cenário é um arquivo versionado, e a semente decide o re
 
 O gabarito traz, por quadro, a caixa, a identidade, a parte visível, o modelo, a cor e a carga de cada veículo.
 
+**Cenário de divulgação.** Um cenário a mais, só para o vídeo do post. Ele fica fora da validação e da avaliação e não conta em nenhuma meta.
+
+| Item | Valor |
+|---|---|
+| Câmera | 1, fixa, 1920x1080, 30 quadros por segundo |
+| Duração | De 30 a 60 segundos |
+| Enquadramento | O procurado ocupa pelo menos 25% da largura do quadro no ponto mais próximo |
+| Carga | Caixa ou mala deitada, apoiada no teto |
+| Luz | Dia, sem áreas estouradas ou lavadas |
+| Compressão | VP9 no modo de qualidade, e não no de velocidade |
+
+O trabalho segue esta ordem:
+1. gerar de 3 a 5 quadros de amostra;
+2. o autor aprova o visual;
+3. gravar o vídeo inteiro;
+4. processar e buscar, com os mesmos modelos e limites da avaliação.
+
+Depois da primeira busca, nenhum limite é ajustado para esse vídeo. Se o sistema errar nele, o erro é registrado, e o autor decide o que publicar.
+
 ### 4. Visão, no contexto `vision`
 - Leitura do vídeo pelo FFmpeg LGPL como programa à parte, conforme a ADR 0013, e RF-DETR sem ajuste, OC-SORT e formação de passagens, conforme a ADR 0004.
 - Comparação dos tamanhos Nano, Small e Medium, e do OC-SORT com o ByteTrack, **só nos cenários de validação**. A avaliação usa a combinação escolhida.
@@ -94,7 +113,7 @@ O Buf confere estilo e compatibilidade no CI, e o CI falha se os tipos gerados e
 - Cada execução vai para o MLflow com os campos obrigatórios de geração e de avaliação, e o resumo público entra no repositório em `vision/evaluation-results/`.
 
 ### 8. Divulgação
-- Vídeo curto e GIF em `docs/midia/`, gravados da tela do `argos play`, sem montagem no resultado.
+- Vídeo curto e GIF em `docs/midia/`, gravados da tela do `argos play` sobre o cenário de divulgação, sem montagem no resultado. O README e o post dizem que esse cenário foi feito para demonstração e não entra nos números.
 - READMEs com o que o projeto já faz, os números medidos, como repetir e a origem dos modelos.
 - Vitrine e referências atualizadas.
 
@@ -146,7 +165,7 @@ A velocidade também é comparada com os 80 quadros por segundo do MVP, que é o
 | CA-05 | Depois do `down`, só restam o bucket de estado, o alerta de orçamento, o papel de acesso e a política mínima da máquina, que não têm custo | `argos cloud leftovers` |
 | CA-06 | O gasto total da spec fica em até US$ 15, com estimado e real no changelog | Console de custos |
 | CA-07 | Cada cenário tem vídeo, gabarito e entrada no manifesto, e cumpre a tabela da seção 3 | Teste que lê os 28 cenários |
-| CA-08 | Nenhum cenário aparece na validação e na avaliação, e o conjunto de avaliação foi fixado em commit anterior à primeira medição | Teste e histórico do git |
+| CA-08 | Nenhum cenário aparece em mais de um grupo, entre validação, avaliação e divulgação, e o conjunto de avaliação foi fixado em commit anterior à primeira medição | Teste e histórico do git |
 | CA-09 | A visão não lê o gabarito | Teste de arquitetura e execução com o gabarito ausente |
 | CA-10 | Modelo com hash diferente é recusado | Teste |
 | CA-11 | Frases em português e em inglês viram as mesmas características, e o trecho não reconhecido é informado | Teste com pelo menos 20 frases |
@@ -159,6 +178,7 @@ A velocidade também é comparada com os 80 quadros por segundo do MVP, que é o
 | CA-18 | A gravação de tela publicada mostra o player com o veículo destacado, a confiança e as três comparações, sem placa que pareça real. O player cumpre os requisitos de apresentação da seção 5: janela fixa no formato do vídeo, sem elementos de depuração, fonte legível no celular e contraste sobre qualquer fundo. Nenhum arquivo de vídeo gerado pelo Argos tem marcação gravada nos quadros | Revisão do autor, quadro a quadro, e teste que confere que nenhum comando grava vídeo com marcação |
 | CA-19 | O README tem os quatro avisos, os números com o tamanho da amostra e o caminho do resumo que os comprova | Revisão no PR |
 | CA-20 | A verificação completa passa, e o PR está com todos os checks verdes | Comandos e página do PR |
+| CA-21 | O cenário de divulgação cumpre a tabela da seção 3, o autor aprovou as amostras antes da gravação, e o resultado usa os mesmos modelos e limites da avaliação | Teste, histórico do git e revisão do autor |
 
 **Se uma meta não for atingida**, o resultado é registrado como está, e o autor decide entre corrigir, escrever uma versão nova da spec ou aceitar por escrito. A avaliação não é repetida com limites ajustados sobre ela.
 
