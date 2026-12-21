@@ -144,7 +144,26 @@ Opções do `up`: `--run` com os testes separados por vírgula, ou `none`; `--ma
 
 O `down --delete-unfetched` apaga mesmo perdendo arquivos, depois de listar o que será perdido e pedir nova confirmação. É para quando a máquina falha sem gerar nada.
 
-## Acompanhar a máquina
+## Gerar cenários
+O `--run` também aceita `samples`, que são as amostras do vídeo de divulgação, e o nome de um cenário de `vision/scenarios/`, como `val01`. A partir de `vision/`:
+
+```powershell
+uv run argos cloud up --run samples,val01 --max-minutes 45
+uv run argos cloud fetch
+uv run argos cloud down
+uv run argos cloud leftovers
+```
+
+Os itens rodam na ordem escrita. Cada um é enviado ao bucket assim que termina, e o `report.json` de um cenário só sobe depois de todos os outros arquivos dele. Uma sessão cortada no meio não perde o que já foi enviado.
+
+| Item | Limite de tempo | Onde fica depois do `fetch` |
+|---|---|---|
+| `samples` | 20 minutos | `data/carla-probe/<sessão>/results/samples/` |
+| Cenário de validação ou de avaliação | 25 minutos | `data/scenarios/<id>/` |
+| Cenário de divulgação | 40 minutos | `data/scenarios/<id>/` |
+
+Cada cenário conferido é registrado em `vision/data-manifest.json` com o nome, a semente e o uso. Um cenário recusado é copiado, mas não registrado, e o motivo fica em `report.json`. Para refazer só o que falta, passe no `--run` os cenários que ainda não têm `data/scenarios/<id>/report.json` aprovado.
+
 O resultado vai para o bucket sozinho. Para investigar, com o plugin instalado, a partir da raiz:
 
 ```powershell

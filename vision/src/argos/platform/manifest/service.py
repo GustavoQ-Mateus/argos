@@ -11,7 +11,15 @@ from argos.platform.manifest.model import Manifest, ManifestFile, Usage
 from argos.platform.manifest.store import read_manifest, write_manifest
 
 HASH_CHUNK_BYTES = 1024 * 1024
-__all__ = ["ManifestError", "NewEntry", "VerificationProblem", "add_file", "hash_file", "verify_manifest"]
+__all__ = [
+    "ManifestError",
+    "NewEntry",
+    "VerificationProblem",
+    "add_file",
+    "forget_folder",
+    "hash_file",
+    "verify_manifest",
+]
 
 
 @dataclass(frozen=True, slots=True)
@@ -93,6 +101,14 @@ def add_file(
         return existing
     write_manifest(manifest.model_copy(update={"files": (*manifest.files, entry)}), manifest_path)
     return entry
+
+
+def forget_folder(manifest_path: Path, data_dir: Path, folder: Path) -> None:
+    prefix = f"{folder.resolve().relative_to(data_dir.resolve()).as_posix()}/"
+    manifest = read_manifest(manifest_path)
+    kept = tuple(entry for entry in manifest.files if not entry.path.startswith(prefix))
+    if len(kept) != len(manifest.files):
+        write_manifest(manifest.model_copy(update={"files": kept}), manifest_path)
 
 
 def check_file(file: Path, entry: ManifestFile) -> VerificationProblem | None:

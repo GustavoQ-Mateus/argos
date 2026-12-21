@@ -29,6 +29,7 @@ SESSION_FOLDER_FORMAT = "session-%Y%m%dT%H%M%SZ"
 BUNDLE_PREFIX = "bundle/"
 RESULTS_PREFIX = "results/"
 DONE_KEY = f"{RESULTS_PREFIX}done.json"
+SCENARIO_RESULTS_PREFIX = f"{RESULTS_PREFIX}scenarios/"
 ACTIVE_STATES = ("pending", "running")
 RUN_PATTERN = re.compile(r"none|[a-z0-9]+(,[a-z0-9]+)*")
 MINIMUM_MAX_MINUTES = 5
@@ -260,7 +261,7 @@ def fetch_file(context: CloudContext, bucket: str, folder: Path, key: str) -> Fi
         return FileProblem(key, "no_recorded_hash")
     if not matches(path, recorded):
         return FileProblem(key, "different_hash")
-    if key.startswith(RESULTS_PREFIX):
+    if key.startswith(RESULTS_PREFIX) and not key.startswith(SCENARIO_RESULTS_PREFIX):
         register(context, path)
     return None
 

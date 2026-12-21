@@ -17,6 +17,7 @@ def repository(tmp_path: Path) -> Path:
         "vision/src/argos/module.py": b"VALUE = 1\r\n",
         "infra/machine/run.sh": b"#!/bin/bash\r\ntrue\r\n",
         "infra/machine/pins.env": b"CARLA_IMAGE=example\n",
+        "vision/scenarios/val01.json": b'{"id": "val01"}\n',
     }
     for name, content in files.items():
         (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)

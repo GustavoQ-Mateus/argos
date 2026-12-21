@@ -131,6 +131,7 @@ dependencies = [
 [package.dev-dependencies]
 carla = [
     { name = "carla" },
+    { name = "numpy" },
 ]
 dev = [
     { name = "grpcio-tools" },
@@ -165,7 +166,10 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
-carla = [{ name = "carla", specifier = "==1.0" }]
+carla = [
+    { name = "carla", specifier = "==1.0" },
+    { name = "numpy", specifier = "==2.5.5" },
+]
 dev = [
     { name = "grpcio-tools", specifier = "==1.86.1" },
     { name = "import-linter", specifier = "==2.18" },

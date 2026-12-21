@@ -7,12 +7,15 @@ FIXED_TIMESTAMP = (1980, 1, 1, 0, 0, 0)
 FILE_MODE = 0o644 << 16
 PROJECT_FILES = ("vision/pyproject.toml", "vision/uv.lock")
 SOURCE_FOLDER = "vision/src"
+SCENARIO_FOLDER = "vision/scenarios"
 MACHINE_FOLDER = "infra/machine"
 
 
 def bundle_entries(repository_root: Path) -> list[tuple[str, Path]]:
     entries = [(name, repository_root / name) for name in PROJECT_FILES]
     entries += [(path.relative_to(repository_root).as_posix(), path) for path in source_files(repository_root)]
+    scenarios = (repository_root / SCENARIO_FOLDER).glob("*.json")
+    entries += [(path.relative_to(repository_root).as_posix(), path) for path in scenarios]
     machine = repository_root / MACHINE_FOLDER
     entries += [
         (f"machine/{path.relative_to(machine).as_posix()}", path) for path in machine.rglob("*") if path.is_file()

@@ -76,6 +76,18 @@ def test_fetch_reports_a_file_whose_hash_does_not_match(cloud: FakeCloud, contex
     assert "frame.png" not in " ".join(entry.path for entry in read_manifest(context.manifest_path).files)
 
 
+def test_fetch_leaves_the_scenario_files_for_the_scenario_registry_to_register(
+    cloud: FakeCloud, context: CloudContext
+) -> None:
+    cloud.add_session({**FILES, "results/scenarios/val01/report.json": b"{}"})
+
+    report = fetch(context)
+
+    assert report.files == 4
+    assert (session_folder(context) / "results" / "scenarios" / "val01" / "report.json").is_file()
+    assert "scenarios" not in " ".join(entry.path for entry in read_manifest(context.manifest_path).files)
+
+
 @pytest.mark.parametrize("key", ["results/../../escape", "/results/absolute", "results\\back", "c:/results"])
 def test_fetch_refuses_a_key_that_would_leave_the_session_folder(
     cloud: FakeCloud, context: CloudContext, key: str

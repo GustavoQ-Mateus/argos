@@ -123,6 +123,7 @@ def test_bundle_is_reproducible_and_uses_unix_line_endings(repository: Path) -> 
             "machine/pins.env",
             "machine/run.sh",
             "vision/pyproject.toml",
+            "vision/scenarios/val01.json",
             "vision/src/argos/__init__.py",
             "vision/src/argos/module.py",
             "vision/uv.lock",

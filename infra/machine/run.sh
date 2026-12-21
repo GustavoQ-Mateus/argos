@@ -8,6 +8,8 @@ set -uo pipefail
 . /opt/argos/machine/pins.env
 # shellcheck disable=SC1091
 . /opt/argos/machine/probes.sh
+# shellcheck disable=SC1091
+. /opt/argos/machine/generation.sh
 
 results=/opt/argos/results
 logs=/opt/argos/logs
@@ -16,7 +18,7 @@ status=ok
 pull_seconds=0
 
 publish() {
-  find "$1" -type f -printf '%P\n' | while read -r file; do
+  find "$1" -type f -not -path "$1/scenarios/*" -not -path "$1/samples/*" -printf '%P\n' | while read -r file; do
     /usr/local/sbin/argos-upload "$1/$file" "$2/$file" || echo "upload failed: $2/$file"
   done
 }
@@ -41,9 +43,9 @@ prepare() {
   docker pull "$RUNNER_IMAGE"
   echo $((SECONDS - started)) >/run/argos/pull-seconds
   docker network create argos
-  case ",$ARGOS_RUN," in
-    *,t01,*) fetch_ffmpeg ;;
-  esac
+  if needs_ffmpeg "$ARGOS_RUN"; then
+    fetch_ffmpeg
+  fi
   docker run -d --name carla --network argos --runtime=nvidia \
     -e NVIDIA_VISIBLE_DEVICES=all -e NVIDIA_DRIVER_CAPABILITIES=all \
     "$CARLA_IMAGE" bash CarlaUnreal.sh -RenderOffScreen -nosound
@@ -71,7 +73,8 @@ if [ "$ARGOS_RUN" != "none" ]; then
   if [ "$prepared" -eq 0 ]; then
     pull_seconds=$(cat /run/argos/pull-seconds)
     record_environment
-    run_probes "$ARGOS_RUN"
+    publish "$results" results
+    run_items "$ARGOS_RUN"
   else
     status=failed
   fi

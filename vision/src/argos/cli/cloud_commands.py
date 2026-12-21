@@ -6,6 +6,7 @@ import structlog
 import typer
 
 from argos.cli.context import settings_of
+from argos.cli.scenario_registry import register_scenarios
 from argos.platform.cloud import pricing, service
 from argos.platform.cloud.errors import CloudError
 from argos.platform.cloud.redaction import redact
@@ -93,8 +94,13 @@ def up(
 @app.command("fetch")
 def fetch(context: typer.Context, profile: Profile = None) -> None:
     with reported_errors():
-        report = service.fetch(cloud_context(context, profile))
+        session = cloud_context(context, profile)
+        report = service.fetch(session)
     echo(f"{report.files} files downloaded and verified under data/{service.DATA_SUBFOLDER}.")
+    damaged = [problem.name for problem in report.problems]
+    for item in register_scenarios(session.data_dir, session.manifest_path, damaged):
+        result = "registered in the manifest" if item.passed else "rejected, see report.json"
+        echo(f"data/scenarios/{item.scenario} (seed {item.seed}, {item.usage}): {result}")
     if report.problems:
         show_problems(report.problems)
         raise typer.Exit(FAILURE_EXIT_CODE)
