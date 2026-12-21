@@ -1,4 +1,6 @@
 import json
+from collections.abc import Sequence
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -7,9 +9,10 @@ from tests.evaluation.support import FakeSimulator, FakeVideo
 from argos.evaluation.probe.appearance_trials import run_appearance, run_plates
 from argos.evaluation.probe.context import ProbeContext
 from argos.evaluation.probe.factory_plates import run_factory_plates
+from argos.evaluation.probe.ports import RoofCapture
 from argos.evaluation.probe.recording import run_recording
 from argos.evaluation.probe.repeat import run_repeat
-from argos.evaluation.probe.roof_capture import run_roof_capture
+from argos.evaluation.probe.roof_capture import ROOF_PROPS, run_roof_capture
 
 
 def read(path: Path) -> dict[str, Any]:
@@ -68,7 +71,9 @@ def test_t02_capture_writes_the_crop_index_and_records_the_prop(tmp_path: Path) 
 
     assert report["passed"] is True
     assert len(index["crops"]) == 100
-    assert report["measure"]["prop"] == "static.prop.creasedbox01"
+    assert report["measure"]["prop"] == "static.prop.travelcase"
+    assert report["measure"]["pairs_with_a_visible_box"] == 50
+    assert set(report["measure"]["prop_sizes_meters"]) == set(ROOF_PROPS)
     assert report["measure"]["skipped"] == ["vehicle.a: did not fit"]
 
 
@@ -107,3 +112,18 @@ def test_t06_lists_the_views_and_waits_for_the_visual_review(tmp_path: Path) -> 
     assert report["passed"] is False
     assert report["measure"]["judged"] is False
     assert report["measure"]["views"]["vehicle.a"] == ["vehicle.a-rear.png", "vehicle.a-front.png"]
+
+
+def test_t02_capture_fails_when_the_box_is_not_visible_in_the_pairs(tmp_path: Path) -> None:
+    simulator = FakeSimulator()
+    original = simulator.capture_roof_pairs
+
+    def hidden_box(pairs: int, folder: Path, props: Sequence[str]) -> RoofCapture:
+        capture = original(pairs, folder, props)
+        return replace(capture, visible_shares=[0.0] * pairs)
+
+    simulator.capture_roof_pairs = hidden_box
+    report = read(run_roof_capture(context(tmp_path, simulator)))
+
+    assert report["passed"] is False
+    assert report["measure"]["pairs_with_a_visible_box"] == 0

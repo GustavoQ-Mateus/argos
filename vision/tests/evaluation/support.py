@@ -43,10 +43,11 @@ class FakeSimulator:
         sink.write(0, b"frame")
         return Recording(cameras, 600, 0, self.recording_seconds * cameras / 8, False)
 
-    def capture_roof_pairs(self, pairs: int, folder: Path, prop: str) -> RoofCapture:
+    def capture_roof_pairs(self, pairs: int, folder: Path, props: Sequence[str]) -> RoofCapture:
         folder.mkdir(parents=True, exist_ok=True)
         crops = [Crop(f"{kind}-{index}.png", kind == "box", 150) for index in range(pairs) for kind in ("empty", "box")]
-        return RoofCapture(prop, "rigid", 0.4, 7.2, crops, ["vehicle.a: did not fit"])
+        sizes = dict.fromkeys(props, (0.5, 0.7, 0.4))
+        return RoofCapture(props[0], "rigid", 0.4, sizes, 7.2, crops, [0.8] * pairs, ["vehicle.a: did not fit"])
 
     def models_with_four_wheels(self) -> Sequence[str]:
         return ["vehicle.b", "vehicle.a"]

@@ -1,5 +1,7 @@
 import math
 import queue
+from collections.abc import Sequence
+from dataclasses import dataclass
 from pathlib import Path
 
 import carla
@@ -8,8 +10,9 @@ from argos.evaluation.adapters.carla_world import Photographer, four_wheel_model
 from argos.evaluation.probe.attempts import AttemptGuard
 from argos.evaluation.probe.crops import Crop
 from argos.evaluation.probe.geometry import PixelBox, padded, project_box, to_camera_frame
-from argos.evaluation.probe.png import crop_to_rgb, encode_png
+from argos.evaluation.probe.png import changed_share, crop_to_rgb, encode_png
 from argos.evaluation.probe.ports import RoofCapture
+from argos.evaluation.probe.props import choose_prop
 
 FRAME_WIDTH = 1920
 FRAME_HEIGHT = 1080
@@ -29,10 +32,54 @@ ROOF_CORNER_TOLERANCE_METERS = 0.05
 TOP_PADDING_RATIO = 0.35
 SIDE_PADDING_RATIO = 0.10
 SPAWN_LIFT_METERS = 0.3
+MEASURE_LIFT_METERS = 30.0
+MINIMUM_PROP_HEIGHT_METERS = 0.2
 ATTACHMENT = "attach_to the vehicle, AttachmentType.Rigid, resting on the top of the vehicle bounding box"
 
 
-def capture_roof_pairs(world: carla.World, pairs: int, folder: Path, prop: str) -> RoofCapture:
+@dataclass(frozen=True, slots=True)
+class PropGeometry:
+    width: float
+    length: float
+    height: float
+    base_offset: float
+
+
+@dataclass
+class CaptureState:
+    prop: str
+    geometry: PropGeometry
+    distance: float = 0.0
+    visible_shares: list[float] | None = None
+
+
+def measure_prop(world: carla.World, prop: str, spawn_point: carla.Transform) -> PropGeometry:
+    blueprint = world.get_blueprint_library().find(prop)
+    above = carla.Transform(
+        carla.Location(spawn_point.location.x, spawn_point.location.y, spawn_point.location.z + MEASURE_LIFT_METERS)
+    )
+    actor = world.spawn_actor(blueprint, above)
+    try:
+        box = actor.bounding_box
+        return PropGeometry(box.extent.y * 2.0, box.extent.x * 2.0, box.extent.z * 2.0, box.location.z - box.extent.z)
+    finally:
+        actor.destroy()
+
+
+def measure_props(world: carla.World, props: Sequence[str], spawn_point: carla.Transform) -> dict[str, PropGeometry]:
+    measured: dict[str, PropGeometry] = {}
+    for prop in props:
+        try:
+            measured[prop] = measure_prop(world, prop, spawn_point)
+        except RuntimeError as error:
+            progress(f"prop {prop} could not be measured: {error}")
+            continue
+        geometry = measured[prop]
+        progress(f"prop {prop} measured {geometry.width:.2f} x {geometry.length:.2f} x {geometry.height:.2f} m")
+    return measured
+
+
+def capture_roof_pairs(world: carla.World, pairs: int, folder: Path, props: Sequence[str]) -> RoofCapture:
     folder.mkdir(parents=True, exist_ok=True)
     models = [
         model for model in four_wheel_models(world) if world.get_blueprint_library().find(model).has_attribute("color")
@@ -40,7 +87,13 @@ def capture_roof_pairs(world: carla.World, pairs: int, folder: Path, prop: str) 
     spawn_points = world.get_map().get_spawn_points()
     crops: list[Crop] = []
     skipped: list[str] = []
-    state = {"prop_height": 0.0, "distance": 0.0}
+    geometries = measure_props(world, props, spawn_points[0])
+    prop = choose_prop(
+        {name: geometry.height for name, geometry in geometries.items()}, props, MINIMUM_PROP_HEIGHT_METERS
+    )
+    progress(f"prop {prop} chosen")
+    state = CaptureState(prop, geometries[prop])
+    visible_shares: list[float] = []
     guard = AttemptGuard(MAX_CONSECUTIVE_FAILURES, TIME_BUDGET_SECONDS)
     with synchronous(world), Photographer(world, FRAME_WIDTH, FRAME_HEIGHT, FIELD_OF_VIEW) as photographer:
         for attempt in range(pairs * ATTEMPTS_PER_PAIR):
@@ -55,7 +108,7 @@ def capture_roof_pairs(world: carla.World, pairs: int, folder: Path, prop: str) 
             start = spawn_points[(attempt * SPAWN_STRIDE) % len(spawn_points)]
             progress(f"attempt {attempt} {model} started")
             try:
-                pair = photograph_pair(world, photographer, model, start, attempt, folder, prop, state)
+                pair = photograph_pair(world, photographer, model, start, attempt, folder, state)
             except (RuntimeError, queue.Empty) as error:
                 guard.record(False)
                 skipped.append(f"{model}: {type(error).__name__} {error}")
@@ -66,9 +119,17 @@ def capture_roof_pairs(world: carla.World, pairs: int, folder: Path, prop: str) 
                 progress(f"attempt {attempt} skipped: no clear view")
                 continue
             guard.record(True)
-            crops.extend(pair)
-            progress(f"attempt {attempt} done, {len(crops)} crops")
-    return RoofCapture(prop, ATTACHMENT, state["prop_height"], state["distance"], crops, skipped)
+            crops.extend(pair.crops)
+            visible_shares.append(pair.visible_share)
+            progress(f"attempt {attempt} done, {len(crops)} crops, box visible share {pair.visible_share:.2f}")
+    sizes = {name: (item.width, item.length, item.height) for name, item in geometries.items()}
+    return RoofCapture(prop, ATTACHMENT, state.geometry.height, sizes, state.distance, crops, visible_shares, skipped)
+
+
+@dataclass(frozen=True, slots=True)
+class Pair:
+    crops: list[Crop]
+    visible_share: float
 
 
 def photograph_pair(
@@ -78,9 +139,8 @@ def photograph_pair(
     start: carla.Transform,
     attempt: int,
     folder: Path,
-    prop: str,
-    state: dict[str, float],
-) -> list[Crop] | None:
+    state: CaptureState,
+) -> Pair | None:
     blueprint = world.get_blueprint_library().find(model)
     colors = blueprint.get_attribute("color").recommended_values
     blueprint.set_attribute("color", colors[attempt % len(colors)])
@@ -96,19 +156,23 @@ def photograph_pair(
         if view is None:
             return None
         camera, region, width, distance = view
-        state["distance"] = distance
+        state.distance = distance
         progress(f"attempt {attempt} view found at {distance:.1f} m")
+        photographer.shoot(camera)
         empty = photographer.shoot(camera)
         write_crop(empty, region, folder / f"empty-{attempt}.png")
-        attached = attach_prop(world, vehicle, prop)
+        repeated = photographer.shoot(camera)
+        attached = attach_prop(world, vehicle, state)
         try:
-            state["prop_height"] = attached.bounding_box.extent.z * 2.0
-            progress(f"attempt {attempt} prop attached, height {state['prop_height']:.2f} m")
+            progress(f"attempt {attempt} prop attached, height {state.geometry.height:.2f} m")
             loaded = photographer.shoot(camera)
             write_crop(loaded, region, folder / f"box-{attempt}.png")
+            footprint = prop_footprint(camera, attached, photographer)
         finally:
             attached.destroy()
-        return [Crop(f"empty-{attempt}.png", False, width), Crop(f"box-{attempt}.png", True, width)]
+        share = visible_share(empty, repeated, loaded, footprint, photographer.width)
+        crops = [Crop(f"empty-{attempt}.png", False, width), Crop(f"box-{attempt}.png", True, width)]
+        return Pair(crops, share)
     finally:
         vehicle.destroy()
 
@@ -157,20 +221,36 @@ def is_clear(world: carla.World, origin: carla.Location, targets: list[carla.Loc
     return all(not world.cast_ray(origin, target) for target in targets)
 
 
-def attach_prop(world: carla.World, vehicle: carla.Actor, prop: str) -> carla.Actor:
+def attach_prop(world: carla.World, vehicle: carla.Actor, state: CaptureState) -> carla.Actor:
     box = vehicle.bounding_box
     roof_top = box.location.z + box.extent.z
-    blueprint = world.get_blueprint_library().find(prop)
-    attached = world.spawn_actor(
-        blueprint,
-        carla.Transform(carla.Location(box.location.x, 0.0, roof_top)),
-        attach_to=vehicle,
-        attachment_type=carla.AttachmentType.Rigid,
+    blueprint = world.get_blueprint_library().find(state.prop)
+    relative = carla.Transform(carla.Location(box.location.x, box.location.y, roof_top - state.geometry.base_offset))
+    return world.spawn_actor(blueprint, relative, attach_to=vehicle, attachment_type=carla.AttachmentType.Rigid)
+
+
+def prop_footprint(camera: carla.Transform, attached: carla.Actor, photographer: Photographer) -> PixelBox | None:
+    vertices = attached.bounding_box.get_world_vertices(attached.get_transform())
+    matrix = camera.get_inverse_matrix()
+    points = [to_camera_frame(matrix, (vertex.x, vertex.y, vertex.z)) for vertex in vertices]
+    box = project_box(points, photographer.field_of_view, photographer.width, photographer.height)
+    if box is None:
+        return None
+    clipped = PixelBox(
+        max(0, box.left), max(0, box.top), min(photographer.width, box.right), min(photographer.height, box.bottom)
     )
-    prop_box = attached.bounding_box
-    base = prop_box.location.z - prop_box.extent.z
-    attached.set_transform(carla.Transform(carla.Location(box.location.x, 0.0, roof_top - base)))
-    return attached
+    return clipped if clipped.width > 0 and clipped.height > 0 else None
+
+
+def visible_share(
+    empty: carla.Image, repeated: carla.Image, loaded: carla.Image, footprint: PixelBox | None, frame_width: int
+) -> float:
+    if footprint is None:
+        return 0.0
+    before = crop_to_rgb(bytes(empty.raw_data), frame_width, footprint)
+    noise = changed_share(before, crop_to_rgb(bytes(repeated.raw_data), frame_width, footprint))
+    shown = changed_share(before, crop_to_rgb(bytes(loaded.raw_data), frame_width, footprint))
+    return max(0.0, shown - noise)
 
 
 def write_crop(image: carla.Image, region: PixelBox, destination: Path) -> None:

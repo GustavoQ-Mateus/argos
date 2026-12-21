@@ -96,8 +96,8 @@ class CarlaSimulation:
     def record_scenario(self, cameras: int, seconds: float, sink: FrameSink, wall_limit_seconds: float) -> Recording:
         return carla_traffic.record_scenario(self._client, cameras, seconds, sink, wall_limit_seconds)
 
-    def capture_roof_pairs(self, pairs: int, folder: Path, prop: str) -> RoofCapture:
-        return carla_roof.capture_roof_pairs(self._world, pairs, folder, prop)
+    def capture_roof_pairs(self, pairs: int, folder: Path, props: Sequence[str]) -> RoofCapture:
+        return carla_roof.capture_roof_pairs(self._world, pairs, folder, props)
 
     def models_with_four_wheels(self) -> Sequence[str]:
         return four_wheel_models(self._world)

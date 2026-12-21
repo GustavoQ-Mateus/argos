@@ -28,8 +28,10 @@ class RoofCapture:
     prop: str
     attachment: str
     prop_height_meters: float
+    prop_sizes_meters: Mapping[str, tuple[float, float, float]]
     camera_distance_meters: float
     crops: Sequence[Crop]
+    visible_shares: Sequence[float]
     skipped: Sequence[str]
 
 
@@ -103,7 +105,7 @@ class ScenarioRecorder(Protocol):
 class RoofPhotographer(Protocol):
     def versions(self) -> Mapping[str, str]: ...
 
-    def capture_roof_pairs(self, pairs: int, folder: Path, prop: str) -> RoofCapture: ...
+    def capture_roof_pairs(self, pairs: int, folder: Path, props: Sequence[str]) -> RoofCapture: ...
 
 
 class AppearanceLab(Protocol):
