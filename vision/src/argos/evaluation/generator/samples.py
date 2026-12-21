@@ -1,4 +1,6 @@
-from collections.abc import Mapping
+import time
+import traceback
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
 from pathlib import Path
 
@@ -10,8 +12,8 @@ from argos.evaluation.domain.planner import Role, ScenarioPlan, plan_scenario
 from argos.evaluation.domain.png import encode_png
 from argos.evaluation.domain.scenario import SHOWCASE_FRAMES_PER_SECOND, ScenarioDefinition, Usage
 from argos.evaluation.domain.views import SampleVariant
-from argos.evaluation.generator.ports import Recording, Simulator
-from argos.evaluation.generator.records import annotation_document, write_json
+from argos.evaluation.generator.ports import Recording, Shot, Simulator
+from argos.evaluation.generator.records import annotation_document, save_sensors, write_json
 
 SAMPLE_DURATION_SECONDS = 40
 FRAMES_AFTER_THE_TARGET_LEFT = SHOWCASE_FRAMES_PER_SECOND
@@ -51,9 +53,9 @@ def rgb_of(bgra: bytes, width: int, height: int) -> bytes:
     return np.frombuffer(bgra, dtype=np.uint8).reshape(height, width, 4)[:, :, 2::-1].tobytes()
 
 
-def watch_target(recording: Recording, target: str) -> tuple[Sighting | None, bytes, list[Sighting]]:
+def watch_target(recording: Recording, target: str) -> tuple[Sighting | None, Shot | None, list[Sighting]]:
     best: Sighting | None = None
-    picture = b""
+    best_shot: Shot | None = None
     checks: list[Sighting] = []
     last_seen: int | None = None
     for index, shot in enumerate(recording.shots()):
@@ -69,10 +71,10 @@ def watch_target(recording: Recording, target: str) -> tuple[Sighting | None, by
         last_seen = index
         sighting = Sighting(index, item, solid, observation.unclaimed_pixels)
         if best is None or item.box.width > best.annotation.box.width:
-            best, picture = sighting, shot.bgra
+            best, best_shot = sighting, shot
         if len(checks) < MAXIMUM_CHECKS and (not checks or index - checks[-1].index >= FRAMES_BETWEEN_CHECKS):
             checks.append(sighting)
-    return best, picture, checks
+    return best, best_shot, checks
 
 
 def compare_with_the_vehicle_alone(recording: Recording, sighting: Sighting) -> dict[str, object]:
@@ -88,14 +90,17 @@ def compare_with_the_vehicle_alone(recording: Recording, sighting: Sighting) -> 
     }
 
 
-def capture_sample(variant: SampleVariant, simulator: Simulator, results: Path) -> Mapping[str, object]:
+def capture_sample(
+    variant: SampleVariant, simulator: Simulator, results: Path, clock: Callable[[], float] = time.monotonic
+) -> Mapping[str, object]:
+    started = clock()
     folder = samples_folder(results)
     folder.mkdir(parents=True, exist_ok=True)
     plan = sample_plan(variant)
     target = next(vehicle for vehicle in plan.vehicles if vehicle.role == Role.TARGET)
     with simulator.record(plan, variant.view) as recording:
         camera = recording.camera
-        best, picture, checks = watch_target(recording, target.identity)
+        best, shot, checks = watch_target(recording, target.identity)
         report: dict[str, object] = {
             "sample": variant.name,
             "seed": variant.seed,
@@ -114,11 +119,11 @@ def capture_sample(variant: SampleVariant, simulator: Simulator, results: Path) 
             "recording": dict(recording.details),
             "passed": best is not None,
         }
-        if best is not None:
+        if best is not None and shot is not None:
             name = f"sample-{variant.name}.png"
-            (folder / name).write_bytes(
-                encode_png(rgb_of(picture, camera.width, camera.height), camera.width, camera.height)
-            )
+            picture = rgb_of(shot.bgra, camera.width, camera.height)
+            (folder / name).write_bytes(encode_png(picture, camera.width, camera.height))
+            save_sensors(folder / f"sample-{variant.name}.npz", shot)
             report |= {
                 "file": name,
                 "frame_index": best.index,
@@ -127,5 +132,22 @@ def capture_sample(variant: SampleVariant, simulator: Simulator, results: Path) 
                 "largest_unclaimed_vehicle_pixels": best.unclaimed_pixels,
                 "alone_checks": [compare_with_the_vehicle_alone(recording, check) for check in checks],
             }
+        report["wall_seconds"] = round(clock() - started, 1)
         write_json(folder / f"sample-{variant.name}.json", report)
     return report
+
+
+def capture_samples(
+    variants: tuple[SampleVariant, ...], simulator: Simulator, results: Path
+) -> list[Mapping[str, object]]:
+    reports: list[Mapping[str, object]] = []
+    for variant in variants:
+        try:
+            reports.append(capture_sample(variant, simulator, results))
+        except Exception as error:
+            traceback.print_exc()
+            failure: dict[str, object] = {"sample": variant.name, "passed": False, "error": str(error)}
+            samples_folder(results).mkdir(parents=True, exist_ok=True)
+            write_json(samples_folder(results) / f"sample-{variant.name}.json", failure)
+            reports.append(failure)
+    return reports

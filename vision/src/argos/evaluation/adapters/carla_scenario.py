@@ -85,9 +85,13 @@ def oriented_box(actor: carla.Actor, transform: carla.Transform, camera: carla.T
     )
 
 
-def require_volume(actor: carla.Actor, name: str) -> None:
+def has_volume(actor: carla.Actor) -> bool:
     extent = actor.bounding_box.extent
-    if min(extent.x, extent.y, extent.z) <= 0.0:
+    return min(extent.x, extent.y, extent.z) > 0.0
+
+
+def require_volume(actor: carla.Actor, name: str) -> None:
+    if not has_volume(actor):
         raise RuntimeError(f"the simulator gives no bounding box for {name}, so it cannot be annotated")
 
 
@@ -134,6 +138,13 @@ def neighbour_lane(waypoint: carla.Waypoint) -> carla.Waypoint:
     return waypoint
 
 
+def try_to_hide_map_vehicles(world: carla.World) -> str:
+    try:
+        return f"{hide_map_vehicles(world)} map vehicles disabled"
+    except RuntimeError as error:
+        return f"the map vehicles could not be disabled: {error}"
+
+
 def hide_map_vehicles(world: carla.World) -> int:
     world.unload_map_layer(carla.MapLayer.ParkedVehicles)
     labels = (
@@ -162,7 +173,7 @@ class CarlaRecording:
         manager: carla.TrafficManager,
         plan: ScenarioPlan,
         view: View,
-        hidden_map_vehicles: int,
+        hidden_map_vehicles: str,
     ) -> None:
         self._hidden_map_vehicles = hidden_map_vehicles
         definition = plan.definition
@@ -186,6 +197,8 @@ class CarlaRecording:
         self._history: list[dict[str, carla.Transform]] = []
         self._actor_ids: dict[str, int] = {}
         self._not_spawned: list[str] = []
+        self._props_without_volume: set[str] = set()
+        self._camera_attributes: dict[str, str] = {}
         self._profile_applied = False
 
     @property
@@ -203,6 +216,8 @@ class CarlaRecording:
             "actor_ids": dict(self._actor_ids),
             "not_spawned": list(self._not_spawned),
             "hidden_map_vehicles": self._hidden_map_vehicles,
+            "props_without_volume": sorted(self._props_without_volume),
+            "camera_attributes": dict(self._camera_attributes),
         }
 
     def start(self) -> None:
@@ -221,6 +236,7 @@ class CarlaRecording:
             sensor.listen(frames.put)
             self._sensors.append(sensor)
             self._queues.append(frames)
+        self._camera_attributes = dict(self._sensors[0].attributes)
 
     def shots(self) -> Iterator[Shot]:
         definition = self._plan.definition
@@ -347,9 +363,12 @@ class CarlaRecording:
             )
             actor = self._world.spawn_actor(self._world.get_blueprint_library().find(prop), above)
             try:
-                require_volume(actor, prop)
-                vertices = actor.bounding_box.get_world_vertices(above)
-                self._prop_offsets[prop, lying] = min(vertex.z for vertex in vertices) - above.location.z
+                if has_volume(actor):
+                    vertices = actor.bounding_box.get_world_vertices(above)
+                    self._prop_offsets[prop, lying] = min(vertex.z for vertex in vertices) - above.location.z
+                else:
+                    self._props_without_volume.add(prop)
+                    self._prop_offsets[prop, lying] = 0.0
             finally:
                 actor.destroy()
         return self._prop_offsets[prop, lying]
@@ -398,7 +417,7 @@ class CarlaRecording:
             transform = placed.actor.get_transform()
             transforms[identity] = transform
             cargo = None
-            if placed.cargo is not None:
+            if placed.cargo is not None and has_volume(placed.cargo):
                 cargo = oriented_box(placed.cargo, placed.cargo.get_transform(), self._camera_transform)
             solids.append(VehicleSolid(identity, oriented_box(placed.actor, transform, self._camera_transform), cargo))
         self._history.append(transforms)
@@ -449,7 +468,7 @@ class CarlaScenarioSimulator:
         manager.set_synchronous_mode(True)
         manager.set_random_device_seed(definition.seed)
         world.set_weather(getattr(carla.WeatherParameters, WEATHERS[definition.weather]))
-        recording = CarlaRecording(world, manager, plan, view, hide_map_vehicles(world))
+        recording = CarlaRecording(world, manager, plan, view, try_to_hide_map_vehicles(world))
         try:
             recording.start()
             yield recording

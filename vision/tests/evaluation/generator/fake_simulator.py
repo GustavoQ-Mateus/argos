@@ -106,7 +106,9 @@ class FakeSimulator:
         hidden: set[str] | None = None,
         crash: Callable[[], None] = raise_crash,
         parked_vehicle: bool = False,
+        broken_profile: str | None = None,
     ) -> None:
+        self.broken_profile = broken_profile
         self.parked_vehicle = parked_vehicle
         self.fail_at = fail_at
         self.hidden = hidden or set()
@@ -119,6 +121,8 @@ class FakeSimulator:
     @contextmanager
     def record(self, plan: ScenarioPlan, view: View) -> Generator[FakeRecording]:
         self.views.append(view)
+        if view.profile == self.broken_profile:
+            raise MachineCrashError("this camera profile is not there")
         yield FakeRecording(plan, self.fail_at, self.hidden, self.crash, self.parked_vehicle)
 
 

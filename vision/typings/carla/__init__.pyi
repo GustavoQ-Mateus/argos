@@ -59,6 +59,7 @@ class ActorAttribute:
     is_modifiable: bool
     recommended_values: list[str]
     def as_int(self) -> int: ...
+    attributes: dict[str, str]
 
 class ActorBlueprint:
     id: str
@@ -84,6 +85,7 @@ class AttachmentType:
 
 class Actor:
     id: int
+    attributes: dict[str, str]
     bounding_box: BoundingBox
     def destroy(self) -> bool: ...
     def get_transform(self) -> Transform: ...

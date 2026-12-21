@@ -164,3 +164,20 @@ def test_the_sample_of_each_variant_has_only_its_target_entering_first() -> None
         assert [vehicle.role for vehicle in plan.vehicles] == [Role.TARGET]
         assert plan.vehicles[0].cargo == variant.cargo
         assert plan.vehicles[0].entry_seconds < 0
+
+
+def test_a_sample_that_fails_is_recorded_and_the_others_are_still_captured(tmp_path: Path) -> None:
+    arguments = ["--run", "samples", "--host", "x", "--definitions", str(DEFINITIONS), "--output", str(tmp_path)]
+
+    code = run.main(arguments, lambda host: FakeSimulator(broken_profile="Cinematic"), lambda ffmpeg: FakeVideo)
+
+    samples = tmp_path / "samples"
+    assert code == 1
+    assert sorted(path.name for path in samples.glob("*.png")) == [f"sample-{name}.png" for name in "acde"]
+    assert read(samples / "sample-b.json") == {
+        "sample": "b",
+        "passed": False,
+        "error": "this camera profile is not there",
+    }
+    assert (samples / "sample-a.npz").is_file()
+    assert read(samples / "sample-a.json")["wall_seconds"] >= 0

@@ -7,7 +7,7 @@ from argos.evaluation.domain.scenario import load_definition
 from argos.evaluation.domain.views import SAMPLE_VARIANTS
 from argos.evaluation.generator.generate import generate_scenario
 from argos.evaluation.generator.ports import OpenVideo, Simulator
-from argos.evaluation.generator.samples import capture_sample
+from argos.evaluation.generator.samples import capture_samples
 from argos.evaluation.process_exit import run_and_exit
 
 CARLA_PORT = 2000
@@ -57,7 +57,7 @@ def main(
     options = parse(arguments)
     if options.run == SAMPLES_RUN:
         simulator = connector(options.host)
-        reports = [capture_sample(variant, simulator, options.output) for variant in SAMPLE_VARIANTS]
+        reports = capture_samples(SAMPLE_VARIANTS, simulator, options.output)
     else:
         definition = load_definition(options.definitions / f"{options.run}.json")
         open_video = opener(options.ffmpeg)
