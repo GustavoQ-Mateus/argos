@@ -7,6 +7,7 @@ import numpy as np
 from argos.evaluation.domain.ground_truth import CameraModel, OrientedBox, SensorFrame, VehicleSolid
 from argos.evaluation.domain.planner import PlannedVehicle, ScenarioPlan
 from argos.evaluation.domain.scenario import Usage
+from argos.evaluation.domain.traffic import TrafficFailures
 from argos.evaluation.domain.views import View
 from argos.evaluation.generator.ports import Shot
 
@@ -46,6 +47,7 @@ class FakeRecording:
         self.occluder: int | None = None
         self.cargo_rows = CARGO_ROWS
         self.unavailable_model: str | None = None
+        self.traffic = TrafficFailures()
         self._parked_vehicle = parked_vehicle
         self.camera = CAMERA
         self.details: Mapping[str, object] = {"spot": plan.spot_choice}
@@ -134,7 +136,9 @@ class FakeSimulator:
         recordings_before_failure: int | None = None,
         occluder: int | None = None,
         floating_cargo: bool = False,
+        traffic: TrafficFailures | None = None,
     ) -> None:
+        self.traffic = traffic or TrafficFailures()
         self.floating_cargo = floating_cargo
         self.occluder = occluder
         self.broken_view = broken_view
@@ -159,6 +163,7 @@ class FakeSimulator:
         recording = FakeRecording(plan, self.fail_at, self.hidden, self.crash, self.parked_vehicle)
         recording.occluder = self.occluder
         recording.unavailable_model = self.unavailable_model
+        recording.traffic = self.traffic
         if self.floating_cargo:
             recording.cargo_rows = FLOATING_CARGO_ROWS
         yield recording

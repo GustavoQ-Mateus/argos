@@ -6,6 +6,7 @@ from typing import Protocol
 
 from argos.evaluation.domain.ground_truth import CameraModel, SensorFrame, VehicleSolid
 from argos.evaluation.domain.planner import ScenarioPlan
+from argos.evaluation.domain.traffic import TrafficFailures
 from argos.evaluation.domain.views import View
 
 
@@ -22,6 +23,9 @@ class Recording(Protocol):
 
     @property
     def details(self) -> Mapping[str, object]: ...
+
+    @property
+    def traffic(self) -> TrafficFailures: ...
 
     def shots(self) -> Iterator[Shot]: ...
 

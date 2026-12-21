@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from argos.evaluation.domain.ground_truth import CargoFit, VehicleAnnotation
 from argos.evaluation.domain.planner import Role, ScenarioPlan
 from argos.evaluation.domain.scenario import Usage
+from argos.evaluation.domain.traffic import STOPPED_SECONDS, TrafficFailures
 
 MINIMUM_WIDTH_PIXELS = 64
 MINIMUM_VISIBLE_SHARE = 0.5
@@ -17,6 +18,7 @@ MINIMUM_CARGO_HEIGHT_SHARE = 0.7
 MINIMUM_VEHICLES = 12
 SHOWCASE_WIDTH_SHARE = 0.25
 MINIMUM_UNCLAIMED_PIXELS = 1024
+NO_TRAFFIC_FAILURES = TrafficFailures()
 
 
 def is_countable(annotation: VehicleAnnotation) -> bool:
@@ -56,15 +58,67 @@ def misplacement(placement: CargoPlacement) -> str | None:
     return None
 
 
+def cargo_complaint(cargo_fits: Sequence[CargoFit], identity: str) -> str | None:
+    placement = cargo_placement(cargo_fits, identity)
+    return None if placement is None else misplacement(placement)
+
+
+def traffic_problems(plan: ScenarioPlan, traffic: TrafficFailures) -> list[str]:
+    roles = {vehicle.identity: vehicle.role for vehicle in plan.vehicles}
+    unplaced = [
+        f"{identity} ({roles[identity]}) was never placed: its entry stayed blocked"
+        for identity in traffic.never_placed
+    ]
+    stopped = [
+        f"{identity} ({roles[identity]}) stood still for {STOPPED_SECONDS:.0f} seconds or more"
+        for identity in traffic.stopped
+    ]
+    return unplaced + stopped
+
+
+def recording_problems(
+    plan: ScenarioPlan,
+    frame_count: int,
+    unclaimed_pixels: Sequence[int],
+    traffic: TrafficFailures,
+) -> list[str]:
+    definition = plan.definition
+    expected_frames = definition.duration_seconds * definition.frames_per_second
+    problems: list[str] = []
+    if frame_count != expected_frames:
+        problems.append(f"the recording has {frame_count} frames, not {expected_frames}")
+    unclaimed = frames_with_unclaimed_vehicles(unclaimed_pixels)
+    if unclaimed:
+        problems.append(f"a vehicle without ground truth is visible in {unclaimed} frames")
+    return problems + traffic_problems(plan, traffic)
+
+
+def problems_without_visibility(
+    plan: ScenarioPlan,
+    frame_count: int,
+    unclaimed_pixels: Sequence[int],
+    cargo_fits: Sequence[CargoFit],
+    traffic: TrafficFailures,
+) -> list[str]:
+    problems = recording_problems(plan, frame_count, unclaimed_pixels, traffic)
+    for vehicle in plan.vehicles:
+        if vehicle.role == Role.FILLER or vehicle.cargo is None:
+            continue
+        complaint = cargo_complaint(cargo_fits, vehicle.identity)
+        if complaint is not None:
+            problems.append(f"the cargo of {vehicle.identity} ({vehicle.role}) {complaint}")
+    return problems
+
+
 def check_scenario(
     plan: ScenarioPlan,
     frames: Sequence[Sequence[VehicleAnnotation]],
     frame_width: int,
     unclaimed_pixels: Sequence[int] = (),
     cargo_fits: Sequence[CargoFit] = (),
+    traffic: TrafficFailures = NO_TRAFFIC_FAILURES,
 ) -> list[str]:
     definition = plan.definition
-    expected_frames = definition.duration_seconds * definition.frames_per_second
     needed = math.ceil(MINIMUM_VISIBLE_SECONDS * definition.frames_per_second)
     seen = Counter(item.identity for frame in frames for item in frame if is_countable(item))
     loaded = Counter(
@@ -73,12 +127,7 @@ def check_scenario(
         for item in frame
         if is_countable(item) and item.cargo_pixels >= MINIMUM_CARGO_PIXELS
     )
-    problems: list[str] = []
-    if len(frames) != expected_frames:
-        problems.append(f"the recording has {len(frames)} frames, not {expected_frames}")
-    unclaimed = frames_with_unclaimed_vehicles(unclaimed_pixels)
-    if unclaimed:
-        problems.append(f"a vehicle without ground truth is visible in {unclaimed} frames")
+    problems = recording_problems(plan, len(frames), unclaimed_pixels, traffic)
     for vehicle in plan.vehicles:
         if vehicle.role == Role.FILLER:
             continue

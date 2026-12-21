@@ -19,6 +19,7 @@ from tests.evaluation.generator.fake_simulator import (
 
 from argos.evaluation.domain.planner import CARGO_PROPS, Role, plan_scenario
 from argos.evaluation.domain.scenario import load_definition
+from argos.evaluation.domain.traffic import TrafficFailures
 from argos.evaluation.domain.views import SAMPLE_VARIANTS, Sun, view_for
 from argos.evaluation.generator import run
 from argos.evaluation.generator.generate import generate_scenario
@@ -352,3 +353,40 @@ def test_the_entry_point_tells_a_rejected_scenario_apart_from_a_crash(tmp_path: 
     code = run.main(arguments, lambda host: FakeSimulator(floating_cargo=True), lambda ffmpeg: FakeVideo)
 
     assert code == 2
+
+
+def test_a_scenario_with_a_stopped_vehicle_is_rejected_and_says_which(tmp_path: Path) -> None:
+    arguments = ["--run", "val01", "--host", "x", "--definitions", str(DEFINITIONS), "--output", str(tmp_path)]
+    stuck = FakeSimulator(traffic=TrafficFailures(stopped=("vehicle-01",)))
+
+    code = run.main(arguments, lambda host: stuck, lambda ffmpeg: FakeVideo)
+
+    report = json.loads((tmp_path / "scenarios" / "val01" / "report.json").read_text(encoding="utf-8"))
+    assert code == 2
+    assert report["problems"] == ["vehicle-01 (suv_other_color_with_cargo) stood still for 5 seconds or more"]
+
+
+def test_too_many_hidden_vehicle_measurements_reject_the_scenario_without_measuring_any(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def too_many(frames: object) -> int:
+        return 101
+
+    monkeypatch.setattr("argos.evaluation.generator.generate.measurements_needed", too_many)
+
+    generate_scenario(DEFINITION, FakeSimulator(), FakeVideo, tmp_path)
+
+    report = read(folder_of(tmp_path) / "report.json")
+    assert report["passed"] is False
+    assert report["problems"] == ["101 times a vehicle would have to be measured alone, more than the limit of 100"]
+    assert (report["frames_measured_alone"], report["visible_shares_were_measured"]) == ([], False)
+
+
+def test_a_scenario_already_rejected_does_not_spend_time_measuring_hidden_vehicles(tmp_path: Path) -> None:
+    stuck = FakeSimulator(traffic=TrafficFailures(stopped=("vehicle-01",)))
+
+    generate_scenario(DEFINITION, stuck, FakeVideo, tmp_path)
+
+    report = read(folder_of(tmp_path) / "report.json")
+    assert "hidden_vehicles" not in report["seconds_by_step"]
+    assert report["visible_shares_were_measured"] is False

@@ -9,6 +9,7 @@ from argos.evaluation.generator.ports import Recording
 LOWEST_CHECKED_SHARE = 0.3
 HIGHEST_CHECKED_SHARE = 0.8
 MAXIMUM_CHECKS = 5
+MAXIMUM_HIDDEN_MEASUREMENTS = 100
 
 
 @dataclass(frozen=True, slots=True)
@@ -60,6 +61,17 @@ def with_measured_share(annotation: VehicleAnnotation, pixels_alone: int) -> Veh
     )
 
 
+def worth_measuring(annotation: VehicleAnnotation) -> bool:
+    if not seems_mostly_hidden(annotation):
+        return False
+    best_case = with_measured_share(annotation, annotation.visible_pixels)
+    return best_case.visible_share >= MINIMUM_VISIBLE_SHARE
+
+
+def measurements_needed(frames: Sequence[Sequence[VehicleAnnotation]]) -> int:
+    return sum(1 for annotations in frames for item in annotations if worth_measuring(item))
+
+
 def measure_hidden_vehicles(
     recording: Recording,
     frames: Sequence[Sequence[VehicleAnnotation]],
@@ -69,7 +81,7 @@ def measure_hidden_vehicles(
     measurements: list[dict[str, object]] = []
     for index, annotations in enumerate(measured_frames):
         for position, item in enumerate(annotations):
-            if not seems_mostly_hidden(item):
+            if not worth_measuring(item):
                 continue
             entry: dict[str, object] = {
                 "frame_index": index,

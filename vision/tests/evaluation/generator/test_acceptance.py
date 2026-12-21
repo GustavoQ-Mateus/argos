@@ -4,6 +4,7 @@ from argos.evaluation.domain.acceptance import check_scenario, is_countable
 from argos.evaluation.domain.ground_truth import CargoFit, VehicleAnnotation
 from argos.evaluation.domain.planner import PlannedVehicle, Role, ScenarioPlan, plan_scenario
 from argos.evaluation.domain.scenario import ScenarioDefinition, Usage, Weather
+from argos.evaluation.domain.traffic import TrafficFailures
 from argos.vision import BoundingBox
 
 MEASURED = ScenarioDefinition("val01", Usage.VALIDATION, 5, Weather.SUNNY, 60, 10)
@@ -163,3 +164,21 @@ def test_one_frame_showing_the_full_height_of_the_cargo_is_enough() -> None:
     assert (
         check_scenario(plan, good_frames(plan, frames=600), FRAME_WIDTH, cargo_fits=resting(plan) + half_hidden) == []
     )
+
+
+def test_vehicles_the_traffic_lost_are_named_before_the_count_they_cause() -> None:
+    plan = plan_scenario(MEASURED)
+    fillers = [vehicle for vehicle in plan.vehicles if vehicle.role == Role.FILLER]
+    stuck, unplaced = fillers[0], fillers[1:4]
+    frames = good_frames(plan, frames=600)
+    for vehicle in unplaced:
+        frames = without(frames, vehicle.identity)
+    traffic = TrafficFailures(tuple(vehicle.identity for vehicle in unplaced), (stuck.identity,))
+
+    problems = check_scenario(plan, frames, FRAME_WIDTH, cargo_fits=resting(plan), traffic=traffic)
+
+    assert problems == [
+        *[f"{vehicle.identity} (filler) was never placed: its entry stayed blocked" for vehicle in unplaced],
+        f"{stuck.identity} (filler) stood still for 5 seconds or more",
+        "only 11 vehicles are clearly seen, at least 12 are needed",
+    ]

@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 
 from argos.evaluation.domain.ground_truth import CameraModel, OrientedBox, SensorFrame, VehicleSolid
+from argos.evaluation.domain.traffic import TrafficFailures
 from argos.evaluation.generator.ports import Shot
 from argos.evaluation.generator.samples import fits_the_frame, watch_target
 
@@ -38,6 +39,10 @@ class Shots:
 
     def shots(self) -> Iterator[Shot]:
         return iter(self._shots)
+
+    @property
+    def traffic(self) -> TrafficFailures:
+        return TrafficFailures()
 
     def portrait(self, model: str, rgb: tuple[int, int, int]) -> Shot:
         raise NotImplementedError

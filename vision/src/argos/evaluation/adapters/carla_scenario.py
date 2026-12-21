@@ -15,6 +15,7 @@ from argos.evaluation.domain.ground_truth import CameraModel, OrientedBox, Senso
 from argos.evaluation.domain.planner import PRE_ROLL_SECONDS, PlannedVehicle, ScenarioPlan
 from argos.evaluation.domain.roof import PropBox, box_on_roof, roof_load
 from argos.evaluation.domain.scenario import Usage, Weather
+from argos.evaluation.domain.traffic import TrafficFailures, stopped_vehicles
 from argos.evaluation.domain.views import View, lies_flat
 from argos.evaluation.generator.ports import Shot
 
@@ -230,6 +231,16 @@ class CarlaRecording:
             "camera_attributes": dict(self._camera_attributes),
             "sun": dict(self._sun),
         }
+
+    @property
+    def traffic(self) -> TrafficFailures:
+        positions = [
+            {identity: vector_of(transform.location) for identity, transform in frame.items()}
+            for frame in self._history
+        ]
+        never_placed = [*self._not_spawned, *(vehicle.identity for vehicle in self._waiting)]
+        frames_per_second = self._plan.definition.frames_per_second
+        return TrafficFailures(tuple(never_placed), stopped_vehicles(positions, frames_per_second))
 
     def start(self) -> None:
         self._light_the_scene()

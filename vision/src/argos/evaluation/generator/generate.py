@@ -11,14 +11,17 @@ from argos.evaluation.domain.acceptance import (
     cargo_placement,
     check_scenario,
     frames_with_unclaimed_vehicles,
+    problems_without_visibility,
 )
 from argos.evaluation.domain.ground_truth import CargoFit, Observation, VehicleSolid, observe
 from argos.evaluation.domain.planner import ScenarioPlan, plan_scenario
 from argos.evaluation.domain.scenario import ScenarioDefinition
 from argos.evaluation.domain.views import view_for
 from argos.evaluation.generator.alone import (
+    MAXIMUM_HIDDEN_MEASUREMENTS,
     compare_with_the_vehicle_alone,
     measure_hidden_vehicles,
+    measurements_needed,
     pick_candidates,
 )
 from argos.evaluation.generator.ports import OpenVideo, Recording, Simulator, VideoWriter
@@ -124,17 +127,26 @@ def generate_scenario(
         observations, solids = record_frames(recording, video, folder, expected, watch)
         with watch.measure("alone_checks"):
             visible_share_checks = check_visible_shares(recording, observations, solids)
-        with watch.measure("hidden_vehicles"):
-            frames, measured = measure_hidden_vehicles(
-                recording, [observation.annotations for observation in observations], solids
-            )
-        observations = [
-            replace(observation, annotations=annotations)
-            for observation, annotations in zip(observations, frames, strict=True)
-        ]
         unclaimed = [observation.unclaimed_pixels for observation in observations]
         fits = [fit for observation in observations for fit in observation.cargo_fits]
-        problems = check_scenario(plan, frames, camera.width, unclaimed, fits)
+        traffic = recording.traffic
+        frames = [observation.annotations for observation in observations]
+        refusals = problems_without_visibility(plan, len(frames), unclaimed, fits, traffic)
+        needed = measurements_needed(frames)
+        if not refusals and needed > MAXIMUM_HIDDEN_MEASUREMENTS:
+            refusals = [
+                f"{needed} times a vehicle would have to be measured alone, "
+                f"more than the limit of {MAXIMUM_HIDDEN_MEASUREMENTS}"
+            ]
+        measured: list[dict[str, object]] = []
+        if not refusals:
+            with watch.measure("hidden_vehicles"):
+                frames, measured = measure_hidden_vehicles(recording, frames, solids)
+            observations = [
+                replace(observation, annotations=annotations)
+                for observation, annotations in zip(observations, frames, strict=True)
+            ]
+        problems = refusals or check_scenario(plan, frames, camera.width, unclaimed, fits, traffic)
         write_json(folder / GROUND_TRUTH_NAME, ground_truth_document(plan, camera, observations))
         report: dict[str, object] = {
             "scenario": definition.id,
@@ -150,6 +162,7 @@ def generate_scenario(
             "seconds_by_step": {"setup": setup_seconds} | watch.seconds,
             "cargo": cargo_report(plan, fits),
             "frames_measured_alone": measured,
+            "visible_shares_were_measured": not refusals,
             **visible_share_checks,
             "view": {"profile": view.profile, "spot_offset": view.spot_offset},
             "recording": dict(recording.details),

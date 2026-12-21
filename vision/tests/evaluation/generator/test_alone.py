@@ -4,7 +4,11 @@ import numpy as np
 import pytest
 
 from argos.evaluation.domain.ground_truth import CameraModel, OrientedBox, SensorFrame, VehicleAnnotation, VehicleSolid
-from argos.evaluation.generator.alone import measure_hidden_vehicles
+from argos.evaluation.domain.traffic import TrafficFailures
+from argos.evaluation.generator.alone import (
+    measure_hidden_vehicles,
+    measurements_needed,
+)
 from argos.evaluation.generator.ports import Shot
 from argos.vision import BoundingBox
 
@@ -25,6 +29,10 @@ class AloneRecording:
 
     def shots(self) -> Iterator[Shot]:
         return iter(())
+
+    @property
+    def traffic(self) -> TrafficFailures:
+        return TrafficFailures()
 
     def portrait(self, model: str, rgb: tuple[int, int, int]) -> Shot:
         raise NotImplementedError
@@ -80,3 +88,13 @@ def test_a_vehicle_that_cannot_be_measured_keeps_the_estimate_and_says_why() -> 
             "error": "the vehicle could not be placed alone",
         }
     ]
+
+
+def test_a_vehicle_that_stays_mostly_hidden_even_with_no_vehicle_in_front_is_not_measured() -> None:
+    recording = AloneRecording(pixels_alone=3000)
+    behind_scenery = annotation(share=0.4, only_vehicles=1.0)
+
+    frames, measured = measure_hidden_vehicles(recording, [[behind_scenery]], [(SOLID,)])
+
+    assert (frames, measured, recording.asked) == ([[behind_scenery]], [], [])
+    assert measurements_needed([[behind_scenery], [annotation()]]) == 1
