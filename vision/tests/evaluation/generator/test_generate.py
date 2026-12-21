@@ -469,3 +469,35 @@ def test_the_report_of_the_showcase_video_says_what_was_tried_at_each_junction(t
     assert "projected_light_box" in scouting[0]
     assert "light_tag_box" not in scouting[-1]
     assert "junction" in report["seconds_by_step"]
+
+
+def capture_with(tmp_path: Path, simulator: FakeSimulator) -> int:
+    arguments = ["--run", "samples", "--host", "x", "--definitions", str(DEFINITIONS), "--output", str(tmp_path)]
+    return run.main(arguments, lambda host: simulator, lambda ffmpeg: FakeVideo)
+
+
+def test_every_junction_tried_by_a_sample_leaves_its_photo(tmp_path: Path) -> None:
+    code = capture_with(tmp_path, FakeSimulator(blocked_stages=1000))
+
+    samples = tmp_path / "samples"
+    scouting = read(samples / "sample-a.json")["junction_scouting"]
+    assert code == 2
+    assert [entry["photo"] for entry in scouting] == [
+        f"scouting/sample-a-junction-{entry['junction_id']}-camera-{entry['pose']}.png" for entry in scouting
+    ]
+    assert all((samples / entry["photo"]).read_bytes().startswith(b"\x89PNG") for entry in scouting)
+    assert not (samples / "sample-a.png").exists()
+
+
+def test_a_photo_that_cannot_be_saved_does_not_bring_down_the_sample(tmp_path: Path) -> None:
+    samples = tmp_path / "samples"
+    samples.mkdir()
+    (samples / "scouting").write_text("a file where the folder should be", encoding="utf-8")
+
+    code = capture_with(tmp_path, FakeSimulator())
+
+    report = read(samples / "sample-a.json")
+    assert code == 0
+    assert report["passed"]
+    assert report["junction_scouting"][0]["photo_error"]
+    assert (samples / "sample-a.png").is_file()

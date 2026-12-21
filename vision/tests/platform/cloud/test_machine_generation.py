@@ -17,6 +17,7 @@ folder="$WORK/results/scenarios/$item"
 [ "$item" = "paint" ] && folder="$WORK/results/paint"
 mkdir -p "$folder"
 echo video > "$folder/video.webm"
+[ "$item" = "samples" ] && mkdir -p "$folder/scouting" && echo photo > "$folder/scouting/photo.png"
 [ "$item" = "$FAILING_ITEM" ] && exit "$FAILING_CODE"
 [ "$item" = "$HANGING_ITEM" ] && exec sleep 30
 echo '{}' > "$folder/report.json"
@@ -126,6 +127,7 @@ def test_the_samples_have_their_own_folder(tmp_path: Path) -> None:
     run_bash(HARNESS, tmp_path, {"ITEMS": "samples"})
 
     assert "results/samples/report.json" in uploads(tmp_path)
+    assert "results/samples/scouting/photo.png" in uploads(tmp_path)
 
 
 @pytest.mark.parametrize(

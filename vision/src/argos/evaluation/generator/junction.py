@@ -1,3 +1,4 @@
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 
 import numpy as np
@@ -14,6 +15,9 @@ MINIMUM_LIGHT_PIXELS = 30
 SCOUTS_PER_JUNCTION = 6
 JUNCTION_SAMPLES = 3
 NO_JUNCTION = "no junction shows the target stopped at the light with both unobstructed"
+
+
+type KeepScout = Callable[[Shot, int, int], Mapping[str, object]]
 
 
 @dataclass(frozen=True, slots=True)
@@ -51,7 +55,7 @@ def judge(shot: Shot, camera: CameraModel, pose: CameraPose, target: str) -> tup
     return passed, {"visible_share": round(share, 4), "fits": fits, "light_pixels": pixels}
 
 
-def frame_the_junction(recording: Recording, plan: ScenarioPlan, rank: int) -> Framing:
+def frame_the_junction(recording: Recording, plan: ScenarioPlan, rank: int, keep: KeepScout | None = None) -> Framing:
     target = next(vehicle for vehicle in plan.vehicles if vehicle.role == Role.TARGET)
     scouting: list[dict[str, object]] = []
     tags_recorded = False
@@ -62,6 +66,8 @@ def frame_the_junction(recording: Recording, plan: ScenarioPlan, rank: int) -> F
             scouting.append(entry)
             if shot is None:
                 continue
+            if keep is not None:
+                entry |= keep(shot, point.junction_id, index)
             passed, judgement = judge(shot, recording.camera, pose, target.identity)
             entry |= judgement
             if not tags_recorded:

@@ -30,6 +30,7 @@ from argos.evaluation.domain.views import SampleVariant
 from argos.evaluation.generator.junction import (
     MINIMUM_LIGHT_PIXELS,
     NO_JUNCTION,
+    KeepScout,
     frame_the_junction,
     light_pixels,
 )
@@ -39,6 +40,7 @@ from argos.evaluation.generator.records import annotation_document, save_sensors
 SAMPLE_DURATION_SECONDS = 40
 FRAMES_AFTER_THE_TARGET_LEFT = SHOWCASE_FRAMES_PER_SECOND
 STILL_BETWEEN_FRAMES_METERS = 0.02
+SCOUTING_FOLDER = "scouting"
 NEVER_WHOLE = "the target is never whole and unobstructed in the picture"
 NEVER_AT_THE_LIGHT = "the target never stood at the light, whole, close and unobstructed"
 
@@ -139,6 +141,25 @@ def watch_target(
     return Watch(best, best_shot, nearest, tuple(fits))
 
 
+def save_picture(path: Path, shot: Shot, camera: CameraModel) -> None:
+    picture = rgb_of(shot.bgra, camera.width, camera.height)
+    path.write_bytes(encode_png(picture, camera.width, camera.height))
+
+
+def scout_keeper(folder: Path, sample: str, camera: CameraModel) -> KeepScout:
+    def keep(shot: Shot, junction_id: int, camera_index: int) -> Mapping[str, object]:
+        name = f"{SCOUTING_FOLDER}/sample-{sample}-junction-{junction_id}-camera-{camera_index}.png"
+        try:
+            (folder / SCOUTING_FOLDER).mkdir(exist_ok=True)
+            save_picture(folder / name, shot, camera)
+        except Exception as error:
+            traceback.print_exc()
+            return {"photo_error": str(error)}
+        return {"photo": name}
+
+    return keep
+
+
 def capture_sample(
     variant: SampleVariant, simulator: Simulator, results: Path, clock: Callable[[], float] = time.monotonic
 ) -> Mapping[str, object]:
@@ -151,7 +172,8 @@ def capture_sample(
         camera = recording.camera
         junction = variant.view.junction
         searched = clock()
-        framing = None if junction is None else frame_the_junction(recording, plan, junction)
+        keep = scout_keeper(folder, variant.name, camera)
+        framing = None if junction is None else frame_the_junction(recording, plan, junction, keep)
         junction_seconds = round(clock() - searched, 1)
         if framing is not None and framing.found is None:
             watch = Watch(None, None, None, ())
@@ -190,8 +212,7 @@ def capture_sample(
             report |= {"junction_seconds": junction_seconds, "junction_scouting": framing.scouting}
         if shot is not None:
             name = f"sample-{variant.name}.png"
-            picture = rgb_of(shot.bgra, camera.width, camera.height)
-            (folder / name).write_bytes(encode_png(picture, camera.width, camera.height))
+            save_picture(folder / name, shot, camera)
             save_sensors(folder / f"sample-{variant.name}.npz", shot)
             report["file"] = name
         if best is not None:
