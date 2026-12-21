@@ -14,6 +14,7 @@ from argos.evaluation.domain.acceptance import (
     problems_without_visibility,
 )
 from argos.evaluation.domain.ground_truth import CargoFit, Observation, VehicleSolid, observe
+from argos.evaluation.domain.junction import clear_the_lane
 from argos.evaluation.domain.planner import ScenarioPlan, plan_scenario
 from argos.evaluation.domain.scenario import ScenarioDefinition
 from argos.evaluation.domain.views import view_for
@@ -24,6 +25,7 @@ from argos.evaluation.generator.alone import (
     measurements_needed,
     pick_candidates,
 )
+from argos.evaluation.generator.junction import NO_JUNCTION, frame_the_junction
 from argos.evaluation.generator.ports import OpenVideo, Recording, Simulator, VideoWriter
 from argos.evaluation.generator.records import (
     GROUND_TRUTH_NAME,
@@ -105,6 +107,26 @@ def cargo_report(plan: ScenarioPlan, fits: Sequence[CargoFit]) -> list[dict[str,
     return entries
 
 
+def refusal_before_recording(
+    definition: ScenarioDefinition,
+    problems: list[str],
+    recording: Recording,
+    simulator: Simulator,
+    wall_seconds: float,
+) -> dict[str, object]:
+    return {
+        "scenario": definition.id,
+        "usage": definition.usage,
+        "seed": definition.seed,
+        "weather": definition.weather,
+        "passed": False,
+        "problems": problems,
+        "wall_seconds": round(wall_seconds, 1),
+        "recording": dict(recording.details),
+        "versions": dict(simulator.versions()),
+    }
+
+
 def generate_scenario(
     definition: ScenarioDefinition,
     simulator: Simulator,
@@ -115,12 +137,23 @@ def generate_scenario(
     folder = scenario_folder(results, definition.id)
     folder.mkdir(parents=True, exist_ok=True)
     (folder / REPORT_NAME).unlink(missing_ok=True)
-    plan = plan_scenario(definition)
     view = view_for(definition)
+    plan = plan_scenario(definition)
+    if view.junction is not None:
+        plan = clear_the_lane(plan)
     started = clock()
     watch = Stopwatch(clock)
     with simulator.record(plan, view) as recording:
         setup_seconds = round(clock() - started, 1)
+        junction_report: dict[str, object] = {}
+        if view.junction is not None:
+            with watch.measure("junction"):
+                framing = frame_the_junction(recording, plan, view.junction)
+            junction_report = {"junction_scouting": framing.scouting}
+            if framing.found is None:
+                report = refusal_before_recording(definition, [NO_JUNCTION], recording, simulator, clock() - started)
+                write_json(folder / REPORT_NAME, report | junction_report)
+                return report | junction_report
         camera = recording.camera
         video = open_video(folder / VIDEO_NAME, camera.width, camera.height, definition.frames_per_second)
         expected = definition.duration_seconds * definition.frames_per_second
@@ -164,6 +197,7 @@ def generate_scenario(
             "frames_measured_alone": measured,
             "visible_shares_were_measured": not refusals,
             **visible_share_checks,
+            **junction_report,
             "view": {"profile": view.profile, "spot_offset": view.spot_offset},
             "recording": dict(recording.details),
             "versions": dict(simulator.versions()),

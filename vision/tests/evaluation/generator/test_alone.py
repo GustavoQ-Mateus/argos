@@ -1,9 +1,11 @@
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterator, Mapping, Sequence
 
 import numpy as np
 import pytest
 
 from argos.evaluation.domain.ground_truth import CameraModel, OrientedBox, SensorFrame, VehicleAnnotation, VehicleSolid
+from argos.evaluation.domain.junction import CameraPose, StopPoint
+from argos.evaluation.domain.planner import PlannedVehicle
 from argos.evaluation.domain.traffic import TrafficFailures
 from argos.evaluation.generator.alone import (
     measure_hidden_vehicles,
@@ -33,6 +35,15 @@ class AloneRecording:
     @property
     def traffic(self) -> TrafficFailures:
         return TrafficFailures()
+
+    def stop_points(self) -> Sequence[StopPoint]:
+        raise NotImplementedError
+
+    def stage(self, stop: StopPoint, pose: CameraPose, vehicle: PlannedVehicle) -> Shot | None:
+        raise NotImplementedError
+
+    def film_at(self, stop: StopPoint, pose: CameraPose) -> None:
+        raise NotImplementedError
 
     def portrait(self, model: str, rgb: tuple[int, int, int]) -> Shot:
         raise NotImplementedError

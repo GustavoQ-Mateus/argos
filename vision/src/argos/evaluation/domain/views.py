@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from argos.evaluation.domain.scenario import ScenarioDefinition, Usage, Weather
 
@@ -25,6 +25,7 @@ class View:
     viewpoint: Viewpoint
     spot_offset: int = 0
     sun: Sun | None = None
+    junction: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -40,25 +41,30 @@ MEASURED_VIEW = View("AutomotiveHDRClean", Viewpoint(6.0, 6.0, 18.0, 70.0))
 STANDARD_PROFILE = "GoPro"
 STANDARD_SUN = Sun(25.0, 225.0)
 SHOWCASE_SEED = 3032
+SECOND_CHOICE_SPOT_OFFSET = 2
 
 
 def standard_view(viewpoint: Viewpoint, spot_offset: int = 0) -> View:
     return View(STANDARD_PROFILE, viewpoint, spot_offset, STANDARD_SUN)
 
 
-SHOWCASE_VIEW = standard_view(Viewpoint(4.0, 5.0, 12.0, 60.0))
+def junction_view(rank: int) -> View:
+    return replace(standard_view(Viewpoint(4.0, 5.0, 12.0, 60.0)), junction=rank)
 
 
-def sample(name: str, cargo: str, viewpoint: Viewpoint, spot_offset: int) -> SampleVariant:
-    return SampleVariant(name, SHOWCASE_SEED, Weather.SUNNY, cargo, standard_view(viewpoint, spot_offset))
+SHOWCASE_VIEW = junction_view(0)
+
+
+def sample(name: str, cargo: str, view: View) -> SampleVariant:
+    return SampleVariant(name, SHOWCASE_SEED, Weather.SUNNY, cargo, view)
 
 
 SAMPLE_VARIANTS = (
-    sample("a", "static.prop.travelcase", Viewpoint(5.0, 7.0, 13.0, 40.0), 1),
-    sample("b", "static.prop.guitarcase", Viewpoint(3.5, 6.0, 9.0, 40.0), 2),
-    sample("c", "static.prop.briefcase", Viewpoint(4.0, 6.0, 11.0, 40.0), 5),
-    sample("d", "static.prop.travelcase", Viewpoint(3.0, 6.5, 10.0, 45.0), 4),
-    sample("e", "static.prop.guitarcase", Viewpoint(6.0, 7.0, 13.0, 35.0), 1),
+    sample("a", "static.prop.travelcase", junction_view(0)),
+    sample("b", "static.prop.travelcase", junction_view(1)),
+    sample("c", "static.prop.briefcase", junction_view(2)),
+    sample("d", "static.prop.travelcase", standard_view(Viewpoint(3.5, 6.0, 9.0, 40.0), SECOND_CHOICE_SPOT_OFFSET)),
+    sample("e", "static.prop.guitarcase", standard_view(Viewpoint(3.2, 5.5, 8.0, 40.0), SECOND_CHOICE_SPOT_OFFSET)),
 )
 
 

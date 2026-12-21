@@ -1,10 +1,11 @@
-from collections.abc import Callable, Generator, Iterator, Mapping
+from collections.abc import Callable, Generator, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from pathlib import Path
 
 import numpy as np
 
 from argos.evaluation.domain.ground_truth import CameraModel, OrientedBox, SensorFrame, VehicleSolid
+from argos.evaluation.domain.junction import CameraPose, StopPoint
 from argos.evaluation.domain.planner import PlannedVehicle, ScenarioPlan
 from argos.evaluation.domain.scenario import Usage
 from argos.evaluation.domain.traffic import TrafficFailures
@@ -16,7 +17,24 @@ CAMERA = CameraModel(WIDTH, HEIGHT, 90.0)
 FRAMES_PER_TURN = 40
 FRAMES_IN_VIEW = 20
 DISTANCE = 10.0
-ROAD, CAR, PROP, POLE = 1, 14, 21, 6
+ROAD, CAR, PROP, POLE, LIGHT = 1, 14, 21, 6, 7
+
+
+def light_box(forward: float, right: float, up: float) -> tuple[tuple[float, float, float], ...]:
+    return tuple(
+        (forward + step_forward, right + step_right, up + step_up)
+        for step_forward in (-0.2, 0.2)
+        for step_right in (-0.2, 0.2)
+        for step_up in (-0.5, 0.5)
+    )
+
+
+FAKE_STOPS = tuple(
+    StopPoint(
+        number, number, (100.0 * number, 0.0, 0.0), (1.0, 0.0, 0.0), (light_box(100.0 * number + 25.0, 4.0, 5.0),), -1
+    )
+    for number in range(1, 5)
+)
 GLASS = (60, 50, 40, 255)
 CARGO_ROWS = slice(132, 147)
 FLOATING_CARGO_ROWS = slice(112, 127)
@@ -48,6 +66,11 @@ class FakeRecording:
         self.cargo_rows = CARGO_ROWS
         self.unavailable_model: str | None = None
         self.traffic = TrafficFailures()
+        self.stops: tuple[StopPoint, ...] = FAKE_STOPS
+        self.blocked_stages = 0
+        self.unplaceable_stages = 0
+        self.staged: list[StopPoint] = []
+        self.filmed: list[StopPoint] = []
         self._parked_vehicle = parked_vehicle
         self.camera = CAMERA
         self.details: Mapping[str, object] = {"spot": plan.spot_choice}
@@ -64,7 +87,7 @@ class FakeRecording:
             if index == self._fail_at:
                 self._crash()
             turn, position = divmod(index, FRAMES_PER_TURN)
-            frame = self._empty_frame()
+            frame = self._scene()
             solids: list[VehicleSolid] = []
             if self._parked_vehicle:
                 paint(frame, slice(20, 50), slice(20, 100), CAR, 9, 30.0)
@@ -86,6 +109,22 @@ class FakeRecording:
         picture[150:170, 290:350] = GLASS
         return Shot(picture.tobytes(), frame, (VehicleSolid("portrait", body(3.0), None),))
 
+    def stop_points(self) -> Sequence[StopPoint]:
+        return self.stops
+
+    def stage(self, stop: StopPoint, pose: CameraPose, vehicle: PlannedVehicle) -> Shot | None:
+        self.staged.append(stop)
+        if len(self.staged) <= self.unplaceable_stages:
+            return None
+        frame = self._empty_frame()
+        frame.tags[:] = LIGHT
+        if len(self.staged) > self.blocked_stages:
+            self._draw(frame, vehicle, 0)
+        return Shot(bytes(WIDTH * HEIGHT * 4), frame, (self._solid(vehicle),))
+
+    def film_at(self, stop: StopPoint, pose: CameraPose) -> None:
+        self.filmed.append(stop)
+
     def alone(self, shot_index: int, identity: str) -> SensorFrame:
         turn = shot_index // FRAMES_PER_TURN
         assert self._plan.vehicles[turn].identity == identity
@@ -98,6 +137,12 @@ class FakeRecording:
     def _occlude(self, frame: SensorFrame, position: int) -> None:
         if self.occluder is not None and position < FRAMES_IN_VIEW // 2:
             paint(frame, slice(140, 220), slice(343, 400), self.occluder, 900, DISTANCE - 2.0)
+
+    def _scene(self) -> SensorFrame:
+        frame = self._empty_frame()
+        if self.filmed:
+            frame.tags[:] = LIGHT
+        return frame
 
     def _empty_frame(self) -> SensorFrame:
         return SensorFrame(
@@ -137,8 +182,15 @@ class FakeSimulator:
         occluder: int | None = None,
         floating_cargo: bool = False,
         traffic: TrafficFailures | None = None,
+        stops: tuple[StopPoint, ...] = FAKE_STOPS,
+        blocked_stages: int = 0,
+        unplaceable_stages: int = 0,
     ) -> None:
         self.traffic = traffic or TrafficFailures()
+        self.stops = stops
+        self.blocked_stages = blocked_stages
+        self.unplaceable_stages = unplaceable_stages
+        self.recorded: list[FakeRecording] = []
         self.floating_cargo = floating_cargo
         self.occluder = occluder
         self.broken_view = broken_view
@@ -164,6 +216,10 @@ class FakeSimulator:
         recording.occluder = self.occluder
         recording.unavailable_model = self.unavailable_model
         recording.traffic = self.traffic
+        recording.stops = self.stops
+        recording.blocked_stages = self.blocked_stages
+        recording.unplaceable_stages = self.unplaceable_stages
+        self.recorded.append(recording)
         if self.floating_cargo:
             recording.cargo_rows = FLOATING_CARGO_ROWS
         yield recording

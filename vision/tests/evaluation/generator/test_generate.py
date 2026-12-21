@@ -8,7 +8,9 @@ from typing import Any
 
 import pytest
 from tests.evaluation.generator.fake_simulator import (
+    CAMERA,
     CAR,
+    FAKE_STOPS,
     HEIGHT,
     POLE,
     WIDTH,
@@ -17,6 +19,7 @@ from tests.evaluation.generator.fake_simulator import (
     MachineCrashError,
 )
 
+from argos.evaluation.domain.junction import camera_poses, clear_the_lane
 from argos.evaluation.domain.planner import CARGO_PROPS, Role, plan_scenario
 from argos.evaluation.domain.scenario import load_definition
 from argos.evaluation.domain.traffic import TrafficFailures
@@ -151,6 +154,8 @@ def test_the_samples_are_full_size_png_files_with_their_settings(tmp_path: Path)
     assert report["profile"] == "GoPro"
     assert report["target_width_share"] >= 0.25
     assert [view.profile for view in simulator.views] == ["GoPro"] * 5
+    assert [len(recording.filmed) for recording in simulator.recorded] == [1, 1, 1, 0, 0]
+    assert len({recording.filmed[0].junction_id for recording in simulator.recorded[:3]}) == 3
 
 
 def test_a_vehicle_without_ground_truth_in_the_picture_rejects_the_scenario(tmp_path: Path) -> None:
@@ -268,11 +273,56 @@ def test_the_samples_and_the_showcase_video_share_the_standard_style() -> None:
     assert {(view.profile, view.sun) for view in views} == {("GoPro", Sun(25.0, 225.0))}
 
 
-def test_the_samples_look_for_a_clean_spot_and_carry_each_of_the_three_props() -> None:
-    spots = {(sample_plan(variant).spot_choice + variant.view.spot_offset) % 7 for variant in SAMPLE_VARIANTS}
+def test_three_samples_stop_at_different_lights_and_two_stay_on_the_street_of_the_second_choice() -> None:
+    at_lights = [variant for variant in SAMPLE_VARIANTS if variant.view.junction is not None]
+    on_the_street = [variant for variant in SAMPLE_VARIANTS if variant.view.junction is None]
+    spots = {(sample_plan(variant).spot_choice + variant.view.spot_offset) % 7 for variant in on_the_street}
 
-    assert spots == {0, 1, 3, 4}
+    assert [variant.view.junction for variant in at_lights] == [0, 1, 2]
+    assert len(on_the_street) == 2
+    assert spots == {1}
     assert {variant.cargo for variant in SAMPLE_VARIANTS} == set(CARGO_PROPS)
+
+
+def test_the_video_stops_at_a_light_and_the_measured_scenarios_never_do() -> None:
+    showcase = view_for(load_definition(DEFINITIONS / "showcase01.json"))
+
+    assert showcase.junction == 0
+    assert view_for(DEFINITION).junction is None
+
+
+def test_a_sample_without_a_fitting_junction_is_refused_with_the_reason_and_the_others_go_on(tmp_path: Path) -> None:
+    arguments = ["--run", "samples", "--host", "x", "--definitions", str(DEFINITIONS), "--output", str(tmp_path)]
+
+    code = run.main(arguments, lambda host: FakeSimulator(stops=()), lambda ffmpeg: FakeVideo)
+
+    report = read(tmp_path / "samples" / "sample-a.json")
+    assert code == 2
+    assert report["problems"] == ["no junction shows the target stopped at the light with both unobstructed"]
+    assert "file" not in report
+    assert (tmp_path / "samples" / "sample-d.png").is_file()
+
+
+def test_the_showcase_video_without_a_fitting_junction_is_refused_before_recording(tmp_path: Path) -> None:
+    definition = load_definition(DEFINITIONS / "showcase01.json")
+
+    report = generate_scenario(definition, FakeSimulator(stops=()), FakeVideo, tmp_path)
+
+    assert report["problems"] == ["no junction shows the target stopped at the light with both unobstructed"]
+    folder = tmp_path / "scenarios" / "showcase01"
+    assert sorted(path.name for path in folder.iterdir()) == ["report.json"]
+
+
+def test_a_junction_where_the_target_is_hidden_is_passed_over_for_the_next_one(tmp_path: Path) -> None:
+    poses_of_the_first_junction = len(camera_poses(FAKE_STOPS[0], CAMERA))
+    simulator = FakeSimulator(blocked_stages=poses_of_the_first_junction)
+
+    generate_scenario(load_definition(DEFINITIONS / "showcase01.json"), simulator, FakeVideo, tmp_path)
+
+    [recording] = simulator.recorded
+    assert poses_of_the_first_junction > 0
+    assert recording.staged == [FAKE_STOPS[0]] * poses_of_the_first_junction + [FAKE_STOPS[3]]
+    assert recording.filmed == [FAKE_STOPS[3]]
 
 
 def test_the_sample_report_says_where_the_low_sun_is(tmp_path: Path) -> None:
@@ -300,9 +350,10 @@ def test_the_samples_film_the_plan_of_the_showcase_video() -> None:
     for variant in SAMPLE_VARIANTS:
         plan = sample_plan(variant)
 
+        filmed = showcase if variant.view.junction is None else clear_the_lane(showcase)
         assert plan.vehicles == tuple(
             replace(vehicle, cargo=variant.cargo) if vehicle.role == Role.TARGET else vehicle
-            for vehicle in showcase.vehicles
+            for vehicle in filmed.vehicles
         )
         assert plan.spot_choice == showcase.spot_choice
 
@@ -390,3 +441,30 @@ def test_a_scenario_already_rejected_does_not_spend_time_measuring_hidden_vehicl
     report = read(folder_of(tmp_path) / "report.json")
     assert "hidden_vehicles" not in report["seconds_by_step"]
     assert report["visible_shares_were_measured"] is False
+
+
+def test_a_junction_where_the_target_cannot_be_placed_is_passed_over_for_the_next_one(tmp_path: Path) -> None:
+    poses_of_the_first_junction = len(camera_poses(FAKE_STOPS[0], CAMERA))
+    simulator = FakeSimulator(unplaceable_stages=poses_of_the_first_junction)
+
+    generate_scenario(load_definition(DEFINITIONS / "showcase01.json"), simulator, FakeVideo, tmp_path)
+
+    [recording] = simulator.recorded
+    assert recording.filmed == [FAKE_STOPS[3]]
+
+
+def test_the_report_of_the_showcase_video_says_what_was_tried_at_each_junction(tmp_path: Path) -> None:
+    poses_of_the_first_junction = len(camera_poses(FAKE_STOPS[0], CAMERA))
+    simulator = FakeSimulator(blocked_stages=poses_of_the_first_junction)
+
+    generate_scenario(load_definition(DEFINITIONS / "showcase01.json"), simulator, FakeVideo, tmp_path)
+
+    report = read(tmp_path / "scenarios" / "showcase01" / "report.json")
+    scouting = report["junction_scouting"]
+    assert [entry["junction_id"] for entry in scouting] == [1] * poses_of_the_first_junction + [4]
+    assert scouting[0]["visible_share"] == 0.0
+    assert scouting[0]["light_pixels"] > 0
+    assert "light_tag_box" in scouting[0]
+    assert "projected_light_box" in scouting[0]
+    assert "light_tag_box" not in scouting[-1]
+    assert "junction" in report["seconds_by_step"]

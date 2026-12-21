@@ -73,7 +73,8 @@ def traffic_problems(plan: ScenarioPlan, traffic: TrafficFailures) -> list[str]:
         f"{identity} ({roles[identity]}) stood still for {STOPPED_SECONDS:.0f} seconds or more"
         for identity in traffic.stopped
     ]
-    return unplaced + stopped
+    light = [] if traffic.light is None else [traffic.light]
+    return light + unplaced + stopped
 
 
 def recording_problems(

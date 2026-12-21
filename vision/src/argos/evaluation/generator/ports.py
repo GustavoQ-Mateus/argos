@@ -1,11 +1,12 @@
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterator, Mapping, Sequence
 from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
 from argos.evaluation.domain.ground_truth import CameraModel, SensorFrame, VehicleSolid
-from argos.evaluation.domain.planner import ScenarioPlan
+from argos.evaluation.domain.junction import CameraPose, StopPoint
+from argos.evaluation.domain.planner import PlannedVehicle, ScenarioPlan
 from argos.evaluation.domain.traffic import TrafficFailures
 from argos.evaluation.domain.views import View
 
@@ -32,6 +33,12 @@ class Recording(Protocol):
     def alone(self, shot_index: int, identity: str) -> SensorFrame: ...
 
     def portrait(self, model: str, rgb: tuple[int, int, int]) -> Shot: ...
+
+    def stop_points(self) -> Sequence[StopPoint]: ...
+
+    def stage(self, stop: StopPoint, pose: CameraPose, vehicle: PlannedVehicle) -> Shot | None: ...
+
+    def film_at(self, stop: StopPoint, pose: CameraPose) -> None: ...
 
 
 class Simulator(Protocol):

@@ -12,10 +12,18 @@ import numpy as np
 
 from argos.evaluation.domain.catalogue import PAINTS
 from argos.evaluation.domain.ground_truth import CameraModel, OrientedBox, SensorFrame, Vector, VehicleSolid
-from argos.evaluation.domain.planner import PRE_ROLL_SECONDS, PlannedVehicle, ScenarioPlan
+from argos.evaluation.domain.junction import (
+    TARGET_NEVER_STOPPED,
+    CameraPose,
+    LightCycle,
+    LightPhase,
+    StopPoint,
+    stopped_car_center_along,
+)
+from argos.evaluation.domain.planner import PRE_ROLL_SECONDS, PlannedVehicle, Role, ScenarioPlan
 from argos.evaluation.domain.roof import PropBox, box_on_roof, roof_load
 from argos.evaluation.domain.scenario import Usage, Weather
-from argos.evaluation.domain.traffic import TrafficFailures, stopped_vehicles
+from argos.evaluation.domain.traffic import TrafficFailures, free_to_move, gives_up_on_the_entry, stopped_vehicles
 from argos.evaluation.domain.views import View, lies_flat
 from argos.evaluation.generator.ports import Shot
 
@@ -37,7 +45,10 @@ PATH_POINTS = 30
 SPAWN_LIFT_METERS = 0.3
 SPEED_KILOMETERS_PER_HOUR = 25.0
 FOLLOWING_DISTANCE_METERS = 4.0
-LATE_SPAWN_LIMIT_SECONDS = 10.0
+JUNCTION_EXIT_METERS = 60.0
+JUNCTION_SEARCH_METERS = 20.0
+SAME_APPROACH_METERS = 12.0
+TRAFFIC_LIGHTS = "traffic.traffic_light*"
 MEASURE_HEIGHT_METERS = 40.0
 AIM_HEIGHT_METERS = 0.8
 ALONE_LIFT_METERS = 0.05
@@ -141,6 +152,38 @@ def neighbour_lane(waypoint: carla.Waypoint) -> carla.Waypoint:
     return waypoint
 
 
+def junction_ahead(stop: carla.Waypoint) -> int | None:
+    current = stop
+    for _ in range(round(JUNCTION_SEARCH_METERS / WALK_STEP_METERS)):
+        if current.is_junction:
+            return current.junction_id
+        options = current.next(WALK_STEP_METERS)
+        if not options:
+            return None
+        current = options[0]
+    return None
+
+
+def straight_upstream(stop: carla.Waypoint) -> float | None:
+    for upstream in UPSTREAM_CHOICES_METERS:
+        if is_straight(stop, lambda current: current.previous(WALK_STEP_METERS), upstream):
+            return upstream
+    return None
+
+
+def neighbour_side(waypoint: carla.Waypoint) -> int:
+    other = neighbour_lane(waypoint)
+    if other is waypoint:
+        return 0
+    here, there = waypoint.transform.location, other.transform.location
+    right = waypoint.transform.get_right_vector()
+    return 1 if (there.x - here.x) * right.x + (there.y - here.y) * right.y > 0.0 else -1
+
+
+def straightest(options: Sequence[carla.Waypoint], heading_degrees: float) -> carla.Waypoint:
+    return min(options, key=lambda option: yaw_difference(option.transform.rotation.yaw, heading_degrees))
+
+
 def try_to_hide_map_vehicles(world: carla.World) -> str:
     try:
         return f"{hide_map_vehicles(world)} map vehicles disabled"
@@ -168,6 +211,29 @@ class Placement:
     actor: carla.Vehicle
     cargo: carla.Actor | None
     cargo_size: Vector | None
+
+
+@dataclass(frozen=True, slots=True)
+class Approach:
+    stop: carla.Waypoint
+    upstream_meters: float
+    lights: tuple[carla.TrafficLight, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class StopLine:
+    light: carla.TrafficLight
+    stop: carla.Waypoint
+    junction_id: int
+
+
+def shares_the_approach(line: StopLine, other: StopLine) -> bool:
+    here, there = line.stop.transform, other.stop.transform
+    return (
+        other.junction_id == line.junction_id
+        and yaw_difference(there.rotation.yaw, here.rotation.yaw) <= STRAIGHT_LIMIT_DEGREES
+        and math.hypot(there.location.x - here.location.x, there.location.y - here.location.y) <= SAME_APPROACH_METERS
+    )
 
 
 class CarlaRecording:
@@ -205,6 +271,15 @@ class CarlaRecording:
         self._sun: dict[str, float] = {}
         self._profile_applied = False
         self._portraits = 0
+        self._target = next((item.identity for item in plan.vehicles if item.role == Role.TARGET), "")
+        self._approaches: dict[tuple[int, Vector], Approach] = {}
+        self._filmed_stop: StopPoint | None = None
+        self._lights: tuple[carla.TrafficLight, ...] = ()
+        self._cycle: LightCycle | None = None
+        self._green: list[bool] = []
+        self._green_since: float | None = -math.inf
+        self._light_mismatches = 0
+        self._seconds = -PRE_ROLL_SECONDS
 
     @property
     def details(self) -> Mapping[str, object]:
@@ -230,6 +305,21 @@ class CarlaRecording:
             },
             "camera_attributes": dict(self._camera_attributes),
             "sun": dict(self._sun),
+            "approaches_found": len(self._approaches),
+            "junction": self._junction_details(),
+        }
+
+    def _junction_details(self) -> Mapping[str, object] | None:
+        if self._filmed_stop is None or self._cycle is None:
+            return None
+        return {
+            "light_id": self._filmed_stop.light_id,
+            "lights_controlled": len(self._lights),
+            "junction_id": self._filmed_stop.junction_id,
+            "stop_position": [round(value, 3) for value in self._filmed_stop.position],
+            "target_stopped_at_red": self._cycle.stopped,
+            "frames_on_red": self._green.count(False),
+            "state_read_back_mismatches": self._light_mismatches,
         }
 
     @property
@@ -238,9 +328,21 @@ class CarlaRecording:
             {identity: vector_of(transform.location) for identity, transform in frame.items()}
             for frame in self._history
         ]
-        never_placed = [*self._not_spawned, *(vehicle.identity for vehicle in self._waiting)]
         frames_per_second = self._plan.definition.frames_per_second
-        return TrafficFailures(tuple(never_placed), stopped_vehicles(positions, frames_per_second))
+        if self._cycle is None:
+            never_placed = [*self._not_spawned, *(vehicle.identity for vehicle in self._waiting)]
+            return TrafficFailures(tuple(never_placed), stopped_vehicles(positions, frames_per_second))
+        blocked = [
+            vehicle.identity
+            for vehicle in self._waiting
+            if gives_up_on_the_entry(self._seconds, vehicle.entry_seconds, self._green_since)
+        ]
+        free = free_to_move(self._green, frames_per_second)
+        return TrafficFailures(
+            (*self._not_spawned, *blocked),
+            stopped_vehicles(positions, frames_per_second, free),
+            None if self._cycle.stopped else TARGET_NEVER_STOPPED,
+        )
 
     def start(self) -> None:
         self._light_the_scene()
@@ -280,8 +382,10 @@ class CarlaRecording:
         pre_roll = round(PRE_ROLL_SECONDS / self.step_seconds)
         total = definition.duration_seconds * definition.frames_per_second * self._ticks_per_frame
         for tick in range(pre_roll + total):
+            self._seconds = tick * self.step_seconds - PRE_ROLL_SECONDS
             self._remove_passed()
-            self._spawn_due(tick * self.step_seconds - PRE_ROLL_SECONDS)
+            self._spawn_due(self._seconds)
+            self._run_the_light(self._seconds)
             frame = self._world.tick()
             recording_tick = tick - pre_roll
             if recording_tick >= 0 and recording_tick % self._ticks_per_frame == 0:
@@ -311,20 +415,98 @@ class CarlaRecording:
         actor = self._spawn(model, rgb, road, ALONE_LIFT_METERS)
         if actor is None:
             raise RuntimeError(f"{model} could not be placed for its portrait")
+        return self._still_shot("portrait", Placement(actor, None, None), road)
+
+    def stop_points(self) -> list[StopPoint]:
+        lines = self._stop_lines()
+        points: list[StopPoint] = []
+        for line in lines:
+            side, upstream = neighbour_side(line.stop), straight_upstream(line.stop)
+            if side == 0 or upstream is None or line.stop.is_junction:
+                continue
+            boxes = tuple(
+                tuple(vector_of(vertex) for vertex in box.get_world_vertices(carla.Transform()))
+                for box in line.light.get_light_boxes()
+            )
+            forward = line.stop.transform.get_forward_vector()
+            position = vector_of(line.stop.transform.location)
+            heading = (forward.x, forward.y, 0.0)
+            points.append(StopPoint(line.light.id, line.junction_id, position, heading, boxes, side))
+            lights = {other.light.id: other.light for other in lines if shares_the_approach(line, other)}
+            self._approaches[(line.light.id, position)] = Approach(line.stop, upstream, tuple(lights.values()))
+        return points
+
+    def stage(self, stop: StopPoint, pose: CameraPose, vehicle: PlannedVehicle) -> Shot | None:
+        approach = self._approaches[(stop.light_id, stop.position)]
+        self._move_camera(pose)
+        road = approach.stop.previous(-stopped_car_center_along())[0].transform
+        placed = self._create(vehicle, road, ALONE_LIFT_METERS)
+        return None if placed is None else self._still_shot(vehicle.identity, placed, road)
+
+    def film_at(self, stop: StopPoint, pose: CameraPose) -> None:
+        approach = self._approaches[(stop.light_id, stop.position)]
+        self._move_camera(pose)
+        self._spot, self._upstream = approach.stop, approach.upstream_meters
+        self._filmed_stop, self._lights, self._cycle = stop, approach.lights, LightCycle()
+        for light in self._traffic_lights():
+            light.set_state(carla.TrafficLightState.Green)
+        self._world.freeze_all_traffic_lights(True)
+
+    def _traffic_lights(self) -> list[carla.TrafficLight]:
+        lights: list[carla.TrafficLight] = []
+        for actor in self._world.get_actors().filter(TRAFFIC_LIGHTS):
+            assert isinstance(actor, carla.TrafficLight)
+            lights.append(actor)
+        return lights
+
+    def _stop_lines(self) -> list[StopLine]:
+        lines: list[StopLine] = []
+        for light in self._traffic_lights():
+            for stop in light.get_stop_waypoints():
+                junction = junction_ahead(stop)
+                if junction is not None:
+                    lines.append(StopLine(light, stop, junction))
+        return lines
+
+    def _move_camera(self, pose: CameraPose) -> None:
+        location = carla.Location(*pose.position)
+        self._camera_transform = carla.Transform(location, carla.Rotation(pose.pitch_degrees, pose.yaw_degrees, 0.0))
+        for sensor in self._sensors:
+            sensor.set_transform(self._camera_transform)
+        self._light_the_scene()
+
+    def _still_shot(self, identity: str, placed: Placement, road: carla.Transform) -> Shot:
         try:
-            actor.set_simulate_physics(False)
-            actor.set_transform(road)
+            placed.actor.set_simulate_physics(False)
+            placed.actor.set_transform(road)
             ticks = PORTRAIT_SETTLE_TICKS if self._portraits == 0 else PORTRAIT_TICKS
             frame = 0
             for _ in range(ticks):
                 frame = self._world.tick()
             self._portraits += 1
             images = [self._image(frames, frame) for frames in self._queues]
-            body = oriented_box(actor, actor.get_transform(), self._camera_transform)
+            body = oriented_box(placed.actor, placed.actor.get_transform(), self._camera_transform)
+            cargo = None if placed.cargo_size is None else box_on_roof(body, placed.cargo_size)
             sensors = decode_sensors(bytes(images[1].raw_data), bytes(images[2].raw_data), FRAME_WIDTH, FRAME_HEIGHT)
-            return Shot(bytes(images[0].raw_data), sensors, (VehicleSolid("portrait", body, None),))
+            return Shot(bytes(images[0].raw_data), sensors, (VehicleSolid(identity, body, cargo),))
         finally:
-            actor.destroy()
+            if placed.cargo is not None:
+                placed.cargo.destroy()
+            placed.actor.destroy()
+
+    def _run_the_light(self, seconds: float) -> None:
+        placed = self._placed.get(self._target)
+        if self._cycle is None or placed is None:
+            return
+        line, location = self._spot.transform, placed.actor.get_location()
+        forward = line.get_forward_vector()
+        distance = (line.location.x - location.x) * forward.x + (line.location.y - location.y) * forward.y
+        velocity = placed.actor.get_velocity()
+        red = self._cycle.step(seconds, distance, math.hypot(velocity.x, velocity.y)) is LightPhase.HOLDING
+        if red != (self._green_since is None):
+            self._green_since = None if red else seconds
+            for light in self._lights:
+                light.set_state(carla.TrafficLightState.Red if red else carla.TrafficLightState.Green)
 
     def clear_traffic(self) -> None:
         for identity in list(self._placed):
@@ -365,7 +547,7 @@ class CarlaRecording:
             entry = self._entry(vehicle.lane)
             placed = self._create(vehicle, entry.transform, SPAWN_LIFT_METERS)
             if placed is None:
-                if seconds - vehicle.entry_seconds < LATE_SPAWN_LIMIT_SECONDS:
+                if not gives_up_on_the_entry(seconds, vehicle.entry_seconds, self._green_since):
                     return
                 self._not_spawned.append(vehicle.identity)
             else:
@@ -404,12 +586,12 @@ class CarlaRecording:
             options = current.next(PATH_STEP_METERS)
             if not options:
                 break
-            current = options[0]
+            current = options[0] if self._cycle is None else straightest(options, current.transform.rotation.yaw)
             path.append(current.transform.location)
         actor.set_autopilot(True, self._manager.get_port())
         self._manager.set_path(actor, path)
         self._manager.auto_lane_change(actor, False)
-        self._manager.ignore_lights_percentage(actor, 100.0)
+        self._manager.ignore_lights_percentage(actor, 100.0 if self._cycle is None else 0.0)
         self._manager.ignore_signs_percentage(actor, 100.0)
         self._manager.distance_to_leading_vehicle(actor, FOLLOWING_DISTANCE_METERS)
         self._manager.set_desired_speed(actor, SPEED_KILOMETERS_PER_HOUR)
@@ -454,10 +636,11 @@ class CarlaRecording:
     def _remove_passed(self) -> None:
         road = self._spot.transform
         forward = road.get_forward_vector()
+        exit_meters = EXIT_METERS if self._cycle is None else JUNCTION_EXIT_METERS
         for identity, placed in list(self._placed.items()):
             location = placed.actor.get_location()
             passed = (location.x - road.location.x) * forward.x + (location.y - road.location.y) * forward.y
-            if passed > EXIT_METERS:
+            if passed > exit_meters:
                 self._remove(identity)
 
     def _remove(self, identity: str) -> None:
@@ -479,6 +662,11 @@ class CarlaRecording:
 
     def _shoot(self, frame: int) -> Shot:
         images = [self._image(frames, frame) for frames in self._queues]
+        if self._cycle is not None:
+            green = self._green_since is not None
+            expected = carla.TrafficLightState.Green if green else carla.TrafficLightState.Red
+            self._light_mismatches += any(light.get_state() != expected for light in self._lights)
+            self._green.append(green)
         solids: list[VehicleSolid] = []
         transforms: dict[str, carla.Transform] = {}
         for identity, placed in self._placed.items():
