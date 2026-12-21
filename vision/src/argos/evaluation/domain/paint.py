@@ -3,17 +3,17 @@ from dataclasses import dataclass
 import numpy as np
 import numpy.typing as npt
 
-from argos.evaluation.domain.catalogue import PAINTS, Color
+from argos.evaluation.domain.catalogue import Color
 
 Rgb = tuple[int, int, int]
 Picture = npt.NDArray[np.uint8]
 Mask = npt.NDArray[np.bool_]
 
 REFERENCE_PAINTS: tuple[Rgb, Rgb] = ((255, 0, 255), (0, 255, 0))
-ALTERNATIVE_PAINTS: dict[Color, tuple[Rgb, ...]] = {
-    Color.GRAY: ((125, 125, 125), (155, 155, 155)),
-    Color.SILVER: ((200, 205, 215), (225, 230, 238)),
-    Color.YELLOW: ((255, 215, 0), (255, 255, 0)),
+CANDIDATE_PAINTS: dict[Color, tuple[Rgb, ...]] = {
+    Color.ORANGE: ((255, 90, 0), (255, 120, 0), (255, 150, 0)),
+    Color.BROWN: ((110, 55, 15), (150, 85, 35)),
+    Color.WHITE: ((255, 255, 255),),
 }
 MINIMUM_PAINT_DIFFERENCE = 80
 LIGHTNESS_BAND_PERCENTILES = (15.0, 85.0)
@@ -25,7 +25,6 @@ LUMINANCE_WEIGHTS = (0.2126, 0.7152, 0.0722)
 class PaintCandidate:
     color: Color
     rgb: Rgb
-    current: bool
 
 
 @dataclass(frozen=True, slots=True)
@@ -37,11 +36,7 @@ class MeasuredPaint:
 
 
 def calibration_candidates() -> list[PaintCandidate]:
-    candidates: list[PaintCandidate] = []
-    for color, rgb in PAINTS.items():
-        candidates.append(PaintCandidate(color, rgb, True))
-        candidates.extend(PaintCandidate(color, other, False) for other in ALTERNATIVE_PAINTS.get(color, ()))
-    return candidates
+    return [PaintCandidate(color, rgb) for color, values in CANDIDATE_PAINTS.items() for rgb in values]
 
 
 def paint_mask(first: Picture, second: Picture, vehicle: Mask) -> Mask:

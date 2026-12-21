@@ -6,8 +6,8 @@ EXCLUDED_MODELS = ("vehicle.taxi.ford", "vehicle.ue4.audi.tt", "vehicle.ue4.merc
 PAINTS: dict[Color, tuple[int, int, int]] = {
     Color.WHITE: (235, 235, 235),
     Color.BLACK: (12, 12, 12),
-    Color.GRAY: (90, 90, 90),
-    Color.SILVER: (175, 180, 185),
+    Color.GRAY: (125, 125, 125),
+    Color.SILVER: (200, 205, 215),
     Color.RED: (170, 15, 15),
     Color.BLUE: (15, 45, 150),
     Color.GREEN: (20, 110, 40),

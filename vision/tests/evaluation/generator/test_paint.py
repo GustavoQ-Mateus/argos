@@ -20,16 +20,18 @@ def calibrate(results: Path, simulator: FakeSimulator) -> tuple[int, Any]:
     return code, json.loads((results / "paint" / "report.json").read_text(encoding="utf-8"))
 
 
-def test_the_candidates_are_the_palette_and_two_alternatives_for_gray_silver_and_yellow() -> None:
+def test_gray_and_silver_use_the_values_the_author_chose_from_the_photographs() -> None:
+    assert (PAINTS[Color.GRAY], PAINTS[Color.SILVER]) == ((125, 125, 125), (200, 205, 215))
+
+
+def test_only_the_new_colors_are_photographed_and_none_of_them_is_in_the_palette() -> None:
     candidates = calibration_candidates()
 
-    assert {(item.color, item.rgb) for item in candidates if item.current} == set(PAINTS.items())
-    assert Counter(item.color for item in candidates if not item.current) == {
-        Color.GRAY: 2,
-        Color.SILVER: 2,
-        Color.YELLOW: 2,
-    }
-    assert len({(item.color, item.rgb) for item in candidates}) == len(candidates)
+    assert Counter(item.color for item in candidates) == {Color.ORANGE: 3, Color.BROWN: 2, Color.WHITE: 1}
+    assert [item.rgb for item in candidates if item.color == Color.WHITE] == [(255, 255, 255)]
+    assert not {item.rgb for item in candidates} & set(PAINTS.values())
+    assert len({item.rgb for item in candidates}) == len(candidates)
+    assert not {Color.ORANGE, Color.BROWN} & set(PAINTS)
 
 
 def test_only_vehicle_pixels_that_change_with_the_paint_are_bodywork() -> None:

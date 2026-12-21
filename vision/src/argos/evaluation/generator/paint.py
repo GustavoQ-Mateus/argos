@@ -79,7 +79,6 @@ def measure_candidate(
         "model": model,
         "color": candidate.color,
         "rgb": list(candidate.rgb),
-        "current": candidate.current,
         "file": name,
         "road_median": road_median(picture, shot),
     } | asdict(measured_paint(picture, bodywork))
