@@ -52,10 +52,15 @@ def open_video(executable: Path | None) -> VideoTool | None:
     return FfmpegVideo(executable)
 
 
+def keep_code(code: int) -> int:
+    return code
+
+
 def main(
     arguments: Sequence[str],
     connector: Callable[[str], ProbeSimulator] = connect,
     video_opener: Callable[[Path | None], VideoTool | None] = open_video,
+    finish: Callable[[int], int] = keep_code,
 ) -> int:
     options = parse(arguments)
     simulator = connector(options.host)
@@ -74,9 +79,9 @@ def main(
         report = write_report(options.output / options.test, failed)
         print(f"{options.test} failed: {type(error).__name__}", file=sys.stderr)
         print(f"wrote {report.name} for {options.test}")
-        return 1
+        return finish(1)
     print(f"wrote {report.name} for {options.test}")
-    return 0
+    return finish(0)
 
 
 def exit_without_teardown(code: int) -> NoReturn:
@@ -85,12 +90,12 @@ def exit_without_teardown(code: int) -> NoReturn:
     os._exit(code)
 
 
-def run_and_exit(arguments: Sequence[str], entry: Callable[[Sequence[str]], int] = main) -> NoReturn:
+def run_and_exit(arguments: Sequence[str], entry: Callable[..., int] = main) -> NoReturn:
     try:
-        code = entry(arguments)
+        code = entry(arguments, finish=exit_without_teardown)
     except Exception:
         traceback.print_exc()
-        code = 1
+        exit_without_teardown(1)
     exit_without_teardown(code)
 
 
