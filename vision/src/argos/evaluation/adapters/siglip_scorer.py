@@ -1,20 +1,23 @@
 import platform
 from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import Self
+from typing import TYPE_CHECKING, Self
 
 import torch
 import transformers
 from transformers import AutoModel, AutoProcessor
-from transformers.image_utils import LoadedImage, load_image
+from transformers.image_utils import load_image
 
 from argos.evaluation.adapters.model_files import SIGLIP2_BASE_256, fetch_model
+
+if TYPE_CHECKING:
+    from transformers.image_utils import LoadedImage
 
 TEXT_LENGTH = 64
 BATCH_SIZE = 16
 
 
-def scaled(image: LoadedImage, factor: float) -> LoadedImage:
+def scaled(image: "LoadedImage", factor: float) -> "LoadedImage":
     if factor >= 1.0:
         return image
     width, height = image.size
