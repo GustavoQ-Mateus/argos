@@ -50,13 +50,30 @@ def rgb_of(bgra: bytes, width: int, height: int) -> bytes:
     return np.frombuffer(bgra, dtype=np.uint8).reshape(height, width, 4)[:, :, 2::-1].tobytes()
 
 
-def watch_target(recording: Recording, target: str) -> tuple[Sighting | None, Shot | None]:
+@dataclass(frozen=True)
+class Watch:
+    best: Sighting | None
+    best_shot: Shot | None
+    nearest_to_the_aim: Shot | None
+
+
+def watch_target(recording: Recording, target: str, aim_distance_meters: float) -> Watch:
     best: Sighting | None = None
     best_shot: Shot | None = None
+    nearest: Shot | None = None
+    nearest_gap = float("inf")
+    entered = False
     last_seen: int | None = None
     for index, shot in enumerate(recording.shots()):
-        if all(vehicle.identity != target for vehicle in shot.vehicles):
+        solid = next((vehicle for vehicle in shot.vehicles if vehicle.identity == target), None)
+        if solid is None:
+            if entered:
+                break
             continue
+        entered = True
+        gap = abs(solid.body.center[0] - aim_distance_meters)
+        if gap < nearest_gap:
+            nearest, nearest_gap = shot, gap
         observation = observe(shot.sensors, recording.camera, shot.vehicles, MINIMUM_WIDTH_PIXELS)
         item = next((found for found in observation.annotations if found.identity == target), None)
         if item is None or not is_countable(item):
@@ -66,7 +83,7 @@ def watch_target(recording: Recording, target: str) -> tuple[Sighting | None, Sh
         last_seen = index
         if best is None or item.box.width > best.annotation.box.width:
             best, best_shot = Sighting(index, item, observation.unclaimed_pixels), shot
-    return best, best_shot
+    return Watch(best, best_shot, nearest)
 
 
 def capture_sample(
@@ -79,7 +96,8 @@ def capture_sample(
     target = next(vehicle for vehicle in plan.vehicles if vehicle.role == Role.TARGET)
     with simulator.record(plan, variant.view) as recording:
         camera = recording.camera
-        best, shot = watch_target(recording, target.identity)
+        watch = watch_target(recording, target.identity, variant.view.viewpoint.aim_distance_meters)
+        best, shot = watch.best, watch.best_shot or watch.nearest_to_the_aim
         report: dict[str, object] = {
             "sample": variant.name,
             "seed": variant.seed,
@@ -98,13 +116,14 @@ def capture_sample(
             "recording": dict(recording.details),
             "passed": best is not None,
         }
-        if best is not None and shot is not None:
+        if shot is not None:
             name = f"sample-{variant.name}.png"
             picture = rgb_of(shot.bgra, camera.width, camera.height)
             (folder / name).write_bytes(encode_png(picture, camera.width, camera.height))
             save_sensors(folder / f"sample-{variant.name}.npz", shot)
+            report["file"] = name
+        if best is not None:
             report |= {
-                "file": name,
                 "frame_index": best.index,
                 "target": annotation_document(best.annotation),
                 "target_width_share": round(best.annotation.box.width / camera.width, 4),

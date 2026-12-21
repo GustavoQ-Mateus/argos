@@ -200,3 +200,19 @@ def test_a_vehicle_without_ground_truth_is_saved_with_its_box_in_every_frame(tmp
     assert truth["frames"][30]["unclaimed"] == [
         {"box": {"left": 20, "top": 20, "width": 80, "height": 30}, "pixels": 2400}
     ]
+
+
+def test_a_sample_whose_target_is_never_annotated_still_leaves_the_picture_and_the_sensors(tmp_path: Path) -> None:
+    targets = {sample_plan(variant).vehicles[0].identity for variant in SAMPLE_VARIANTS}
+    arguments = ["--run", "samples", "--host", "x", "--definitions", str(DEFINITIONS), "--output", str(tmp_path)]
+
+    code = run.main(arguments, lambda host: FakeSimulator(hidden=targets), lambda ffmpeg: FakeVideo)
+
+    samples = tmp_path / "samples"
+    assert code == 1
+    report = read(samples / "sample-a.json")
+    assert report["passed"] is False
+    assert report["file"] == "sample-a.png"
+    assert "target" not in report
+    assert (samples / "sample-a.png").is_file()
+    assert (samples / "sample-a.npz").is_file()
