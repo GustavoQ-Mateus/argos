@@ -3,6 +3,7 @@ import traceback
 from collections import deque
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import Future, ThreadPoolExecutor
+from dataclasses import replace
 from pathlib import Path
 
 from argos.evaluation.domain.acceptance import (
@@ -15,7 +16,11 @@ from argos.evaluation.domain.ground_truth import CargoFit, Observation, VehicleS
 from argos.evaluation.domain.planner import ScenarioPlan, plan_scenario
 from argos.evaluation.domain.scenario import ScenarioDefinition
 from argos.evaluation.domain.views import view_for
-from argos.evaluation.generator.alone import compare_with_the_vehicle_alone, pick_candidates
+from argos.evaluation.generator.alone import (
+    compare_with_the_vehicle_alone,
+    measure_hidden_vehicles,
+    pick_candidates,
+)
 from argos.evaluation.generator.ports import OpenVideo, Recording, Simulator, VideoWriter
 from argos.evaluation.generator.records import (
     GROUND_TRUTH_NAME,
@@ -118,7 +123,14 @@ def generate_scenario(
         observations, solids = record_frames(recording, video, folder, expected, watch)
         with watch.measure("alone_checks"):
             visible_share_checks = check_visible_shares(recording, observations, solids)
-        frames = [observation.annotations for observation in observations]
+        with watch.measure("hidden_vehicles"):
+            frames, measured = measure_hidden_vehicles(
+                recording, [observation.annotations for observation in observations], solids
+            )
+        observations = [
+            replace(observation, annotations=annotations)
+            for observation, annotations in zip(observations, frames, strict=True)
+        ]
         unclaimed = [observation.unclaimed_pixels for observation in observations]
         fits = [fit for observation in observations for fit in observation.cargo_fits]
         problems = check_scenario(plan, frames, camera.width, unclaimed, fits)
@@ -136,6 +148,7 @@ def generate_scenario(
             "wall_seconds": round(clock() - started, 1),
             "seconds_by_step": {"setup": setup_seconds} | watch.seconds,
             "cargo": cargo_report(plan, fits),
+            "frames_measured_alone": measured,
             **visible_share_checks,
             "view": {"profile": view.profile, "spot_offset": view.spot_offset},
             "recording": dict(recording.details),

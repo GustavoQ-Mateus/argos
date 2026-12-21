@@ -228,6 +228,7 @@ def test_the_report_says_how_long_each_step_took(tmp_path: Path) -> None:
         "waiting_for_ground_truth",
         "sensor_samples",
         "alone_checks",
+        "hidden_vehicles",
     }
 
 
@@ -344,3 +345,12 @@ def test_a_sample_with_a_floating_cargo_does_not_pass(tmp_path: Path) -> None:
     assert report["passed"] is False
     assert "does not rest on the roof" in report["problems"][0]
     assert (tmp_path / "samples" / "sample-a.png").is_file()
+
+
+def test_the_report_lists_the_frames_measured_against_the_vehicle_alone(tmp_path: Path) -> None:
+    generate_scenario(DEFINITION, FakeSimulator(), FakeVideo, tmp_path)
+
+    report = read(folder_of(tmp_path) / "report.json")
+
+    assert report["frames_measured_alone"] == []
+    assert "hidden_vehicles" in report["seconds_by_step"]

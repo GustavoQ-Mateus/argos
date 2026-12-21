@@ -1,7 +1,8 @@
+import traceback
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
-from argos.evaluation.domain.acceptance import MINIMUM_WIDTH_PIXELS
+from argos.evaluation.domain.acceptance import MINIMUM_VISIBLE_SHARE, MINIMUM_WIDTH_PIXELS
 from argos.evaluation.domain.ground_truth import VehicleAnnotation, VehicleSolid, annotate
 from argos.evaluation.generator.ports import Recording
 
@@ -38,10 +39,60 @@ def pick_candidates(
     return sorted(widest[:MAXIMUM_CHECKS], key=lambda candidate: candidate.frame_index)
 
 
+def pixels_of_the_vehicle_alone(recording: Recording, frame_index: int, solid: VehicleSolid) -> int:
+    frame = recording.alone(frame_index, solid.identity)
+    alone = annotate(frame, recording.camera, [solid])
+    return alone[0].visible_pixels if alone else 0
+
+
+def seems_mostly_hidden(annotation: VehicleAnnotation) -> bool:
+    return annotation.box.width >= MINIMUM_WIDTH_PIXELS and annotation.visible_share < MINIMUM_VISIBLE_SHARE
+
+
+def with_measured_share(annotation: VehicleAnnotation, pixels_alone: int) -> VehicleAnnotation:
+    pixels = annotation.visible_pixels
+    not_hidden_by_vehicles = max(pixels_alone, pixels)
+    hidden_by_the_scene = max(0.0, pixels / annotation.visible_share - pixels / annotation.share_counting_only_vehicles)
+    return replace(
+        annotation,
+        visible_share=pixels / (not_hidden_by_vehicles + hidden_by_the_scene),
+        share_counting_only_vehicles=pixels / not_hidden_by_vehicles,
+    )
+
+
+def measure_hidden_vehicles(
+    recording: Recording,
+    frames: Sequence[Sequence[VehicleAnnotation]],
+    solids: Sequence[Sequence[VehicleSolid]],
+) -> tuple[list[list[VehicleAnnotation]], list[dict[str, object]]]:
+    measured_frames = [list(annotations) for annotations in frames]
+    measurements: list[dict[str, object]] = []
+    for index, annotations in enumerate(measured_frames):
+        for position, item in enumerate(annotations):
+            if not seems_mostly_hidden(item):
+                continue
+            entry: dict[str, object] = {
+                "frame_index": index,
+                "identity": item.identity,
+                "estimated": round(item.visible_share, 4),
+            }
+            measurements.append(entry)
+            try:
+                solid = next(vehicle for vehicle in solids[index] if vehicle.identity == item.identity)
+                pixels = pixels_of_the_vehicle_alone(recording, index, solid)
+                if not pixels:
+                    raise RuntimeError("the vehicle alone has no visible pixel")
+            except Exception as error:
+                traceback.print_exc()
+                entry["error"] = str(error)
+                continue
+            annotations[position] = with_measured_share(item, pixels)
+            entry["measured"] = round(annotations[position].visible_share, 4)
+    return measured_frames, measurements
+
+
 def compare_with_the_vehicle_alone(recording: Recording, candidate: Candidate) -> dict[str, object]:
-    frame = recording.alone(candidate.frame_index, candidate.solid.identity)
-    alone = annotate(frame, recording.camera, [candidate.solid])
-    pixels = alone[0].visible_pixels if alone else 0
+    pixels = pixels_of_the_vehicle_alone(recording, candidate.frame_index, candidate.solid)
     estimated = candidate.annotation.share_counting_only_vehicles
     measured = candidate.annotation.visible_pixels / pixels if pixels else None
     return {
