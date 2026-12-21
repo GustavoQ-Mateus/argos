@@ -1,3 +1,4 @@
+import tomllib
 from pathlib import Path
 from typing import Any
 
@@ -7,6 +8,8 @@ from tools.check_licenses import DEFAULT_EXCEPTIONS, find_outside_group, load_ex
 LOCK_FILE = Path(__file__).resolve().parents[2] / "uv.lock"
 NVIDIA_PREFIX = "nvidia-"
 CUDA_TOOLKIT = "cuda-toolkit"
+PROJECT_FILE = LOCK_FILE.with_name("pyproject.toml")
+PACKAGE_WITH_GPL_PARTS = "av"
 
 
 def entry(name: str, dependencies: tuple[str, ...] = ()) -> dict[str, Any]:
@@ -102,3 +105,17 @@ def test_the_gpu_group_exceptions_cover_the_packages_the_adr_names(group: str) -
 
     assert {"nvidia-cublas", "nvidia-cudnn-cu13", "nvidia-cusparselt-cu13", "cuda-toolkit"} <= names
     assert len(names) == 13
+
+
+def test_the_package_with_gpl_parts_cannot_be_installed_on_any_platform_or_group() -> None:
+    names = {entry["name"] for entry in read_lock(LOCK_FILE)["package"]}
+
+    assert PACKAGE_WITH_GPL_PARTS not in names
+
+
+def test_the_gpu_group_pins_the_releases_that_do_not_bring_it() -> None:
+    project = tomllib.loads(PROJECT_FILE.read_text(encoding="utf-8"))
+
+    pinned = set(project["dependency-groups"]["gpu"])
+
+    assert {"rfdetr==1.13.0", "trackers==2.6.1", "supervision==0.29.1"} <= pinned

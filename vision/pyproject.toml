@@ -7,6 +7,7 @@ license = "MIT"
 requires-python = "==3.13.*"
 dependencies = [
     "mlflow==3.18.2",
+    "numpy==2.5.5",
     "protobuf==7.37.0",
     "pydantic==2.14.4",
     "pydantic-settings==2.16.4",
@@ -32,8 +33,11 @@ dev = [
     "ruff==0.17.8",
 ]
 gpu = [
+    "rfdetr==1.13.0",
+    "supervision==0.29.1",
     "torch==2.16.0",
     "torchvision==0.29.1",
+    "trackers==2.6.1",
     "transformers==5.27.1",
 ]
 
