@@ -18,6 +18,7 @@ ACCEPTED: list[tuple[str, dict[str, Any]]] = [
     ("with source url", manifest_dict(valid_file(source_url="https://example.org/file"))),
     ("with scenario and seed", manifest_dict(valid_file(scenario="town-1", seed=7))),
     ("with usage", manifest_dict(valid_file(scenario="town-1", seed=0, usage="evaluation"))),
+    ("showcase usage", manifest_dict(valid_file(scenario="town-1", seed=0, usage="showcase"))),
     ("fractional seconds", manifest_dict(valid_file(recorded_at="2026-12-18T10:00:00.123456Z"))),
     ("nested path", manifest_dict(valid_file(path="a/b/c.bin"))),
 ]

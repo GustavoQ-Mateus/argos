@@ -12,7 +12,7 @@ NON_BLANK_PATTERN = r"\S"
 UTC_DATE_PATTERN = r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$"
 URL_PATTERN = r"^https?://\S+$"
 
-Usage = Literal["training", "validation", "evaluation"]
+Usage = Literal["training", "validation", "evaluation", "showcase"]
 NonBlank = Annotated[str, Field(pattern=NON_BLANK_PATTERN)]
 STRICT = ConfigDict(extra="forbid", frozen=True, regex_engine="python-re")
 
