@@ -131,6 +131,7 @@ class FakeSimulator:
         parked_vehicle: bool = False,
         broken_view: View | None = None,
         unavailable_model: str | None = None,
+        recordings_before_failure: int | None = None,
         occluder: int | None = None,
         floating_cargo: bool = False,
     ) -> None:
@@ -138,6 +139,7 @@ class FakeSimulator:
         self.occluder = occluder
         self.broken_view = broken_view
         self.unavailable_model = unavailable_model
+        self.recordings_before_failure = recordings_before_failure
         self.parked_vehicle = parked_vehicle
         self.fail_at = fail_at
         self.hidden = hidden or set()
@@ -150,6 +152,8 @@ class FakeSimulator:
     @contextmanager
     def record(self, plan: ScenarioPlan, view: View) -> Generator[FakeRecording]:
         self.views.append(view)
+        if self.recordings_before_failure is not None and len(self.views) > self.recordings_before_failure:
+            raise MachineCrashError("the simulator is gone")
         if view == self.broken_view:
             raise MachineCrashError("this camera could not be set up")
         recording = FakeRecording(plan, self.fail_at, self.hidden, self.crash, self.parked_vehicle)

@@ -85,3 +85,11 @@ def test_a_model_that_cannot_be_photographed_is_recorded_and_the_other_goes_on(t
         ("sunny", "vehicle.kia.niro"),
         ("cloudy", "vehicle.kia.niro"),
     ]
+
+
+def test_a_simulator_lost_after_the_first_weather_keeps_what_was_measured(tmp_path: Path) -> None:
+    code, report = calibrate(tmp_path, FakeSimulator(recordings_before_failure=1))
+
+    assert (code, report["passed"]) == (1, False)
+    assert {item["weather"] for item in report["measurements"]} == {"sunny"}
+    assert report["problems"] == ["every model in cloudy: the simulator is gone"]

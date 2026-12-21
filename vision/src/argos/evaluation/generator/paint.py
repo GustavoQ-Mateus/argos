@@ -77,6 +77,28 @@ def measure_candidate(
     } | asdict(measured_paint(picture, bodywork))
 
 
+def photograph_weather(
+    simulator: Simulator,
+    weather: Weather,
+    folder: Path,
+    measurements: list[Mapping[str, object]],
+    errors: list[dict[str, object]],
+) -> Mapping[str, object]:
+    definition = ScenarioDefinition(
+        PAINT_FOLDER, Usage.VALIDATION, PAINT_SEED, weather, PAINT_PLAN_SECONDS, PAINT_PLAN_FRAMES_PER_SECOND
+    )
+    with simulator.record(plan_scenario(definition), MEASURED_VIEW) as recording:
+        for model in PAINT_MODELS:
+            try:
+                bodywork = bodywork_of(recording, model)
+                for candidate in calibration_candidates():
+                    measurements.append(measure_candidate(recording, weather, model, candidate, bodywork, folder))
+            except Exception as error:
+                traceback.print_exc()
+                errors.append({"weather": weather, "model": model, "error": str(error)})
+        return dict(recording.details)
+
+
 def capture_paint(
     simulator: Simulator, results: Path, clock: Callable[[], float] = time.monotonic
 ) -> Mapping[str, object]:
@@ -88,19 +110,11 @@ def capture_paint(
     errors: list[dict[str, object]] = []
     recording_details: Mapping[str, object] = {}
     for weather in PAINT_WEATHERS:
-        definition = ScenarioDefinition(
-            PAINT_FOLDER, Usage.VALIDATION, PAINT_SEED, weather, PAINT_PLAN_SECONDS, PAINT_PLAN_FRAMES_PER_SECOND
-        )
-        with simulator.record(plan_scenario(definition), MEASURED_VIEW) as recording:
-            recording_details = dict(recording.details)
-            for model in PAINT_MODELS:
-                try:
-                    bodywork = bodywork_of(recording, model)
-                    for candidate in calibration_candidates():
-                        measurements.append(measure_candidate(recording, weather, model, candidate, bodywork, folder))
-                except Exception as error:
-                    traceback.print_exc()
-                    errors.append({"weather": weather, "model": model, "error": str(error)})
+        try:
+            recording_details = photograph_weather(simulator, weather, folder, measurements, errors)
+        except Exception as error:
+            traceback.print_exc()
+            errors.append({"weather": weather, "model": "every model", "error": str(error)})
     report: dict[str, object] = {
         "passed": not errors,
         "problems": [f"{item['model']} in {item['weather']}: {item['error']}" for item in errors],
