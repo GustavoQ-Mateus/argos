@@ -21,12 +21,17 @@ from argos.evaluation.domain.scenario import Weather, load_definition
 from argos.evaluation.domain.views import SAMPLE_VARIANTS
 from argos.evaluation.generator import run
 from argos.evaluation.generator.generate import generate_scenario
-from argos.evaluation.generator.pending import pending_scenarios
+from argos.evaluation.generator.pending import backlog
 from argos.evaluation.generator.samples import sample_plan
 
 VISION = Path(__file__).resolve().parents[3]
 DEFINITIONS = VISION / "scenarios"
 DEFINITION = load_definition(DEFINITIONS / "val01.json")
+
+
+def waiting(results: Path) -> list[str]:
+    found = backlog(DEFINITIONS, results / "scenarios")
+    return [*found.to_generate, *found.rejected]
 
 
 def folder_of(results: Path) -> Path:
@@ -70,13 +75,12 @@ def test_a_crash_halfway_leaves_no_report_and_the_scenario_is_generated_again(tm
     with pytest.raises(MachineCrashError):
         generate_scenario(DEFINITION, FakeSimulator(fail_at=300), FakeVideo, tmp_path)
 
-    generated = tmp_path / "scenarios"
     assert not (folder_of(tmp_path) / "report.json").exists()
-    assert "val01" in pending_scenarios(DEFINITIONS, generated)
+    assert "val01" in waiting(tmp_path)
 
     generate_scenario(DEFINITION, FakeSimulator(), FakeVideo, tmp_path)
 
-    pending = pending_scenarios(DEFINITIONS, generated)
+    pending = waiting(tmp_path)
     assert "val01" not in pending
     assert len(pending) == 28
 
@@ -87,7 +91,7 @@ def test_a_crash_while_redoing_a_scenario_removes_the_old_report(tmp_path: Path)
     with pytest.raises(MachineCrashError):
         generate_scenario(DEFINITION, FakeSimulator(fail_at=10), FakeVideo, tmp_path)
 
-    assert "val01" in pending_scenarios(DEFINITIONS, tmp_path / "scenarios")
+    assert "val01" in waiting(tmp_path)
 
 
 def test_a_process_killed_halfway_leaves_the_scenario_pending(tmp_path: Path) -> None:
@@ -107,7 +111,7 @@ def test_a_process_killed_halfway_leaves_the_scenario_pending(tmp_path: Path) ->
 
     assert completed.returncode == 9, completed.stderr
     assert not (folder_of(tmp_path) / "report.json").exists()
-    assert "val01" in pending_scenarios(DEFINITIONS, tmp_path / "scenarios")
+    assert "val01" in waiting(tmp_path)
 
 
 def test_a_rejected_scenario_says_why_and_stays_pending(tmp_path: Path) -> None:
@@ -118,7 +122,7 @@ def test_a_rejected_scenario_says_why_and_stays_pending(tmp_path: Path) -> None:
     assert not report["passed"]
     problems = read(folder_of(tmp_path) / "report.json")["problems"]
     assert f"{target.identity} (target) is not clearly seen" in problems
-    assert "val01" in pending_scenarios(DEFINITIONS, tmp_path / "scenarios")
+    assert "val01" in waiting(tmp_path)
 
 
 def test_the_entry_point_runs_one_scenario_and_answers_with_the_result(tmp_path: Path) -> None:
@@ -217,7 +221,7 @@ def test_the_report_says_how_long_each_step_took(tmp_path: Path) -> None:
 
     steps = read(folder_of(tmp_path) / "report.json")["seconds_by_step"]
 
-    assert set(steps) == {"setup", "simulator", "video", "ground_truth", "sensor_samples", "alone_checks"}
+    assert set(steps) == {"setup", "simulator", "video", "waiting_for_ground_truth", "sensor_samples", "alone_checks"}
 
 
 def test_a_vehicle_without_ground_truth_is_saved_with_its_box_in_every_frame(tmp_path: Path) -> None:

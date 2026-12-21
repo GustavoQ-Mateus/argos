@@ -13,11 +13,15 @@ CARGO_MARGIN_METERS = 0.05
 OCCLUSION_TOLERANCE_METERS = 0.3
 MINIMUM_OWNED_SHARE = 0.5
 NEAR_PLANE_METERS = 0.1
+TAG_VALUES = 256
+NOBODY = -1
 
 Vector = tuple[float, float, float]
 Points = npt.NDArray[np.float64]
 Mask = npt.NDArray[np.bool_]
 Indexes = npt.NDArray[np.intp]
+Pixels = tuple[Indexes, Indexes]
+IS_VEHICLE_TAG: Mask = np.isin(np.arange(TAG_VALUES), VEHICLE_TAGS)
 
 
 @dataclass(frozen=True, slots=True)
@@ -128,9 +132,11 @@ def world_points(frame: SensorFrame, camera: CameraModel, rows: Indexes, columns
     return camera.rays(rows, columns) * frame.depth[rows, columns][:, None]
 
 
-def owners(frame: SensorFrame, camera: CameraModel, vehicles: Sequence[VehicleSolid]) -> npt.NDArray[np.int32]:
-    labels = np.full(frame.tags.shape, -1, dtype=np.int32)
-    rows, columns = np.nonzero(np.isin(frame.tags, VEHICLE_TAGS))
+def owners(
+    frame: SensorFrame, camera: CameraModel, vehicles: Sequence[VehicleSolid], pixels: Pixels
+) -> npt.NDArray[np.int32]:
+    labels = np.full(frame.tags.shape, NOBODY, dtype=np.int32)
+    rows, columns = pixels
     if not len(rows) or not vehicles:
         return labels
     points = world_points(frame, camera, rows, columns)
@@ -144,31 +150,31 @@ def owners(frame: SensorFrame, camera: CameraModel, vehicles: Sequence[VehicleSo
     )
     best = np.argmax(inside, axis=0)
     owned = inside[best, np.arange(len(sizes))] >= MINIMUM_OWNED_SHARE * sizes
-    labels[rows, columns] = np.where(owned, best, -1)[groups]
+    labels[rows, columns] = np.where(owned, best, NOBODY)[groups]
     return labels
 
 
-def cargo_mask(frame: SensorFrame, camera: CameraModel, cargo: OrientedBox | None) -> Mask:
-    mask = np.zeros(frame.tags.shape, dtype=np.bool_)
+def cargo_pixels(frame: SensorFrame, camera: CameraModel, cargo: OrientedBox | None) -> Pixels:
     if cargo is None:
-        return mask
+        nothing = np.empty(0, dtype=np.intp)
+        return nothing, nothing
     rows, columns = projected_pixels(cargo, camera)
     inside = cargo.contains(world_points(frame, camera, rows, columns), CARGO_MARGIN_METERS)
-    mask[rows[inside], columns[inside]] = True
-    return mask
+    return rows[inside], columns[inside]
 
 
-def hidden_pixels(frame: SensorFrame, camera: CameraModel, body: OrientedBox, own: Mask) -> Mask:
-    mask = np.zeros(frame.tags.shape, dtype=np.bool_)
+def pixels_in_front(frame: SensorFrame, camera: CameraModel, body: OrientedBox) -> Pixels:
     rows, columns = projected_pixels(body, camera)
     entry = body.entry_depths(camera.rays(rows, columns))
     in_front = np.isfinite(entry) & (frame.depth[rows, columns] < entry - OCCLUSION_TOLERANCE_METERS)
-    mask[rows[in_front], columns[in_front]] = True
-    return mask & ~own
+    return rows[in_front], columns[in_front]
 
 
-def unclaimed_vehicles(frame: SensorFrame, labels: npt.NDArray[np.int32], minimum_width: int) -> list[UnclaimedRegion]:
-    rows, columns = np.nonzero(np.isin(frame.tags, VEHICLE_TAGS) & (labels < 0))
+def unclaimed_vehicles(
+    frame: SensorFrame, labels: npt.NDArray[np.int32], pixels: Pixels, minimum_width: int
+) -> list[UnclaimedRegion]:
+    of_nobody = labels[pixels] == NOBODY
+    rows, columns = pixels[0][of_nobody], pixels[1][of_nobody]
     if not len(rows):
         return []
     identifiers, groups = np.unique(frame.instances[rows, columns], return_inverse=True)
@@ -185,52 +191,67 @@ def unclaimed_vehicles(frame: SensorFrame, labels: npt.NDArray[np.int32], minimu
 
 
 def annotations_of(
-    frame: SensorFrame, camera: CameraModel, vehicles: Sequence[VehicleSolid], labels: npt.NDArray[np.int32]
+    frame: SensorFrame,
+    camera: CameraModel,
+    vehicles: Sequence[VehicleSolid],
+    labels: npt.NDArray[np.int32],
+    pixels: Pixels,
 ) -> list[VehicleAnnotation]:
-    cargos = [cargo_mask(frame, camera, vehicle.cargo) for vehicle in vehicles]
-    vehicle_pixels = np.isin(frame.tags, VEHICLE_TAGS)
+    of_somebody = labels[pixels] != NOBODY
+    rows, columns = pixels[0][of_somebody], pixels[1][of_somebody]
+    owner = labels[rows, columns]
+    by_owner = np.argsort(owner, kind="stable")
+    ends = np.searchsorted(owner[by_owner], np.arange(len(vehicles) + 1))
+    cargos = [cargo_pixels(frame, camera, vehicle.cargo) for vehicle in vehicles]
+    cargos_covering = np.zeros(frame.tags.shape, dtype=np.uint8)
+    for cargo in cargos:
+        cargos_covering[cargo] += 1
+    own_cargo = np.zeros(frame.tags.shape, dtype=np.bool_)
     annotations: list[VehicleAnnotation] = []
     for index, vehicle in enumerate(vehicles):
-        visible = labels == index
-        count = int(np.count_nonzero(visible))
+        span = by_owner[ends[index] : ends[index + 1]]
+        count = len(span)
         if not count:
             continue
-        hidden = hidden_pixels(frame, camera, vehicle.body, visible | cargos[index])
-        of_vehicles = vehicle_pixels.copy()
-        for other, cargo in enumerate(cargos):
-            if other != index:
-                of_vehicles |= cargo
+        own_cargo[cargos[index]] = True
+        front = pixels_in_front(frame, camera, vehicle.body)
+        hidden = (labels[front] != index) & ~own_cargo[front]
+        another_cargo = cargos_covering[front] > own_cargo[front]
+        by_vehicle = IS_VEHICLE_TAG[frame.tags[front]] | another_cargo
+        own_cargo[cargos[index]] = False
         hidden_count = int(np.count_nonzero(hidden))
-        hidden_by_vehicles = int(np.count_nonzero(hidden & of_vehicles))
-        rows, columns = np.nonzero(visible)
-        box = BoundingBox(
-            int(columns.min()),
-            int(rows.min()),
-            int(columns.max() - columns.min() + 1),
-            int(rows.max() - rows.min() + 1),
-        )
+        hidden_by_vehicles = int(np.count_nonzero(hidden & by_vehicle))
+        left, top = int(columns[span].min()), int(rows[span].min())
+        box = BoundingBox(left, top, int(columns[span].max()) - left + 1, int(rows[span].max()) - top + 1)
         annotations.append(
             VehicleAnnotation(
                 vehicle.identity,
                 box,
                 count,
                 count / (count + hidden_count),
-                int(np.count_nonzero(cargos[index])),
+                len(cargos[index][0]),
                 count / (count + hidden_by_vehicles),
             )
         )
     return annotations
 
 
+def vehicle_pixels(frame: SensorFrame) -> Pixels:
+    rows, columns = np.nonzero(IS_VEHICLE_TAG[frame.tags])
+    return rows, columns
+
+
 def annotate(frame: SensorFrame, camera: CameraModel, vehicles: Sequence[VehicleSolid]) -> list[VehicleAnnotation]:
-    return annotations_of(frame, camera, vehicles, owners(frame, camera, vehicles))
+    pixels = vehicle_pixels(frame)
+    return annotations_of(frame, camera, vehicles, owners(frame, camera, vehicles, pixels), pixels)
 
 
 def observe(
     frame: SensorFrame, camera: CameraModel, vehicles: Sequence[VehicleSolid], minimum_width: int
 ) -> Observation:
-    labels = owners(frame, camera, vehicles)
+    pixels = vehicle_pixels(frame)
+    labels = owners(frame, camera, vehicles, pixels)
     return Observation(
-        annotations_of(frame, camera, vehicles, labels),
-        unclaimed_vehicles(frame, labels, minimum_width),
+        annotations_of(frame, camera, vehicles, labels, pixels),
+        unclaimed_vehicles(frame, labels, pixels, minimum_width),
     )

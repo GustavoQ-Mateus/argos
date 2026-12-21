@@ -1,7 +1,14 @@
 import structlog
 import typer
 
-from argos.cli import cloud_commands, experiment_commands, manifest_commands, model_commands, tool_commands
+from argos.cli import (
+    cloud_commands,
+    experiment_commands,
+    manifest_commands,
+    model_commands,
+    scenario_commands,
+    tool_commands,
+)
 from argos.cli.context import settings_of
 from argos.platform.config import REPOSITORY_ROOT, ConfigurationError, load_settings
 from argos.platform.logs import configure_logging
@@ -15,6 +22,7 @@ app.add_typer(experiment_commands.app, name="experiment")
 app.add_typer(cloud_commands.app, name="cloud")
 app.add_typer(tool_commands.app, name="tools")
 app.add_typer(model_commands.app, name="models")
+app.add_typer(scenario_commands.app, name="scenarios")
 
 
 @app.callback()
