@@ -1,0 +1,135 @@
+from collections.abc import Callable, Generator, Iterator, Mapping
+from contextlib import contextmanager
+from pathlib import Path
+
+import numpy as np
+
+from argos.evaluation.domain.ground_truth import CameraModel, OrientedBox, SensorFrame, VehicleSolid
+from argos.evaluation.domain.planner import PlannedVehicle, ScenarioPlan
+from argos.evaluation.domain.scenario import Usage
+from argos.evaluation.domain.views import View
+from argos.evaluation.generator.ports import Shot
+
+WIDTH, HEIGHT = 640, 360
+CAMERA = CameraModel(WIDTH, HEIGHT, 90.0)
+FRAMES_PER_TURN = 40
+FRAMES_IN_VIEW = 20
+DISTANCE = 10.0
+ROAD, CAR, PROP = 1, 14, 20
+
+
+def body(width: float) -> OrientedBox:
+    return OrientedBox((DISTANCE + 0.5, 0.0, 0.0), ((0.5, 0.0, 0.0), (0.0, width / 2, 0.0), (0.0, 0.0, 1.0)))
+
+
+CARGO = OrientedBox((DISTANCE, 0.0, 1.25), ((0.2, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 0.25)))
+
+
+def paint(frame: SensorFrame, rows: slice, columns: slice, tag: int, instance: int, depth: float) -> None:
+    frame.tags[rows, columns] = tag
+    frame.instances[rows, columns] = instance
+    frame.depth[rows, columns] = depth
+
+
+class FakeRecording:
+    def __init__(
+        self,
+        plan: ScenarioPlan,
+        fail_at: int | None,
+        hidden: set[str],
+        crash: Callable[[], None],
+        parked_vehicle: bool,
+    ) -> None:
+        self._parked_vehicle = parked_vehicle
+        self.camera = CAMERA
+        self.details: Mapping[str, object] = {"spot": plan.spot_choice}
+        self._plan = plan
+        self._fail_at = fail_at
+        self._hidden = hidden
+        self._crash = crash
+        self._vehicle_width = 6.0 if plan.definition.usage == Usage.SHOWCASE else 3.0
+
+    def shots(self) -> Iterator[Shot]:
+        total = self._plan.definition.duration_seconds * self._plan.definition.frames_per_second
+        picture = bytes(WIDTH * HEIGHT * 4)
+        for index in range(total):
+            if index == self._fail_at:
+                self._crash()
+            turn, position = divmod(index, FRAMES_PER_TURN)
+            frame = self._empty_frame()
+            solids: list[VehicleSolid] = []
+            if self._parked_vehicle:
+                paint(frame, slice(20, 50), slice(20, 100), CAR, 9, 30.0)
+            if turn < len(self._plan.vehicles) and position < FRAMES_IN_VIEW:
+                vehicle = self._plan.vehicles[turn]
+                solids.append(self._solid(vehicle))
+                if vehicle.identity not in self._hidden:
+                    self._draw(frame, vehicle, turn)
+            yield Shot(picture, frame, tuple(solids))
+
+    def alone(self, shot_index: int, identity: str) -> SensorFrame:
+        turn = shot_index // FRAMES_PER_TURN
+        assert self._plan.vehicles[turn].identity == identity
+        frame = self._empty_frame()
+        self._draw(frame, self._plan.vehicles[turn], turn)
+        return frame
+
+    def _empty_frame(self) -> SensorFrame:
+        return SensorFrame(
+            np.full((HEIGHT, WIDTH), ROAD, dtype=np.uint8),
+            np.zeros((HEIGHT, WIDTH), dtype=np.uint32),
+            np.full((HEIGHT, WIDTH), 100.0, dtype=np.float32),
+        )
+
+    def _solid(self, vehicle: PlannedVehicle) -> VehicleSolid:
+        return VehicleSolid(vehicle.identity, body(self._vehicle_width), CARGO if vehicle.cargo else None)
+
+    def _draw(self, frame: SensorFrame, vehicle: PlannedVehicle, turn: int) -> None:
+        half = round(self._vehicle_width / 2 * CAMERA.focal_length / DISTANCE)
+        paint(frame, slice(148, 212), slice(320 - half, 320 + half), CAR, turn + 100, DISTANCE)
+        if vehicle.cargo:
+            paint(frame, slice(132, 147), slice(290, 350), PROP, turn + 500, DISTANCE - 0.2)
+
+
+class MachineCrashError(RuntimeError):
+    pass
+
+
+def raise_crash() -> None:
+    raise MachineCrashError("the machine went down")
+
+
+class FakeSimulator:
+    def __init__(
+        self,
+        fail_at: int | None = None,
+        hidden: set[str] | None = None,
+        crash: Callable[[], None] = raise_crash,
+        parked_vehicle: bool = False,
+    ) -> None:
+        self.parked_vehicle = parked_vehicle
+        self.fail_at = fail_at
+        self.hidden = hidden or set()
+        self.crash = crash
+        self.views: list[View] = []
+
+    def versions(self) -> Mapping[str, str]:
+        return {"carla_server": "fake"}
+
+    @contextmanager
+    def record(self, plan: ScenarioPlan, view: View) -> Generator[FakeRecording]:
+        self.views.append(view)
+        yield FakeRecording(plan, self.fail_at, self.hidden, self.crash, self.parked_vehicle)
+
+
+class FakeVideo:
+    def __init__(self, destination: Path, width: int, height: int, frames_per_second: int) -> None:
+        self.destination = destination
+        self.settings = (width, height, frames_per_second)
+        self.frames = 0
+
+    def write(self, bgra: bytes) -> None:
+        self.frames += 1
+
+    def finish(self) -> None:
+        self.destination.write_bytes(f"{self.frames} frames".encode())

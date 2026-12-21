@@ -1,0 +1,166 @@
+import json
+import struct
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+import pytest
+from tests.evaluation.generator.fake_simulator import HEIGHT, WIDTH, FakeSimulator, FakeVideo, MachineCrashError
+
+from argos.evaluation.domain.planner import Role, plan_scenario
+from argos.evaluation.domain.scenario import load_definition
+from argos.evaluation.domain.views import SAMPLE_VARIANTS
+from argos.evaluation.generator import run
+from argos.evaluation.generator.generate import generate_scenario
+from argos.evaluation.generator.pending import pending_scenarios
+from argos.evaluation.generator.samples import sample_plan
+
+VISION = Path(__file__).resolve().parents[3]
+DEFINITIONS = VISION / "scenarios"
+DEFINITION = load_definition(DEFINITIONS / "val01.json")
+
+
+def folder_of(results: Path) -> Path:
+    return results / "scenarios" / "val01"
+
+
+def read(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def test_a_scenario_leaves_its_video_ground_truth_sensor_samples_and_report(tmp_path: Path) -> None:
+    report = generate_scenario(DEFINITION, FakeSimulator(), FakeVideo, tmp_path)
+
+    folder = folder_of(tmp_path)
+    assert report["passed"], report["problems"]
+    assert read(folder / "report.json")["frames"] == 600
+    assert (folder / "video.webm").read_bytes() == b"600 frames"
+    assert len(list((folder / "sensors").glob("*.npz"))) == 3
+    assert not list(folder.glob("*.part"))
+
+
+def test_the_ground_truth_has_every_vehicle_with_its_attributes_and_boxes_per_frame(tmp_path: Path) -> None:
+    generate_scenario(DEFINITION, FakeSimulator(), FakeVideo, tmp_path)
+
+    truth = read(folder_of(tmp_path) / "ground-truth.json")
+
+    assert (truth["width"], truth["height"], truth["frames_per_second"]) == (WIDTH, HEIGHT, 10)
+    assert len(truth["vehicles"]) == 14
+    target = next(vehicle for vehicle in truth["vehicles"] if vehicle["role"] == "target")
+    assert target["cargo"] is True
+    assert target["body_style"] == "suv"
+    assert len(truth["frames"]) == 600
+    first = truth["frames"][0]["vehicles"][0]
+    assert first["box"] == {"left": 272, "top": 148, "width": 96, "height": 64}
+    assert first["visible_share"] == 1.0
+    assert truth["frames"][30]["vehicles"] == []
+    assert "plate" not in json.dumps(truth).lower()
+
+
+def test_a_crash_halfway_leaves_no_report_and_the_scenario_is_generated_again(tmp_path: Path) -> None:
+    with pytest.raises(MachineCrashError):
+        generate_scenario(DEFINITION, FakeSimulator(fail_at=300), FakeVideo, tmp_path)
+
+    generated = tmp_path / "scenarios"
+    assert not (folder_of(tmp_path) / "report.json").exists()
+    assert "val01" in pending_scenarios(DEFINITIONS, generated)
+
+    generate_scenario(DEFINITION, FakeSimulator(), FakeVideo, tmp_path)
+
+    pending = pending_scenarios(DEFINITIONS, generated)
+    assert "val01" not in pending
+    assert len(pending) == 28
+
+
+def test_a_crash_while_redoing_a_scenario_removes_the_old_report(tmp_path: Path) -> None:
+    generate_scenario(DEFINITION, FakeSimulator(), FakeVideo, tmp_path)
+
+    with pytest.raises(MachineCrashError):
+        generate_scenario(DEFINITION, FakeSimulator(fail_at=10), FakeVideo, tmp_path)
+
+    assert "val01" in pending_scenarios(DEFINITIONS, tmp_path / "scenarios")
+
+
+def test_a_process_killed_halfway_leaves_the_scenario_pending(tmp_path: Path) -> None:
+    program = (
+        "import os, sys\n"
+        "sys.path.insert(0, '.')\n"
+        "from tests.evaluation.generator.fake_simulator import FakeSimulator, FakeVideo\n"
+        "from argos.evaluation.generator import run\n"
+        "simulator = FakeSimulator(fail_at=300, crash=lambda: os._exit(9))\n"
+        "run.main(sys.argv[1:], lambda host: simulator, lambda ffmpeg: FakeVideo)\n"
+    )
+    arguments = ["--run", "val01", "--host", "x", "--definitions", str(DEFINITIONS), "--output", str(tmp_path)]
+
+    completed = subprocess.run(
+        [sys.executable, "-c", program, *arguments], cwd=VISION, capture_output=True, timeout=120, check=False
+    )
+
+    assert completed.returncode == 9, completed.stderr
+    assert not (folder_of(tmp_path) / "report.json").exists()
+    assert "val01" in pending_scenarios(DEFINITIONS, tmp_path / "scenarios")
+
+
+def test_a_rejected_scenario_says_why_and_stays_pending(tmp_path: Path) -> None:
+    target = next(v for v in plan_scenario(DEFINITION).vehicles if v.role == Role.TARGET)
+
+    report = generate_scenario(DEFINITION, FakeSimulator(hidden={target.identity}), FakeVideo, tmp_path)
+
+    assert not report["passed"]
+    problems = read(folder_of(tmp_path) / "report.json")["problems"]
+    assert f"{target.identity} (target) is not clearly seen" in problems
+    assert "val01" in pending_scenarios(DEFINITIONS, tmp_path / "scenarios")
+
+
+def test_the_entry_point_runs_one_scenario_and_answers_with_the_result(tmp_path: Path) -> None:
+    arguments = ["--run", "val01", "--host", "x", "--definitions", str(DEFINITIONS), "--output", str(tmp_path)]
+
+    code = run.main(arguments, lambda host: FakeSimulator(), lambda ffmpeg: FakeVideo)
+
+    assert code == 0
+    assert read(folder_of(tmp_path) / "report.json")["passed"] is True
+
+
+def test_the_samples_are_full_size_png_files_with_the_settings_and_the_alone_checks(tmp_path: Path) -> None:
+    simulator = FakeSimulator()
+    arguments = ["--run", "samples", "--host", "x", "--definitions", str(DEFINITIONS), "--output", str(tmp_path)]
+
+    code = run.main(arguments, lambda host: simulator, lambda ffmpeg: FakeVideo)
+
+    assert code == 0
+    samples = tmp_path / "samples"
+    assert sorted(path.name for path in samples.glob("*.png")) == [f"sample-{name}.png" for name in "abcde"]
+    header = (samples / "sample-a.png").read_bytes()[16:24]
+    assert struct.unpack(">II", header) == (WIDTH, HEIGHT)
+    report = read(samples / "sample-a.json")
+    assert report["profile"] == "LegacyCCD"
+    assert report["target_width_share"] >= 0.25
+    assert report["alone_checks"]
+    assert all(check["measured_visible_share"] == 1.0 for check in report["alone_checks"])
+    assert [view.profile for view in simulator.views] == [
+        "LegacyCCD",
+        "Cinematic",
+        "AutomotiveHDRClean",
+        "GoPro",
+        "Dashcam",
+    ]
+
+
+def test_a_vehicle_without_ground_truth_in_the_picture_rejects_the_scenario(tmp_path: Path) -> None:
+    report = generate_scenario(DEFINITION, FakeSimulator(parked_vehicle=True), FakeVideo, tmp_path)
+
+    saved = read(folder_of(tmp_path) / "report.json")
+    assert not report["passed"]
+    assert saved["frames_with_unclaimed_vehicles"] == 600
+    assert saved["largest_unclaimed_vehicle_pixels"] == 2400
+    assert "a vehicle without ground truth is visible in 600 frames" in saved["problems"]
+
+
+def test_the_sample_of_each_variant_has_only_its_target_entering_first() -> None:
+    for variant in SAMPLE_VARIANTS:
+        plan = sample_plan(variant)
+
+        assert [vehicle.role for vehicle in plan.vehicles] == [Role.TARGET]
+        assert plan.vehicles[0].cargo == variant.cargo
+        assert plan.vehicles[0].entry_seconds < 0

@@ -1,0 +1,44 @@
+from collections.abc import Iterator, Mapping
+from contextlib import AbstractContextManager
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Protocol
+
+from argos.evaluation.domain.ground_truth import CameraModel, SensorFrame, VehicleSolid
+from argos.evaluation.domain.planner import ScenarioPlan
+from argos.evaluation.domain.views import View
+
+
+@dataclass(frozen=True)
+class Shot:
+    bgra: bytes
+    sensors: SensorFrame
+    vehicles: tuple[VehicleSolid, ...]
+
+
+class Recording(Protocol):
+    @property
+    def camera(self) -> CameraModel: ...
+
+    @property
+    def details(self) -> Mapping[str, object]: ...
+
+    def shots(self) -> Iterator[Shot]: ...
+
+    def alone(self, shot_index: int, identity: str) -> SensorFrame: ...
+
+
+class Simulator(Protocol):
+    def versions(self) -> Mapping[str, str]: ...
+
+    def record(self, plan: ScenarioPlan, view: View) -> AbstractContextManager[Recording]: ...
+
+
+class VideoWriter(Protocol):
+    def write(self, bgra: bytes) -> None: ...
+
+    def finish(self) -> None: ...
+
+
+class OpenVideo(Protocol):
+    def __call__(self, destination: Path, width: int, height: int, frames_per_second: int) -> VideoWriter: ...

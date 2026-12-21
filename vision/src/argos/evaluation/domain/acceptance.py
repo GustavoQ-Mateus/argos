@@ -12,13 +12,23 @@ MINIMUM_VISIBLE_SECONDS = 0.5
 MINIMUM_CARGO_PIXELS = 50
 MINIMUM_VEHICLES = 12
 SHOWCASE_WIDTH_SHARE = 0.25
+MINIMUM_UNCLAIMED_PIXELS = 1024
 
 
 def is_countable(annotation: VehicleAnnotation) -> bool:
     return annotation.box.width >= MINIMUM_WIDTH_PIXELS and annotation.visible_share >= MINIMUM_VISIBLE_SHARE
 
 
-def check_scenario(plan: ScenarioPlan, frames: Sequence[Sequence[VehicleAnnotation]], frame_width: int) -> list[str]:
+def frames_with_unclaimed_vehicles(unclaimed_pixels: Sequence[int]) -> int:
+    return sum(1 for pixels in unclaimed_pixels if pixels >= MINIMUM_UNCLAIMED_PIXELS)
+
+
+def check_scenario(
+    plan: ScenarioPlan,
+    frames: Sequence[Sequence[VehicleAnnotation]],
+    frame_width: int,
+    unclaimed_pixels: Sequence[int] = (),
+) -> list[str]:
     definition = plan.definition
     expected_frames = definition.duration_seconds * definition.frames_per_second
     needed = math.ceil(MINIMUM_VISIBLE_SECONDS * definition.frames_per_second)
@@ -32,6 +42,9 @@ def check_scenario(plan: ScenarioPlan, frames: Sequence[Sequence[VehicleAnnotati
     problems: list[str] = []
     if len(frames) != expected_frames:
         problems.append(f"the recording has {len(frames)} frames, not {expected_frames}")
+    unclaimed = frames_with_unclaimed_vehicles(unclaimed_pixels)
+    if unclaimed:
+        problems.append(f"a vehicle without ground truth is visible in {unclaimed} frames")
     for vehicle in plan.vehicles:
         if vehicle.role == Role.FILLER:
             continue

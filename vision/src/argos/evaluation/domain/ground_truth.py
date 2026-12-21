@@ -89,6 +89,12 @@ class VehicleAnnotation:
     cargo_pixels: int
 
 
+@dataclass(frozen=True, slots=True)
+class Observation:
+    annotations: list[VehicleAnnotation]
+    unclaimed_pixels: int
+
+
 def projected_pixels(box: OrientedBox, camera: CameraModel) -> tuple[Indexes, Indexes]:
     corners = box.corners()
     forward = corners[:, 0]
@@ -148,8 +154,23 @@ def hidden_pixels(frame: SensorFrame, camera: CameraModel, body: OrientedBox, ow
     return int(np.count_nonzero(in_front & ~own[rows, columns]))
 
 
-def annotate(frame: SensorFrame, camera: CameraModel, vehicles: Sequence[VehicleSolid]) -> list[VehicleAnnotation]:
-    labels = owners(frame, camera, vehicles)
+def largest_unclaimed_vehicle(frame: SensorFrame, labels: npt.NDArray[np.int32], minimum_width: int) -> int:
+    rows, columns = np.nonzero(np.isin(frame.tags, VEHICLE_TAGS) & (labels < 0))
+    if not len(rows):
+        return 0
+    identifiers, groups = np.unique(frame.instances[rows, columns], return_inverse=True)
+    left = np.full(len(identifiers), frame.tags.shape[1])
+    right = np.zeros(len(identifiers), dtype=np.intp)
+    np.minimum.at(left, groups, columns)
+    np.maximum.at(right, groups, columns)
+    pixels = np.bincount(groups)
+    wide = right - left + 1 >= minimum_width
+    return int(pixels[wide].max()) if wide.any() else 0
+
+
+def annotations_of(
+    frame: SensorFrame, camera: CameraModel, vehicles: Sequence[VehicleSolid], labels: npt.NDArray[np.int32]
+) -> list[VehicleAnnotation]:
     annotations: list[VehicleAnnotation] = []
     for index, vehicle in enumerate(vehicles):
         visible = labels == index
@@ -169,3 +190,17 @@ def annotate(frame: SensorFrame, camera: CameraModel, vehicles: Sequence[Vehicle
             VehicleAnnotation(vehicle.identity, box, count, count / (count + hidden), int(np.count_nonzero(cargo)))
         )
     return annotations
+
+
+def annotate(frame: SensorFrame, camera: CameraModel, vehicles: Sequence[VehicleSolid]) -> list[VehicleAnnotation]:
+    return annotations_of(frame, camera, vehicles, owners(frame, camera, vehicles))
+
+
+def observe(
+    frame: SensorFrame, camera: CameraModel, vehicles: Sequence[VehicleSolid], minimum_width: int
+) -> Observation:
+    labels = owners(frame, camera, vehicles)
+    return Observation(
+        annotations_of(frame, camera, vehicles, labels),
+        largest_unclaimed_vehicle(frame, labels, minimum_width),
+    )
