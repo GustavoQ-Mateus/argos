@@ -18,6 +18,12 @@ class Shot:
     vehicles: tuple[VehicleSolid, ...]
 
 
+@dataclass(frozen=True, slots=True)
+class CargoTrial:
+    shot: Shot
+    moved_meters: float
+
+
 class Recording(Protocol):
     @property
     def camera(self) -> CameraModel: ...
@@ -33,6 +39,8 @@ class Recording(Protocol):
     def alone(self, shot_index: int, identity: str) -> SensorFrame: ...
 
     def portrait(self, model: str, rgb: tuple[int, int, int]) -> Shot: ...
+
+    def try_cargo(self, vehicle: PlannedVehicle) -> CargoTrial | None: ...
 
     def stop_points(self) -> Sequence[StopPoint]: ...
 

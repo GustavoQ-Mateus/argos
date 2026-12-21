@@ -11,7 +11,7 @@ from argos.evaluation.generator.alone import (
     measure_hidden_vehicles,
     measurements_needed,
 )
-from argos.evaluation.generator.ports import Shot
+from argos.evaluation.generator.ports import CargoTrial, Shot
 from argos.vision import BoundingBox
 
 SIZE = 200
@@ -35,6 +35,9 @@ class AloneRecording:
     @property
     def traffic(self) -> TrafficFailures:
         return TrafficFailures()
+
+    def try_cargo(self, vehicle: PlannedVehicle) -> CargoTrial | None:
+        raise NotImplementedError
 
     def stop_points(self) -> Sequence[StopPoint]:
         raise NotImplementedError

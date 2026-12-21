@@ -217,6 +217,7 @@ def test_the_report_says_how_long_each_step_took(tmp_path: Path) -> None:
 
     assert set(steps) == {
         "setup",
+        "cargo_check",
         "simulator",
         "video",
         "waiting_for_ground_truth",

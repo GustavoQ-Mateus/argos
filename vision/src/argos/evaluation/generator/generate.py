@@ -25,6 +25,7 @@ from argos.evaluation.generator.alone import (
     measurements_needed,
     pick_candidates,
 )
+from argos.evaluation.generator.cargo_check import check_the_cargo
 from argos.evaluation.generator.junction import NO_JUNCTION, frame_the_junction
 from argos.evaluation.generator.ports import OpenVideo, Recording, Simulator, VideoWriter
 from argos.evaluation.generator.records import (
@@ -113,6 +114,7 @@ def refusal_before_recording(
     recording: Recording,
     simulator: Simulator,
     wall_seconds: float,
+    seconds_by_step: Mapping[str, float],
 ) -> dict[str, object]:
     return {
         "scenario": definition.id,
@@ -122,6 +124,7 @@ def refusal_before_recording(
         "passed": False,
         "problems": problems,
         "wall_seconds": round(wall_seconds, 1),
+        "seconds_by_step": dict(seconds_by_step),
         "recording": dict(recording.details),
         "versions": dict(simulator.versions()),
     }
@@ -151,9 +154,22 @@ def generate_scenario(
                 framing = frame_the_junction(recording, plan, view.junction)
             junction_report = {"junction_scouting": framing.scouting}
             if framing.found is None:
-                report = refusal_before_recording(definition, [NO_JUNCTION], recording, simulator, clock() - started)
+                steps = {"setup": setup_seconds} | watch.seconds
+                report = refusal_before_recording(
+                    definition, [NO_JUNCTION], recording, simulator, clock() - started, steps
+                )
                 write_json(folder / REPORT_NAME, report | junction_report)
                 return report | junction_report
+        with watch.measure("cargo_check"):
+            tried = check_the_cargo(recording, plan)
+        if tried.problems:
+            steps = {"setup": setup_seconds} | watch.seconds
+            report = refusal_before_recording(
+                definition, tried.problems, recording, simulator, clock() - started, steps
+            )
+            report |= {"cargo_check": tried.entries, **junction_report}
+            write_json(folder / REPORT_NAME, report)
+            return report
         camera = recording.camera
         video = open_video(folder / VIDEO_NAME, camera.width, camera.height, definition.frames_per_second)
         expected = definition.duration_seconds * definition.frames_per_second
@@ -194,6 +210,7 @@ def generate_scenario(
             "wall_seconds": round(clock() - started, 1),
             "seconds_by_step": {"setup": setup_seconds} | watch.seconds,
             "cargo": cargo_report(plan, fits),
+            "cargo_check": tried.entries,
             "frames_measured_alone": measured,
             "visible_shares_were_measured": not refusals,
             **visible_share_checks,

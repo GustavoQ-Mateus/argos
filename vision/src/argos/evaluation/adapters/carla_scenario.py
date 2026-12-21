@@ -25,7 +25,7 @@ from argos.evaluation.domain.roof import PropBox, box_on_roof, roof_load
 from argos.evaluation.domain.scenario import Usage, Weather
 from argos.evaluation.domain.traffic import TrafficFailures, free_to_move, gives_up_on_the_entry, stopped_vehicles
 from argos.evaluation.domain.views import View, lies_flat
-from argos.evaluation.generator.ports import Shot
+from argos.evaluation.generator.ports import CargoTrial, Shot
 
 CALL_TIMEOUT_SECONDS = 120.0
 RETRY_SECONDS = 5.0
@@ -55,6 +55,9 @@ ALONE_LIFT_METERS = 0.05
 ALONE_WARM_UP_TICKS = 6
 PORTRAIT_SETTLE_TICKS = 40
 PORTRAIT_TICKS = 10
+CARGO_SETTLE_SECONDS = 1.0
+CARGO_DRIVE_SECONDS = 2.0
+CARGO_THROTTLE = 0.5
 BYTES_PER_PIXEL = 4
 DEPTH_RANGE_METERS = 1000.0
 DEPTH_LEVELS = 256**3 - 1
@@ -211,6 +214,11 @@ class Placement:
     actor: carla.Vehicle
     cargo: carla.Actor | None
     cargo_size: Vector | None
+
+    def destroy(self) -> None:
+        if self.cargo is not None:
+            self.cargo.destroy()
+        self.actor.destroy()
 
 
 @dataclass(frozen=True, slots=True)
@@ -480,19 +488,42 @@ class CarlaRecording:
             placed.actor.set_simulate_physics(False)
             placed.actor.set_transform(road)
             ticks = PORTRAIT_SETTLE_TICKS if self._portraits == 0 else PORTRAIT_TICKS
-            frame = 0
-            for _ in range(ticks):
-                frame = self._world.tick()
             self._portraits += 1
-            images = [self._image(frames, frame) for frames in self._queues]
-            body = oriented_box(placed.actor, placed.actor.get_transform(), self._camera_transform)
-            cargo = None if placed.cargo_size is None else box_on_roof(body, placed.cargo_size)
-            sensors = decode_sensors(bytes(images[1].raw_data), bytes(images[2].raw_data), FRAME_WIDTH, FRAME_HEIGHT)
-            return Shot(bytes(images[0].raw_data), sensors, (VehicleSolid(identity, body, cargo),))
+            return self._shot_after(identity, placed, ticks)
         finally:
-            if placed.cargo is not None:
-                placed.cargo.destroy()
-            placed.actor.destroy()
+            placed.destroy()
+
+    def _shot_after(self, identity: str, placed: Placement, ticks: int) -> Shot:
+        images = self._advance(ticks)
+        body = oriented_box(placed.actor, placed.actor.get_transform(), self._camera_transform)
+        cargo = None if placed.cargo_size is None else box_on_roof(body, placed.cargo_size)
+        sensors = decode_sensors(bytes(images[1].raw_data), bytes(images[2].raw_data), FRAME_WIDTH, FRAME_HEIGHT)
+        return Shot(bytes(images[0].raw_data), sensors, (VehicleSolid(identity, body, cargo),))
+
+    def _advance(self, ticks: int) -> list[carla.Image]:
+        images: list[carla.Image] = []
+        for _ in range(ticks):
+            frame = self._world.tick()
+            images = [self._image(frames, frame) for frames in self._queues]
+        return images
+
+    def try_cargo(self, vehicle: PlannedVehicle) -> CargoTrial | None:
+        meters_before_the_spot = (
+            self._view.viewpoint.aim_distance_meters if self._cycle is None else -stopped_car_center_along()
+        )
+        road = self._spot.previous(meters_before_the_spot)[0].transform
+        placed = self._create(vehicle, road, SPAWN_LIFT_METERS)
+        if placed is None:
+            return None
+        try:
+            shot = self._shot_after(vehicle.identity, placed, round(CARGO_SETTLE_SECONDS / self.step_seconds))
+            start = placed.actor.get_location()
+            placed.actor.apply_control(carla.VehicleControl(throttle=CARGO_THROTTLE))
+            self._advance(round(CARGO_DRIVE_SECONDS / self.step_seconds))
+            end = placed.actor.get_location()
+            return CargoTrial(shot, math.hypot(end.x - start.x, end.y - start.y))
+        finally:
+            placed.destroy()
 
     def _run_the_light(self, seconds: float) -> None:
         placed = self._placed.get(self._target)
@@ -644,10 +675,7 @@ class CarlaRecording:
                 self._remove(identity)
 
     def _remove(self, identity: str) -> None:
-        placed = self._placed.pop(identity)
-        if placed.cargo is not None:
-            placed.cargo.destroy()
-        placed.actor.destroy()
+        self._placed.pop(identity).destroy()
 
     def _image(self, frames: "queue.Queue[carla.Image]", frame: int) -> carla.Image:
         image = frames.get(timeout=FRAME_WAIT_SECONDS)

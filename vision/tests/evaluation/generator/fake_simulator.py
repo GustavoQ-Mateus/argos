@@ -10,7 +10,7 @@ from argos.evaluation.domain.planner import PlannedVehicle, ScenarioPlan
 from argos.evaluation.domain.scenario import Usage
 from argos.evaluation.domain.traffic import TrafficFailures
 from argos.evaluation.domain.views import View
-from argos.evaluation.generator.ports import Shot
+from argos.evaluation.generator.ports import CargoTrial, Shot
 
 WIDTH, HEIGHT = 640, 360
 CAMERA = CameraModel(WIDTH, HEIGHT, 90.0)
@@ -71,6 +71,13 @@ class FakeRecording:
         self.unplaceable_stages = 0
         self.staged: list[StopPoint] = []
         self.filmed: list[StopPoint] = []
+        self.tried: list[str] = []
+        self.tried_before_recording = True
+        self.moved_with_cargo = 6.0
+        self.sunk_cargo = False
+        self.hidden_in_trial = False
+        self.trials_fail = False
+        self._recording_started = False
         self._parked_vehicle = parked_vehicle
         self.camera = CAMERA
         self.details: Mapping[str, object] = {"spot": plan.spot_choice}
@@ -83,6 +90,7 @@ class FakeRecording:
     def shots(self) -> Iterator[Shot]:
         total = self._plan.definition.duration_seconds * self._plan.definition.frames_per_second
         picture = bytes(WIDTH * HEIGHT * 4)
+        self._recording_started = True
         for index in range(total):
             if index == self._fail_at:
                 self._crash()
@@ -108,6 +116,16 @@ class FakeRecording:
         picture[148:212, 272:368] = (rgb[2], rgb[1], rgb[0], 255)
         picture[150:170, 290:350] = GLASS
         return Shot(picture.tobytes(), frame, (VehicleSolid("portrait", body(3.0), None),))
+
+    def try_cargo(self, vehicle: PlannedVehicle) -> CargoTrial | None:
+        self.tried.append(vehicle.identity)
+        self.tried_before_recording = self.tried_before_recording and not self._recording_started
+        if self.trials_fail:
+            return None
+        frame = self._empty_frame()
+        if not self.hidden_in_trial:
+            self._draw(frame, vehicle, 0)
+        return CargoTrial(Shot(bytes(WIDTH * HEIGHT * 4), frame, (self._solid(vehicle),)), self.moved_with_cargo)
 
     def stop_points(self) -> Sequence[StopPoint]:
         return self.stops
@@ -157,7 +175,7 @@ class FakeRecording:
     def _draw(self, frame: SensorFrame, vehicle: PlannedVehicle, turn: int) -> None:
         half = round(self._vehicle_width / 2 * CAMERA.focal_length / DISTANCE)
         paint(frame, slice(148, 212), slice(320 - half, 320 + half), CAR, turn + 100, DISTANCE)
-        if vehicle.cargo:
+        if vehicle.cargo and not self.sunk_cargo:
             paint(frame, self.cargo_rows, slice(290, 350), PROP, turn + 500, DISTANCE - 0.2)
 
 
@@ -185,7 +203,15 @@ class FakeSimulator:
         stops: tuple[StopPoint, ...] = FAKE_STOPS,
         blocked_stages: int = 0,
         unplaceable_stages: int = 0,
+        moved_with_cargo: float = 6.0,
+        sunk_cargo: bool = False,
+        hidden_in_trial: bool = False,
+        trials_fail: bool = False,
     ) -> None:
+        self.moved_with_cargo = moved_with_cargo
+        self.sunk_cargo = sunk_cargo
+        self.hidden_in_trial = hidden_in_trial
+        self.trials_fail = trials_fail
         self.traffic = traffic or TrafficFailures()
         self.stops = stops
         self.blocked_stages = blocked_stages
@@ -219,6 +245,10 @@ class FakeSimulator:
         recording.stops = self.stops
         recording.blocked_stages = self.blocked_stages
         recording.unplaceable_stages = self.unplaceable_stages
+        recording.moved_with_cargo = self.moved_with_cargo
+        recording.sunk_cargo = self.sunk_cargo
+        recording.hidden_in_trial = self.hidden_in_trial
+        recording.trials_fail = self.trials_fail
         self.recorded.append(recording)
         if self.floating_cargo:
             recording.cargo_rows = FLOATING_CARGO_ROWS

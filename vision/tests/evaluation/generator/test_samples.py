@@ -7,7 +7,7 @@ from argos.evaluation.domain.ground_truth import CameraModel, OrientedBox, Senso
 from argos.evaluation.domain.junction import CameraPose, StopPoint
 from argos.evaluation.domain.planner import PlannedVehicle
 from argos.evaluation.domain.traffic import TrafficFailures
-from argos.evaluation.generator.ports import Shot
+from argos.evaluation.generator.ports import CargoTrial, Shot
 from argos.evaluation.generator.samples import fits_the_frame, watch_target
 
 WIDTH, HEIGHT = 640, 360
@@ -48,6 +48,9 @@ class Shots:
     @property
     def traffic(self) -> TrafficFailures:
         return TrafficFailures()
+
+    def try_cargo(self, vehicle: PlannedVehicle) -> CargoTrial | None:
+        raise NotImplementedError
 
     def stop_points(self) -> Sequence[StopPoint]:
         raise NotImplementedError
