@@ -20,6 +20,7 @@ from argos.vision import (
     BoundingBox,
     Color,
     Feature,
+    FeatureRegion,
     NotObservedReason,
     ObservedFeature,
     Passage,
@@ -78,6 +79,29 @@ def test_the_search_json_is_valid_against_the_contract_and_keeps_what_was_found(
         (vision_pb2.FEATURE_CARGO, vision_pb2.COMPARISON_OUTCOME_NOT_OBSERVED),
     ]
     assert candidate.comparisons[2].not_observed_reason == vision_pb2.NOT_OBSERVED_REASON_PART_OUT_OF_VIEW
+
+
+def test_boxes_and_regions_are_written_in_pixels_of_the_whole_frame() -> None:
+    wheel = FeatureRegion(2.0, BoundingBox(630, 540, 60, 60), 0.7, "front left wheel")
+    passage = Passage(
+        "p",
+        "camera-0",
+        "7",
+        2.0,
+        2.0,
+        (TrackedBox(20, 2.0, BoundingBox(600, 400, 300, 200), 0.9),),
+        (ObservedFeature(Feature.COLOR, Color.GRAY, 0.8, None, (wheel,)),),
+    )
+    parsed = parse_query("SUV")
+
+    result = result_to_contract(parsed, rank(parsed.requested, [passage]), [VIDEO], [MODEL])
+
+    written = result.candidates[0].passage
+    vehicle = written.boxes[0].box
+    region = written.features[0].regions[0].box
+    assert (vehicle.left, vehicle.top, vehicle.width, vehicle.height) == (600, 400, 300, 200)
+    assert (region.left, region.top, region.width, region.height) == (630, 540, 60, 60)
+    assert vehicle.left + vehicle.width <= result.videos[0].width
 
 
 def test_a_feature_of_the_passage_has_no_region_and_is_still_observed() -> None:

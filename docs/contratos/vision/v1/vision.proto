@@ -156,6 +156,8 @@ message VehicleDescription {
   repeated VehicleCondition conditions = 15;
 }
 
+// Pixels of the original video frame, never a fraction of it, with the origin at the top left corner,
+// x to the right and y down.
 message BoundingBox {
   double left = 1;
   double top = 2;
@@ -165,6 +167,7 @@ message BoundingBox {
 
 message FeatureRegion {
   double time_seconds = 1;
+  // Relative to the whole frame, never to the vehicle crop the part was found in.
   BoundingBox box = 2;
   double confidence = 3;
   string part = 4;
