@@ -282,3 +282,23 @@ def test_the_sample_report_says_whether_there_is_traffic_and_where_the_low_sun_i
     noon = read(tmp_path / "samples" / "sample-a.json")
     assert noon["traffic"] is True
     assert noon["low_sun"] is None
+
+
+def test_the_showcase_target_and_the_target_of_every_sample_are_gray_suvs() -> None:
+    showcase = plan_scenario(load_definition(DEFINITIONS / "showcase01.json"))
+    plans = [showcase, *[sample_plan(variant) for variant in SAMPLE_VARIANTS]]
+    targets = [vehicle for plan in plans for vehicle in plan.vehicles if vehicle.role == Role.TARGET]
+
+    assert {target.color for target in targets} == {"gray"}
+    assert targets[0].model == "vehicle.nissan.patrol"
+    assert {target.model for target in targets} == {"vehicle.nissan.patrol", "vehicle.kia.niro"}
+
+
+def test_the_samples_with_traffic_film_the_plan_of_the_showcase_video() -> None:
+    showcase = plan_scenario(load_definition(DEFINITIONS / "showcase01.json"))
+
+    for variant in (item for item in SAMPLE_VARIANTS if item.traffic):
+        plan = sample_plan(variant)
+
+        assert plan.vehicles == showcase.vehicles
+        assert plan.spot_choice == showcase.spot_choice
