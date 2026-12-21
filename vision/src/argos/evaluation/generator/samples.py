@@ -7,7 +7,14 @@ from pathlib import Path
 import numpy as np
 
 from argos.evaluation.domain.acceptance import MINIMUM_WIDTH_PIXELS, cargo_placement, is_countable, misplacement
-from argos.evaluation.domain.ground_truth import CargoFit, VehicleAnnotation, observe
+from argos.evaluation.domain.ground_truth import (
+    NEAR_PLANE_METERS,
+    CameraModel,
+    CargoFit,
+    VehicleAnnotation,
+    VehicleSolid,
+    observe,
+)
 from argos.evaluation.domain.planner import Role, ScenarioPlan, plan_scenario
 from argos.evaluation.domain.png import encode_png
 from argos.evaluation.domain.scenario import SHOWCASE_FRAMES_PER_SECOND, ScenarioDefinition, Usage
@@ -17,6 +24,7 @@ from argos.evaluation.generator.records import annotation_document, save_sensors
 
 SAMPLE_DURATION_SECONDS = 40
 FRAMES_AFTER_THE_TARGET_LEFT = SHOWCASE_FRAMES_PER_SECOND
+FRAME_MARGIN_SHARE = 0.03
 
 
 @dataclass(frozen=True)
@@ -72,6 +80,19 @@ def cargo_problems(fits: tuple[CargoFit, ...], target: str) -> list[str]:
     return [] if complaint is None else [f"the cargo of the target {complaint}"]
 
 
+def fits_the_frame(solid: VehicleSolid, camera: CameraModel) -> bool:
+    boxes = [solid.body] if solid.cargo is None else [solid.body, solid.cargo]
+    corners = np.concatenate([box.corners() for box in boxes])
+    forward = corners[:, 0]
+    if np.any(forward <= NEAR_PLANE_METERS):
+        return False
+    columns = camera.width / 2.0 + camera.focal_length * corners[:, 1] / forward
+    rows = camera.height / 2.0 - camera.focal_length * corners[:, 2] / forward
+    side, edge = camera.width * FRAME_MARGIN_SHARE, camera.height * FRAME_MARGIN_SHARE
+    across = columns.min() >= side and columns.max() <= camera.width - side
+    return bool(across and rows.min() >= edge and rows.max() <= camera.height - edge)
+
+
 def watch_target(recording: Recording, target: str, aim_distance_meters: float) -> Watch:
     best: Sighting | None = None
     best_shot: Shot | None = None
@@ -98,6 +119,8 @@ def watch_target(recording: Recording, target: str, aim_distance_meters: float) 
                 break
             continue
         last_seen = index
+        if not fits_the_frame(solid, recording.camera):
+            continue
         if best is None or item.box.width > best.annotation.box.width:
             best, best_shot = Sighting(index, item, observation.unclaimed_pixels), shot
     return Watch(best, best_shot, nearest, tuple(fits))
@@ -116,6 +139,8 @@ def capture_sample(
         watch = watch_target(recording, target.identity, variant.view.viewpoint.aim_distance_meters)
         best, shot = watch.best, watch.best_shot or watch.nearest_to_the_aim
         problems = cargo_problems(watch.cargo_fits, target.identity)
+        if best is None:
+            problems.append("the target is never whole and clearly seen in the picture")
         report: dict[str, object] = {
             "sample": variant.name,
             "seed": variant.seed,
