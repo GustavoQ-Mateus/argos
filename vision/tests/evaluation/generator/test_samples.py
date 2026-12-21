@@ -10,14 +10,14 @@ from argos.evaluation.generator.samples import fits_the_frame, watch_target
 
 WIDTH, HEIGHT = 640, 360
 CAMERA = CameraModel(WIDTH, HEIGHT, 90.0)
-CAR, ROAD = 14, 1
+CAR, ROAD, VEGETATION = 14, 1, 9
 
 
 def box(forward: float, right: float, up: float, width: float, height: float) -> OrientedBox:
     return OrientedBox((forward, right, up), ((0.5, 0.0, 0.0), (0.0, width / 2, 0.0), (0.0, 0.0, height / 2)))
 
 
-def shot(distance: float, right: float) -> Shot:
+def shot(distance: float, right: float, behind_a_branch: bool = False) -> Shot:
     body = box(distance, right, 0.0, 4.0, 2.0)
     tags = np.full((HEIGHT, WIDTH), ROAD, dtype=np.uint8)
     instances = np.zeros((HEIGHT, WIDTH), dtype=np.uint32)
@@ -28,6 +28,9 @@ def shot(distance: float, right: float) -> Shot:
     half_height = round(focal / distance)
     area = (slice(HEIGHT // 2 - half_height, HEIGHT // 2 + half_height), slice(max(0, left), min(WIDTH, edge)))
     tags[area], instances[area], depth[area] = CAR, 7, distance
+    if behind_a_branch:
+        branch = (slice(HEIGHT // 2 - half_height, HEIGHT // 2), area[1])
+        tags[branch], instances[branch], depth[branch] = VEGETATION, 0, 2.0
     return Shot(b"", SensorFrame(tags, instances, depth), (VehicleSolid("vehicle-01", body, None),))
 
 
@@ -74,6 +77,15 @@ def test_the_sample_takes_the_widest_frame_where_the_target_is_whole() -> None:
 
     assert watch.best is not None
     assert (watch.best.index, watch.best_shot) == (1, near)
+
+
+def test_the_sample_skips_a_wider_frame_where_something_covers_the_target() -> None:
+    clear, covered = shot(12.0, 0.0), shot(9.0, 0.0, behind_a_branch=True)
+
+    watch = watch_target(Shots(clear, covered), "vehicle-01", 9.0)
+
+    assert watch.best is not None
+    assert (watch.best.index, watch.best_shot) == (0, clear)
 
 
 def test_a_target_that_is_never_whole_leaves_no_best_frame() -> None:

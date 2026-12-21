@@ -25,6 +25,7 @@ from argos.evaluation.generator.records import annotation_document, save_sensors
 SAMPLE_DURATION_SECONDS = 40
 FRAMES_AFTER_THE_TARGET_LEFT = SHOWCASE_FRAMES_PER_SECOND
 FRAME_MARGIN_SHARE = 0.03
+MINIMUM_UNOBSTRUCTED_SHARE = 0.95
 
 
 @dataclass(frozen=True)
@@ -113,7 +114,7 @@ def watch_target(recording: Recording, target: str, aim_distance_meters: float) 
                 break
             continue
         last_seen = index
-        if not fits_the_frame(solid, recording.camera):
+        if item.visible_share < MINIMUM_UNOBSTRUCTED_SHARE or not fits_the_frame(solid, recording.camera):
             continue
         if best is None or item.box.width > best.annotation.box.width:
             best, best_shot = Sighting(index, item, observation.unclaimed_pixels), shot
@@ -134,7 +135,7 @@ def capture_sample(
         best, shot = watch.best, watch.best_shot or watch.nearest_to_the_aim
         problems = cargo_problems(watch.cargo_fits, target.identity)
         if best is None:
-            problems.append("the target is never whole and clearly seen in the picture")
+            problems.append("the target is never whole and unobstructed in the picture")
         report: dict[str, object] = {
             "sample": variant.name,
             "seed": variant.seed,
