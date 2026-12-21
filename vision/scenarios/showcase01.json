@@ -1,0 +1,8 @@
+{
+  "id": "showcase01",
+  "usage": "showcase",
+  "seed": 3001,
+  "weather": "sunny",
+  "duration_seconds": 40,
+  "frames_per_second": 30
+}
