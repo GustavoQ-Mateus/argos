@@ -3,7 +3,7 @@
 Status: Aprovada
 Classificação: Post, idealização
 Data: 2026-12-17
-Revisada em: 2026-12-18, pela ADR 0012, 2026-12-19, pelo papel de acesso à AWS e pela política mínima da máquina, e 2026-12-20, pela ADR 0013, todas sem código escrito na parte afetada
+Revisada em: 2026-12-18, pela ADR 0012, 2026-12-19, pelo papel de acesso à AWS e pela política mínima da máquina, e 2026-12-20, pelas ADRs 0013 e 0014, todas sem código escrito na parte afetada
 Branch: `feature/primeiro-veiculo`
 Depende de: spec 0.1.0 entregue e cota de GPU liberada na AWS
 
@@ -82,7 +82,11 @@ O gabarito traz, por quadro, a caixa, a identidade, a parte visível, o modelo, 
   - caixa e textos com contraste sobre qualquer fundo do vídeo.
 
 ### 6. Contrato
-`docs/contratos/vision/v1/`, em Protocol Buffers, com as mensagens da ADR 0006 e **todas** as características da visão do produto. Uma característica ainda sem suporte volta como não observada, com esse motivo. O Buf confere estilo e compatibilidade no CI, e o CI falha se os tipos gerados estiverem desatualizados.
+`docs/contratos/vision/v1/`, em Protocol Buffers, com as mensagens da ADR 0006 e **todas** as características da visão do produto. Uma característica ainda sem suporte volta como não observada, com esse motivo.
+
+Cada característica observada tem uma lista opcional de regiões, pela ADR 0014. Cada região traz o instante, a caixa, a confiança e qual peça é. Nesta spec a lista volta vazia, o que quer dizer "sem posição", e não "não observada".
+
+O Buf confere estilo e compatibilidade no CI, e o CI falha se os tipos gerados estiverem desatualizados.
 
 ### 7. Avaliação
 - `argos evaluate` processa os 20 cenários, faz a busca em português e em inglês e compara com o gabarito.
@@ -150,7 +154,7 @@ A velocidade também é comparada com os 80 quadros por segundo do MVP, que é o
 | CA-13 | As metas da tabela são atingidas no conjunto de avaliação | `argos evaluate` |
 | CA-14 | A busca coloca o veículo certo em primeiro lugar em mais cenários que cada referência simples | `argos evaluate` |
 | CA-15 | Repetir a avaliação dá a mesma ordem de candidatos e as mesmas métricas de acerto | Duas execuções comparadas |
-| CA-16 | O contrato passa no Buf, e o JSON da busca é válido por ele | CI e teste |
+| CA-16 | O contrato passa no Buf, e o JSON da busca é válido por ele. A região de cada característica é opcional, e um resultado sem região é válido | CI e teste |
 | CA-17 | Nenhuma placa do gabarito aparece em log, erro, MLflow ou resumo público. Se a T-03 não permitir placa própria, o teste usa uma placa de exemplo na busca | Teste |
 | CA-18 | A gravação de tela publicada mostra o player com o veículo destacado, a confiança e as três comparações, sem placa que pareça real. O player cumpre os requisitos de apresentação da seção 5: janela fixa no formato do vídeo, sem elementos de depuração, fonte legível no celular e contraste sobre qualquer fundo. Nenhum arquivo de vídeo gerado pelo Argos tem marcação gravada nos quadros | Revisão do autor, quadro a quadro, e teste que confere que nenhum comando grava vídeo com marcação |
 | CA-19 | O README tem os quatro avisos, os números com o tamanho da amostra e o caminho do resumo que os comprova | Revisão no PR |
