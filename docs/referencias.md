@@ -6,7 +6,7 @@ Origem de cada tecnologia, técnica, algoritmo, modelo, dataset e mídia de terc
 |---|---|---|---|---|
 | CARLA 1.0, simulador de direção | `docs/produto/visao.md` e `docs/adr/0008-carla-e-aws.md`, ambiente simulado e gabarito | https://github.com/carla-simulator/carla e https://carla-ue5.readthedocs.io/en/latest/ | Código MIT, conteúdo CC-BY, Unreal Engine com termos próprios | 2026-12-16 |
 | Modelo C4, diagramas de arquitetura | `docs/arquitetura/c4.md` | https://c4model.com/ | CC-BY 4.0 | 2026-12-16 |
-| RF-DETR | `docs/arquitetura/requisitos-nao-funcionais.md` e `docs/adr/0004-detector-e-rastreador.md`, detector | https://github.com/roboflow/rf-detr e https://rfdetr.roboflow.com/latest/learn/benchmarks/ | Apache-2.0 nos tamanhos Nano, Small, Medium e Large | 2026-12-16 |
+| RF-DETR | `docs/arquitetura/requisitos-nao-funcionais.md` e `docs/adr/0004-detector-e-rastreador.md`, detector, e `docs/adr/0014-caracteristicas-localizadas-no-video.md`, detector de peças a partir da 0.3.0 | https://github.com/roboflow/rf-detr e https://rfdetr.roboflow.com/latest/learn/benchmarks/ | Apache-2.0 nos tamanhos Nano, Small, Medium e Large | 2026-12-16 |
 | Preço da instância g6.2xlarge | `docs/arquitetura/requisitos-nao-funcionais.md` e `docs/adr/0008-carla-e-aws.md`, estimativa de custo | https://instances.vantage.sh/aws/ec2/g6.2xlarge | Só consulta | 2026-12-16 |
 | Arquitetura hexagonal | `docs/adr/0001-estilo-de-arquitetura.md` | https://alistair.cockburn.us/hexagonal-architecture/ | Só consulta | 2026-12-16 |
 | Monólito primeiro | `docs/adr/0001-estilo-de-arquitetura.md` | https://martinfowler.com/bliki/MonolithFirst.html | Só consulta | 2026-12-16 |

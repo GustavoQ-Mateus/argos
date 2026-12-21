@@ -65,6 +65,7 @@ Nomes de classes, módulos, tabelas, eventos e rotas vêm da coluna **No código
 | Detecção | `Detection` | Um veículo localizado num quadro, com a caixa, o tipo e a confiança |
 | Rastro | `Track` | Detecções do mesmo veículo ligadas ao longo dos quadros de uma câmera |
 | Característica observada | `ObservedFeature` | Característica extraída de um rastro, com a confiança, ou marcada como não observada |
+| Região da característica | `FeatureRegion` | Lugar de uma característica na imagem, com o instante, a caixa, a confiança e a peça. É opcional. Não confunda com a posição no veículo, `VehicleRegion`, que diz a parte, como o teto |
 | Assinatura de aparência | `AppearanceSignature` | Vetor numérico que resume a aparência do veículo e permite comparar passagens e fotos |
 | Reidentificação | `reidentification` | Reconhecer o mesmo veículo em câmeras diferentes pela aparência |
 | Borrão | `redaction` | Cobrir placas e rostos de um vídeo real na exportação para publicação. Não se aplica ao painel nem aos vídeos do CARLA |
