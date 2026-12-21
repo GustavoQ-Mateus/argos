@@ -48,16 +48,10 @@ def sample_plan(variant: SampleVariant) -> ScenarioPlan:
         SHOWCASE_FRAMES_PER_SECOND,
     )
     plan = plan_scenario(definition)
-    if variant.traffic:
-        vehicles = tuple(
-            replace(vehicle, cargo=variant.cargo) if vehicle.role == Role.TARGET else vehicle
-            for vehicle in plan.vehicles
-        )
-        return replace(plan, vehicles=vehicles)
-    target = next(vehicle for vehicle in plan.vehicles if vehicle.role == Role.TARGET)
-    first = plan.vehicles[0]
-    leading = replace(target, cargo=variant.cargo, entry_seconds=first.entry_seconds, lane=first.lane)
-    return replace(plan, vehicles=(leading,))
+    vehicles = tuple(
+        replace(vehicle, cargo=variant.cargo) if vehicle.role == Role.TARGET else vehicle for vehicle in plan.vehicles
+    )
+    return replace(plan, vehicles=vehicles)
 
 
 def rgb_of(bgra: bytes, width: int, height: int) -> bytes:
@@ -156,7 +150,6 @@ def capture_sample(
                 "field_of_view_degrees": variant.view.viewpoint.field_of_view_degrees,
                 "spot_offset": variant.view.spot_offset,
             },
-            "traffic": variant.traffic,
             "low_sun": None if variant.view.sun is None else asdict(variant.view.sun),
             "recording": dict(recording.details),
             "passed": best is not None and not problems,

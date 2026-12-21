@@ -34,45 +34,31 @@ class SampleVariant:
     weather: Weather
     cargo: str
     view: View
-    traffic: bool = False
 
 
 MEASURED_VIEW = View("AutomotiveHDRClean", Viewpoint(6.0, 6.0, 18.0, 70.0))
-SHOWCASE_VIEW = View("AutomotiveHDRClean", Viewpoint(4.0, 5.0, 12.0, 60.0))
+STANDARD_PROFILE = "GoPro"
+STANDARD_SUN = Sun(25.0, 225.0)
+SHOWCASE_SEED = 3032
+
+
+def standard_view(viewpoint: Viewpoint, spot_offset: int = 0) -> View:
+    return View(STANDARD_PROFILE, viewpoint, spot_offset, STANDARD_SUN)
+
+
+SHOWCASE_VIEW = standard_view(Viewpoint(4.0, 5.0, 12.0, 60.0))
+
+
+def sample(name: str, cargo: str, viewpoint: Viewpoint, spot_offset: int) -> SampleVariant:
+    return SampleVariant(name, SHOWCASE_SEED, Weather.SUNNY, cargo, standard_view(viewpoint, spot_offset))
+
+
 SAMPLE_VARIANTS = (
-    SampleVariant(
-        "a",
-        3032,
-        Weather.SUNNY,
-        "static.prop.travelcase",
-        View("LegacyCCD", Viewpoint(3.5, 6.0, 9.0, 40.0), 0),
-        traffic=True,
-    ),
-    SampleVariant(
-        "b",
-        3018,
-        Weather.SUNNY,
-        "static.prop.guitarcase",
-        View("Cinematic", Viewpoint(4.5, 8.0, 14.0, 40.0), 1, Sun(18.0, 90.0)),
-    ),
-    SampleVariant(
-        "c",
-        3011,
-        Weather.CLOUDY,
-        "static.prop.briefcase",
-        View("AutomotiveHDRClean", Viewpoint(3.0, 6.5, 13.0, 45.0), 2),
-    ),
-    SampleVariant(
-        "d",
-        3032,
-        Weather.SUNNY,
-        "static.prop.travelcase",
-        View("GoPro", Viewpoint(5.0, 7.0, 13.0, 40.0), 3, Sun(25.0, 225.0)),
-        traffic=True,
-    ),
-    SampleVariant(
-        "e", 3063, Weather.SUNNY, "static.prop.briefcase", View("Dashcam", Viewpoint(2.5, 7.0, 11.0, 55.0), 4)
-    ),
+    sample("a", "static.prop.travelcase", Viewpoint(5.0, 7.0, 13.0, 40.0), 1),
+    sample("b", "static.prop.guitarcase", Viewpoint(3.5, 6.0, 9.0, 40.0), 2),
+    sample("c", "static.prop.briefcase", Viewpoint(4.0, 6.0, 11.0, 40.0), 5),
+    sample("d", "static.prop.travelcase", Viewpoint(3.0, 6.5, 10.0, 45.0), 4),
+    sample("e", "static.prop.guitarcase", Viewpoint(6.0, 7.0, 13.0, 35.0), 1),
 )
 
 

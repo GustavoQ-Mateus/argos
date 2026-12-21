@@ -2,6 +2,7 @@ import json
 import struct
 import subprocess
 import sys
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -16,9 +17,9 @@ from tests.evaluation.generator.fake_simulator import (
     MachineCrashError,
 )
 
-from argos.evaluation.domain.planner import Role, plan_scenario
-from argos.evaluation.domain.scenario import Weather, load_definition
-from argos.evaluation.domain.views import SAMPLE_VARIANTS
+from argos.evaluation.domain.planner import CARGO_PROPS, Role, plan_scenario
+from argos.evaluation.domain.scenario import load_definition
+from argos.evaluation.domain.views import SAMPLE_VARIANTS, Sun, view_for
 from argos.evaluation.generator import run
 from argos.evaluation.generator.generate import generate_scenario
 from argos.evaluation.generator.pending import backlog
@@ -146,15 +147,9 @@ def test_the_samples_are_full_size_png_files_with_their_settings(tmp_path: Path)
     header = (samples / "sample-a.png").read_bytes()[16:24]
     assert struct.unpack(">II", header) == (WIDTH, HEIGHT)
     report = read(samples / "sample-a.json")
-    assert report["profile"] == "LegacyCCD"
+    assert report["profile"] == "GoPro"
     assert report["target_width_share"] >= 0.25
-    assert [view.profile for view in simulator.views] == [
-        "LegacyCCD",
-        "Cinematic",
-        "AutomotiveHDRClean",
-        "GoPro",
-        "Dashcam",
-    ]
+    assert [view.profile for view in simulator.views] == ["GoPro"] * 5
 
 
 def test_a_vehicle_without_ground_truth_in_the_picture_rejects_the_scenario(tmp_path: Path) -> None:
@@ -167,19 +162,12 @@ def test_a_vehicle_without_ground_truth_in_the_picture_rejects_the_scenario(tmp_
     assert "a vehicle without ground truth is visible in 600 frames" in saved["problems"]
 
 
-def test_the_sample_without_traffic_has_only_its_target_entering_first() -> None:
-    for variant in (item for item in SAMPLE_VARIANTS if not item.traffic):
-        plan = sample_plan(variant)
-
-        assert [vehicle.role for vehicle in plan.vehicles] == [Role.TARGET]
-        assert plan.vehicles[0].cargo == variant.cargo
-        assert plan.vehicles[0].entry_seconds < 0
-
-
 def test_a_sample_that_fails_is_recorded_and_the_others_are_still_captured(tmp_path: Path) -> None:
     arguments = ["--run", "samples", "--host", "x", "--definitions", str(DEFINITIONS), "--output", str(tmp_path)]
 
-    code = run.main(arguments, lambda host: FakeSimulator(broken_profile="Cinematic"), lambda ffmpeg: FakeVideo)
+    code = run.main(
+        arguments, lambda host: FakeSimulator(broken_view=SAMPLE_VARIANTS[1].view), lambda ffmpeg: FakeVideo
+    )
 
     samples = tmp_path / "samples"
     assert code == 1
@@ -187,7 +175,7 @@ def test_a_sample_that_fails_is_recorded_and_the_others_are_still_captured(tmp_p
     assert read(samples / "sample-b.json") == {
         "sample": "b",
         "passed": False,
-        "error": "this camera profile is not there",
+        "error": "this camera could not be set up",
     }
     assert (samples / "sample-a.npz").is_file()
     assert read(samples / "sample-a.json")["wall_seconds"] >= 0
@@ -263,37 +251,36 @@ def test_a_sample_whose_target_is_never_annotated_still_leaves_the_picture_and_t
     assert (samples / "sample-a.npz").is_file()
 
 
-def test_the_sample_with_traffic_keeps_every_vehicle_and_loads_the_target() -> None:
-    with_traffic = [variant for variant in SAMPLE_VARIANTS if variant.traffic]
-
-    assert with_traffic
-    for variant in with_traffic:
+def test_every_sample_keeps_every_vehicle_and_loads_the_target_with_its_cargo() -> None:
+    for variant in SAMPLE_VARIANTS:
         plan = sample_plan(variant)
+
         target = next(vehicle for vehicle in plan.vehicles if vehicle.role == Role.TARGET)
         assert len(plan.vehicles) == 14
         assert target.cargo == variant.cargo
 
 
-def test_two_sunny_samples_have_a_low_afternoon_sun_with_different_directions() -> None:
-    low = [variant for variant in SAMPLE_VARIANTS if variant.view.sun is not None]
+def test_the_samples_and_the_showcase_video_share_the_standard_style() -> None:
+    showcase = view_for(load_definition(DEFINITIONS / "showcase01.json"))
+    views = [showcase, *[variant.view for variant in SAMPLE_VARIANTS]]
 
-    assert len(low) == 2
-    assert all(variant.weather == Weather.SUNNY for variant in low)
-    assert all(10.0 <= variant.view.sun.altitude_degrees <= 30.0 for variant in low if variant.view.sun)
-    assert len({variant.view.sun.degrees_from_camera_heading for variant in low if variant.view.sun}) == 2
+    assert {(view.profile, view.sun) for view in views} == {("GoPro", Sun(25.0, 225.0))}
 
 
-def test_the_sample_report_says_whether_there_is_traffic_and_where_the_low_sun_is(tmp_path: Path) -> None:
+def test_the_samples_look_for_a_clean_spot_and_carry_each_of_the_three_props() -> None:
+    spots = {(sample_plan(variant).spot_choice + variant.view.spot_offset) % 7 for variant in SAMPLE_VARIANTS}
+
+    assert spots == {0, 1, 3, 4}
+    assert {variant.cargo for variant in SAMPLE_VARIANTS} == set(CARGO_PROPS)
+
+
+def test_the_sample_report_says_where_the_low_sun_is(tmp_path: Path) -> None:
     arguments = ["--run", "samples", "--host", "x", "--definitions", str(DEFINITIONS), "--output", str(tmp_path)]
 
     run.main(arguments, lambda host: FakeSimulator(), lambda ffmpeg: FakeVideo)
 
-    low = read(tmp_path / "samples" / "sample-b.json")
-    assert low["traffic"] is False
-    assert low["low_sun"] == {"altitude_degrees": 18.0, "degrees_from_camera_heading": 90.0}
-    noon = read(tmp_path / "samples" / "sample-a.json")
-    assert noon["traffic"] is True
-    assert noon["low_sun"] is None
+    report = read(tmp_path / "samples" / "sample-b.json")
+    assert report["low_sun"] == {"altitude_degrees": 25.0, "degrees_from_camera_heading": 225.0}
 
 
 def test_the_showcase_target_and_the_target_of_every_sample_are_gray_suvs() -> None:
@@ -303,16 +290,19 @@ def test_the_showcase_target_and_the_target_of_every_sample_are_gray_suvs() -> N
 
     assert {target.color for target in targets} == {"gray"}
     assert targets[0].model == "vehicle.nissan.patrol"
-    assert {target.model for target in targets} == {"vehicle.nissan.patrol", "vehicle.kia.niro"}
+    assert {target.model for target in targets} == {"vehicle.nissan.patrol"}
 
 
-def test_the_samples_with_traffic_film_the_plan_of_the_showcase_video() -> None:
+def test_the_samples_film_the_plan_of_the_showcase_video() -> None:
     showcase = plan_scenario(load_definition(DEFINITIONS / "showcase01.json"))
 
-    for variant in (item for item in SAMPLE_VARIANTS if item.traffic):
+    for variant in SAMPLE_VARIANTS:
         plan = sample_plan(variant)
 
-        assert plan.vehicles == showcase.vehicles
+        assert plan.vehicles == tuple(
+            replace(vehicle, cargo=variant.cargo) if vehicle.role == Role.TARGET else vehicle
+            for vehicle in showcase.vehicles
+        )
         assert plan.spot_choice == showcase.spot_choice
 
 
