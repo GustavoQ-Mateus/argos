@@ -49,7 +49,8 @@ def test_no_seed_can_be_shared_by_two_groups_even_after_it_is_swapped() -> None:
     seeds_by_group[Usage.SHOWCASE] |= {variant.seed for variant in SAMPLE_VARIANTS}
 
     groups = list(seeds_by_group.values())
-    assert sum(len(group) for group in groups) == len(set().union(*groups))
+    together = {seed for group in groups for seed in group}
+    assert sum(len(group) for group in groups) == len(together)
     measured = [definition for definition in definitions if definition.usage != Usage.SHOWCASE]
     assert len({definition.seed % SEED_STEP_AFTER_A_REJECTED_GENERATION for definition in measured}) == len(measured)
 
