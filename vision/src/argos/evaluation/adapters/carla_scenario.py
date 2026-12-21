@@ -13,7 +13,7 @@ import numpy as np
 from argos.evaluation.domain.catalogue import PAINTS
 from argos.evaluation.domain.ground_truth import CameraModel, OrientedBox, SensorFrame, Vector, VehicleSolid
 from argos.evaluation.domain.planner import PRE_ROLL_SECONDS, PlannedVehicle, ScenarioPlan
-from argos.evaluation.domain.roof import PropSize, box_on_roof, roof_load
+from argos.evaluation.domain.roof import PropBox, box_on_roof, roof_load
 from argos.evaluation.domain.scenario import Usage, Weather
 from argos.evaluation.domain.views import View, lies_flat
 from argos.evaluation.generator.ports import Shot
@@ -196,8 +196,7 @@ class CarlaRecording:
         self._queues: list[queue.Queue[carla.Image]] = []
         self._placed: dict[str, Placement] = {}
         self._waiting = list(plan.vehicles)
-        self._prop_sizes: dict[str, PropSize] = {}
-        self._prop_boxes: dict[str, dict[str, list[float]]] = {}
+        self._props: dict[str, PropBox] = {}
         self._history: list[dict[str, carla.Transform]] = []
         self._actor_ids: dict[str, int] = {}
         self._not_spawned: list[str] = []
@@ -221,7 +220,13 @@ class CarlaRecording:
             "actor_ids": dict(self._actor_ids),
             "not_spawned": list(self._not_spawned),
             "hidden_map_vehicles": self._hidden_map_vehicles,
-            "prop_boxes": dict(self._prop_boxes),
+            "prop_boxes": {
+                prop: {
+                    "extent": [round(value, 3) for value in box.extent],
+                    "location": [round(value, 3) for value in box.center],
+                }
+                for prop, box in self._props.items()
+            },
             "camera_attributes": dict(self._camera_attributes),
             "sun": dict(self._sun),
         }
@@ -405,35 +410,34 @@ class CarlaRecording:
         pitch, yaw, roll = LYING_ROTATION
         return carla.Rotation(pitch, yaw, roll)
 
-    def _prop_size(self, prop: str) -> PropSize:
-        if prop not in self._prop_sizes:
+    def _prop_box(self, prop: str) -> PropBox:
+        if prop not in self._props:
             road = self._spot.transform.location
             above = carla.Transform(carla.Location(road.x, road.y, road.z + MEASURE_HEIGHT_METERS))
             actor = self._world.spawn_actor(self._world.get_blueprint_library().find(prop), above)
             try:
                 require_volume(actor, prop)
                 extent, location = actor.bounding_box.extent, actor.bounding_box.location
-                self._prop_sizes[prop] = PropSize(extent.x * 2.0, extent.y * 2.0, extent.z * 2.0)
-                self._prop_boxes[prop] = {
-                    "extent": [round(value, 3) for value in (extent.x, extent.y, extent.z)],
-                    "location": [round(value, 3) for value in vector_of(location)],
-                }
+                self._props[prop] = PropBox((extent.x, extent.y, extent.z), vector_of(location))
             finally:
                 actor.destroy()
-        return self._prop_sizes[prop]
+        return self._props[prop]
 
     def _load(self, vehicle: carla.Vehicle, prop: str) -> tuple[carla.Actor, Vector]:
-        load = roof_load(self._prop_size(prop), lies_flat(prop, self._plan.definition.usage))
+        rotation = self._cargo_rotation(prop)
+        matrix = carla.Transform(carla.Location(), rotation).get_matrix()
+        load = roof_load(self._prop_box(prop), [row[:3] for row in matrix[:3]])
         box = vehicle.bounding_box
         forward, right, up = load.attach
         relative = carla.Transform(
             carla.Location(box.location.x + forward, box.location.y + right, box.location.z + box.extent.z + up),
-            self._cargo_rotation(prop),
+            rotation,
         )
         blueprint = self._world.get_blueprint_library().find(prop)
         cargo = self._world.spawn_actor(
             blueprint, relative, attach_to=vehicle, attachment_type=carla.AttachmentType.Rigid
         )
+        cargo.set_collisions(False)
         return cargo, load.size
 
     def _remove_passed(self) -> None:

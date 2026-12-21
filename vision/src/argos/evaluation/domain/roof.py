@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -8,10 +9,9 @@ ROOF_CLEARANCE_METERS = 0.02
 
 
 @dataclass(frozen=True, slots=True)
-class PropSize:
-    x_meters: float
-    y_meters: float
-    height_meters: float
+class PropBox:
+    extent: Vector
+    center: Vector
 
 
 @dataclass(frozen=True, slots=True)
@@ -20,11 +20,12 @@ class RoofLoad:
     size: Vector
 
 
-def roof_load(prop: PropSize, lying: bool) -> RoofLoad:
-    if lying:
-        attach = (-prop.height_meters / 2.0, 0.0, ROOF_CLEARANCE_METERS + prop.y_meters / 2.0)
-        return RoofLoad(attach, (prop.height_meters, prop.x_meters, prop.y_meters))
-    return RoofLoad((0.0, 0.0, ROOF_CLEARANCE_METERS), (prop.x_meters, prop.y_meters, prop.height_meters))
+def roof_load(prop: PropBox, rotation: Sequence[Sequence[float]]) -> RoofLoad:
+    matrix = np.asarray(rotation, dtype=np.float64)
+    half = np.abs(matrix) @ np.asarray(prop.extent)
+    center = matrix @ np.asarray(prop.center)
+    attach = (float(-center[0]), float(-center[1]), float(ROOF_CLEARANCE_METERS + half[2] - center[2]))
+    return RoofLoad(attach, (float(2.0 * half[0]), float(2.0 * half[1]), float(2.0 * half[2])))
 
 
 def box_on_roof(body: OrientedBox, size: Vector) -> OrientedBox:
