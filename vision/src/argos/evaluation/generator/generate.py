@@ -1,13 +1,18 @@
 import time
 import traceback
 from collections import deque
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
 
-from argos.evaluation.domain.acceptance import MINIMUM_WIDTH_PIXELS, check_scenario, frames_with_unclaimed_vehicles
-from argos.evaluation.domain.ground_truth import Observation, VehicleSolid, observe
-from argos.evaluation.domain.planner import plan_scenario
+from argos.evaluation.domain.acceptance import (
+    MINIMUM_WIDTH_PIXELS,
+    cargo_placement,
+    check_scenario,
+    frames_with_unclaimed_vehicles,
+)
+from argos.evaluation.domain.ground_truth import CargoFit, Observation, VehicleSolid, observe
+from argos.evaluation.domain.planner import ScenarioPlan, plan_scenario
 from argos.evaluation.domain.scenario import ScenarioDefinition
 from argos.evaluation.domain.views import view_for
 from argos.evaluation.generator.alone import compare_with_the_vehicle_alone, pick_candidates
@@ -74,6 +79,23 @@ def check_visible_shares(
     return {"alone_checks": checks}
 
 
+def cargo_report(plan: ScenarioPlan, fits: Sequence[CargoFit]) -> list[dict[str, object]]:
+    entries: list[dict[str, object]] = []
+    for vehicle in plan.vehicles:
+        placement = None if vehicle.cargo is None else cargo_placement(fits, vehicle.identity)
+        if placement is None:
+            continue
+        entries.append(
+            {
+                "identity": vehicle.identity,
+                "prop": vehicle.cargo,
+                "share_inside_box": round(placement.share_inside_box, 4),
+                "roof_gap_meters": round(placement.roof_gap_meters, 3),
+            }
+        )
+    return entries
+
+
 def generate_scenario(
     definition: ScenarioDefinition,
     simulator: Simulator,
@@ -94,12 +116,13 @@ def generate_scenario(
         video = open_video(folder / VIDEO_NAME, camera.width, camera.height, definition.frames_per_second)
         expected = definition.duration_seconds * definition.frames_per_second
         observations, solids = record_frames(recording, video, folder, expected, watch)
-        frames = [observation.annotations for observation in observations]
-        unclaimed = [observation.unclaimed_pixels for observation in observations]
-        problems = check_scenario(plan, frames, camera.width, unclaimed)
-        write_json(folder / GROUND_TRUTH_NAME, ground_truth_document(plan, camera, observations))
         with watch.measure("alone_checks"):
             visible_share_checks = check_visible_shares(recording, observations, solids)
+        frames = [observation.annotations for observation in observations]
+        unclaimed = [observation.unclaimed_pixels for observation in observations]
+        fits = [fit for observation in observations for fit in observation.cargo_fits]
+        problems = check_scenario(plan, frames, camera.width, unclaimed, fits)
+        write_json(folder / GROUND_TRUTH_NAME, ground_truth_document(plan, camera, observations))
         report: dict[str, object] = {
             "scenario": definition.id,
             "usage": definition.usage,
@@ -112,6 +135,7 @@ def generate_scenario(
             "largest_unclaimed_vehicle_pixels": max(unclaimed, default=0),
             "wall_seconds": round(clock() - started, 1),
             "seconds_by_step": {"setup": setup_seconds} | watch.seconds,
+            "cargo": cargo_report(plan, fits),
             **visible_share_checks,
             "view": {"profile": view.profile, "spot_offset": view.spot_offset},
             "recording": dict(recording.details),

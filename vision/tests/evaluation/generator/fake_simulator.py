@@ -15,7 +15,9 @@ CAMERA = CameraModel(WIDTH, HEIGHT, 90.0)
 FRAMES_PER_TURN = 40
 FRAMES_IN_VIEW = 20
 DISTANCE = 10.0
-ROAD, CAR, PROP, POLE = 1, 14, 20, 6
+ROAD, CAR, PROP, POLE = 1, 14, 21, 6
+CARGO_ROWS = slice(132, 147)
+FLOATING_CARGO_ROWS = slice(112, 127)
 
 
 def body(width: float) -> OrientedBox:
@@ -41,6 +43,7 @@ class FakeRecording:
         parked_vehicle: bool,
     ) -> None:
         self.occluder: int | None = None
+        self.cargo_rows = CARGO_ROWS
         self._parked_vehicle = parked_vehicle
         self.camera = CAMERA
         self.details: Mapping[str, object] = {"spot": plan.spot_choice}
@@ -96,7 +99,7 @@ class FakeRecording:
         half = round(self._vehicle_width / 2 * CAMERA.focal_length / DISTANCE)
         paint(frame, slice(148, 212), slice(320 - half, 320 + half), CAR, turn + 100, DISTANCE)
         if vehicle.cargo:
-            paint(frame, slice(132, 147), slice(290, 350), PROP, turn + 500, DISTANCE - 0.2)
+            paint(frame, self.cargo_rows, slice(290, 350), PROP, turn + 500, DISTANCE - 0.2)
 
 
 class MachineCrashError(RuntimeError):
@@ -116,7 +119,9 @@ class FakeSimulator:
         parked_vehicle: bool = False,
         broken_profile: str | None = None,
         occluder: int | None = None,
+        floating_cargo: bool = False,
     ) -> None:
+        self.floating_cargo = floating_cargo
         self.occluder = occluder
         self.broken_profile = broken_profile
         self.parked_vehicle = parked_vehicle
@@ -135,6 +140,8 @@ class FakeSimulator:
             raise MachineCrashError("this camera profile is not there")
         recording = FakeRecording(plan, self.fail_at, self.hidden, self.crash, self.parked_vehicle)
         recording.occluder = self.occluder
+        if self.floating_cargo:
+            recording.cargo_rows = FLOATING_CARGO_ROWS
         yield recording
 
 

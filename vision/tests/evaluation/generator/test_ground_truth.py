@@ -1,12 +1,20 @@
 import numpy as np
 import pytest
 
-from argos.evaluation.domain.ground_truth import CameraModel, OrientedBox, SensorFrame, VehicleSolid, annotate
+from argos.evaluation.domain.ground_truth import (
+    CameraModel,
+    OrientedBox,
+    SensorFrame,
+    VehicleSolid,
+    annotate,
+    cargo_fits,
+)
 from argos.vision import BoundingBox
 
 SIZE = 80
 CAMERA = CameraModel(SIZE, SIZE, 90.0)
 CAR, ROAD, POLE, PROP = 14, 1, 6, 20
+DYNAMIC = 21
 FAR = 1000.0
 
 
@@ -128,3 +136,55 @@ def test_vehicle_pixels_outside_every_box_are_not_given_to_anyone() -> None:
     scene.paint((0, 10), (0, 10), CAR, 5, 40.0)
 
     assert annotate(scene.frame(), CAMERA, [AHEAD]) == []
+
+
+LOADED = VehicleSolid("vehicle-01", AHEAD.body, box(10.0, 0.0, 3.0, 0.4, 2.0, 1.0))
+LOADED_ROOF_METERS = 2.5
+
+
+def test_the_roof_pixels_of_the_vehicle_are_not_counted_as_cargo() -> None:
+    cargo = box(10.0, 0.0, 2.0, 0.4, 2.0, 1.0)
+    scene = Scene()
+    scene.paint((30, 50), (30, 50), CAR, 7, 10.0)
+
+    [found] = annotate(scene.frame(), CAMERA, [VehicleSolid("vehicle-01", AHEAD.body, cargo)])
+
+    assert found.cargo_pixels == 0
+    assert found.visible_pixels == 400
+
+
+def test_a_cargo_resting_on_the_roof_fits_its_box() -> None:
+    scene = Scene()
+    scene.paint((26, 30), (36, 44), DYNAMIC, 11, 10.0)
+
+    [fit] = cargo_fits(scene.frame(), CAMERA, [LOADED])
+
+    assert (fit.identity, fit.pixels, fit.pixels_inside) == ("vehicle-01", 32, 32)
+    assert fit.roof_gap_meters == pytest.approx(0.125, abs=0.01)
+
+
+def test_a_floating_cargo_is_found_above_the_roof_and_outside_its_box() -> None:
+    scene = Scene()
+    scene.paint((20, 24), (36, 44), DYNAMIC, 11, 10.0)
+
+    [fit] = cargo_fits(scene.frame(), CAMERA, [LOADED])
+
+    assert (fit.pixels, fit.pixels_inside) == (32, 0)
+    assert fit.roof_gap_meters == pytest.approx(1.625, abs=0.01)
+
+
+def test_the_whole_prop_is_measured_and_not_only_what_is_above_the_roof() -> None:
+    scene = Scene()
+    scene.paint((26, 40), (36, 44), DYNAMIC, 11, 10.0)
+
+    [fit] = cargo_fits(scene.frame(), CAMERA, [LOADED])
+
+    assert fit.pixels == 112
+    assert fit.pixels_inside < fit.pixels / 2
+
+
+def test_objects_of_the_street_beside_the_vehicle_are_not_its_cargo() -> None:
+    scene = Scene()
+    scene.paint((60, 70), (70, 78), DYNAMIC, 12, 10.0)
+
+    assert cargo_fits(scene.frame(), CAMERA, [LOADED]) == []

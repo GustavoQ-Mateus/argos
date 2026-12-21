@@ -1,6 +1,6 @@
 import math
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 import numpy.typing as npt
@@ -8,8 +8,11 @@ import numpy.typing as npt
 from argos.vision import BoundingBox
 
 VEHICLE_TAGS = (14, 15, 16, 17, 18, 19)
+PROP_TAG = 21
 MEMBERSHIP_MARGIN_METERS = 0.25
 CARGO_MARGIN_METERS = 0.05
+CARGO_SEARCH_MARGIN_METERS = 0.6
+CARGO_SEARCH_HEIGHT_METERS = 2.0
 OCCLUSION_TOLERANCE_METERS = 0.3
 MINIMUM_OWNED_SHARE = 0.5
 NEAR_PLANE_METERS = 0.1
@@ -50,8 +53,14 @@ class OrientedBox:
         return np.asarray(self.center) + signs @ np.asarray(self.half_axes)
 
     def contains(self, points: Points, margin: float) -> Mask:
-        units, halves = self._frame()
-        return np.all(np.abs((points - np.asarray(self.center)) @ units.T) <= halves + margin, axis=1)
+        return np.all(np.abs(self.local(points)) <= self.half_sizes() + margin, axis=1)
+
+    def local(self, points: Points) -> Points:
+        units, _ = self._frame()
+        return (points - np.asarray(self.center)) @ units.T
+
+    def half_sizes(self) -> Points:
+        return self._frame()[1]
 
     def entry_depths(self, rays: Points) -> Points:
         units, halves = self._frame()
@@ -101,9 +110,18 @@ class UnclaimedRegion:
 
 
 @dataclass(frozen=True, slots=True)
+class CargoFit:
+    identity: str
+    pixels: int
+    pixels_inside: int
+    roof_gap_meters: float
+
+
+@dataclass(frozen=True, slots=True)
 class Observation:
     annotations: list[VehicleAnnotation]
     unclaimed: list[UnclaimedRegion]
+    cargo_fits: list[CargoFit] = field(default_factory=list[CargoFit])
 
     @property
     def unclaimed_pixels(self) -> int:
@@ -160,7 +178,37 @@ def cargo_pixels(frame: SensorFrame, camera: CameraModel, cargo: OrientedBox | N
         return nothing, nothing
     rows, columns = projected_pixels(cargo, camera)
     inside = cargo.contains(world_points(frame, camera, rows, columns), CARGO_MARGIN_METERS)
-    return rows[inside], columns[inside]
+    of_cargo = inside & ~IS_VEHICLE_TAG[frame.tags[rows, columns]]
+    return rows[of_cargo], columns[of_cargo]
+
+
+def cargo_fits(frame: SensorFrame, camera: CameraModel, vehicles: Sequence[VehicleSolid]) -> list[CargoFit]:
+    rows, columns = np.nonzero(frame.tags == PROP_TAG)
+    if not len(rows):
+        return []
+    points = world_points(frame, camera, rows, columns)
+    instances = frame.instances[rows, columns]
+    fits: list[CargoFit] = []
+    for vehicle in vehicles:
+        if vehicle.cargo is None:
+            continue
+        local, halves = vehicle.body.local(points), vehicle.body.half_sizes()
+        heights = local[:, 2] - halves[2]
+        over_the_roof = np.all(np.abs(local[:, :2]) <= halves[:2] + CARGO_SEARCH_MARGIN_METERS, axis=1)
+        above = over_the_roof & (heights > 0.0) & (heights <= CARGO_SEARCH_HEIGHT_METERS)
+        if not above.any():
+            continue
+        of_prop = np.isin(instances, np.unique(instances[above]))
+        inside = vehicle.cargo.contains(points[of_prop], CARGO_MARGIN_METERS)
+        fits.append(
+            CargoFit(
+                vehicle.identity,
+                int(np.count_nonzero(of_prop)),
+                int(np.count_nonzero(inside)),
+                float(heights[of_prop].min()),
+            )
+        )
+    return fits
 
 
 def pixels_in_front(frame: SensorFrame, camera: CameraModel, body: OrientedBox) -> Pixels:
@@ -254,4 +302,5 @@ def observe(
     return Observation(
         annotations_of(frame, camera, vehicles, labels, pixels),
         unclaimed_vehicles(frame, labels, pixels, minimum_width),
+        cargo_fits(frame, camera, vehicles),
     )

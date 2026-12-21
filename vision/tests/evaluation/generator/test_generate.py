@@ -221,7 +221,14 @@ def test_the_report_says_how_long_each_step_took(tmp_path: Path) -> None:
 
     steps = read(folder_of(tmp_path) / "report.json")["seconds_by_step"]
 
-    assert set(steps) == {"setup", "simulator", "video", "waiting_for_ground_truth", "sensor_samples", "alone_checks"}
+    assert set(steps) == {
+        "setup",
+        "simulator",
+        "video",
+        "waiting_for_ground_truth",
+        "sensor_samples",
+        "alone_checks",
+    }
 
 
 def test_a_vehicle_without_ground_truth_is_saved_with_its_box_in_every_frame(tmp_path: Path) -> None:
@@ -306,3 +313,34 @@ def test_the_samples_with_traffic_film_the_plan_of_the_showcase_video() -> None:
 
         assert plan.vehicles == showcase.vehicles
         assert plan.spot_choice == showcase.spot_choice
+
+
+def test_a_floating_cargo_rejects_the_scenario(tmp_path: Path) -> None:
+    generate_scenario(DEFINITION, FakeSimulator(floating_cargo=True), FakeVideo, tmp_path)
+
+    report = read(folder_of(tmp_path) / "report.json")
+    loaded = [vehicle.identity for vehicle in plan_scenario(DEFINITION).vehicles if vehicle.cargo]
+    assert report["passed"] is False
+    assert [problem.split()[3] for problem in report["problems"]] == loaded
+    assert all("does not rest on the roof" in problem for problem in report["problems"])
+
+
+def test_the_report_says_how_well_each_cargo_sits_on_its_roof(tmp_path: Path) -> None:
+    generate_scenario(DEFINITION, FakeSimulator(), FakeVideo, tmp_path)
+
+    report = read(folder_of(tmp_path) / "report.json")
+    loaded = [vehicle.identity for vehicle in plan_scenario(DEFINITION).vehicles if vehicle.cargo]
+    assert [entry["identity"] for entry in report["cargo"]] == loaded
+    assert {entry["share_inside_box"] for entry in report["cargo"]} == {1.0}
+    assert all(entry["roof_gap_meters"] <= 0.03 for entry in report["cargo"])
+
+
+def test_a_sample_with_a_floating_cargo_does_not_pass(tmp_path: Path) -> None:
+    arguments = ["--run", "samples", "--host", "x", "--definitions", str(DEFINITIONS), "--output", str(tmp_path)]
+
+    run.main(arguments, lambda host: FakeSimulator(floating_cargo=True), lambda ffmpeg: FakeVideo)
+
+    report = read(tmp_path / "samples" / "sample-a.json")
+    assert report["passed"] is False
+    assert "does not rest on the roof" in report["problems"][0]
+    assert (tmp_path / "samples" / "sample-a.png").is_file()

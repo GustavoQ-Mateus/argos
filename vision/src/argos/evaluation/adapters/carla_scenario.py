@@ -13,6 +13,7 @@ import numpy as np
 from argos.evaluation.domain.catalogue import PAINTS
 from argos.evaluation.domain.ground_truth import CameraModel, OrientedBox, SensorFrame, Vector, VehicleSolid
 from argos.evaluation.domain.planner import PRE_ROLL_SECONDS, PlannedVehicle, ScenarioPlan
+from argos.evaluation.domain.roof import PropSize, box_on_roof, roof_load
 from argos.evaluation.domain.scenario import Usage, Weather
 from argos.evaluation.domain.views import View, lies_flat
 from argos.evaluation.generator.ports import Shot
@@ -36,7 +37,6 @@ SPAWN_LIFT_METERS = 0.3
 SPEED_KILOMETERS_PER_HOUR = 25.0
 FOLLOWING_DISTANCE_METERS = 4.0
 LATE_SPAWN_LIMIT_SECONDS = 10.0
-ROOF_CLEARANCE_METERS = 0.02
 MEASURE_HEIGHT_METERS = 40.0
 AIM_HEIGHT_METERS = 0.8
 ALONE_LIFT_METERS = 0.05
@@ -164,6 +164,7 @@ def hide_map_vehicles(world: carla.World) -> int:
 class Placement:
     actor: carla.Vehicle
     cargo: carla.Actor | None
+    cargo_size: Vector | None
 
 
 class CarlaRecording:
@@ -193,11 +194,11 @@ class CarlaRecording:
         self._queues: list[queue.Queue[carla.Image]] = []
         self._placed: dict[str, Placement] = {}
         self._waiting = list(plan.vehicles)
-        self._prop_offsets: dict[tuple[str, bool], float] = {}
+        self._prop_sizes: dict[str, PropSize] = {}
+        self._prop_boxes: dict[str, dict[str, list[float]]] = {}
         self._history: list[dict[str, carla.Transform]] = []
         self._actor_ids: dict[str, int] = {}
         self._not_spawned: list[str] = []
-        self._props_without_volume: set[str] = set()
         self._camera_attributes: dict[str, str] = {}
         self._sun: dict[str, float] = {}
         self._profile_applied = False
@@ -217,7 +218,7 @@ class CarlaRecording:
             "actor_ids": dict(self._actor_ids),
             "not_spawned": list(self._not_spawned),
             "hidden_map_vehicles": self._hidden_map_vehicles,
-            "props_without_volume": sorted(self._props_without_volume),
+            "prop_boxes": dict(self._prop_boxes),
             "camera_attributes": dict(self._camera_attributes),
             "sun": dict(self._sun),
         }
@@ -344,8 +345,9 @@ class CarlaRecording:
             return None
         assert isinstance(actor, carla.Vehicle)
         require_volume(actor, vehicle.model)
-        cargo = None if vehicle.cargo is None else self._load(actor, vehicle.cargo)
-        return Placement(actor, cargo)
+        if vehicle.cargo is None:
+            return Placement(actor, None, None)
+        return Placement(actor, *self._load(actor, vehicle.cargo))
 
     def _drive(self, actor: carla.Vehicle, entry: carla.Waypoint) -> None:
         path: list[carla.Location] = []
@@ -371,34 +373,36 @@ class CarlaRecording:
         pitch, yaw, roll = LYING_ROTATION
         return carla.Rotation(pitch, yaw, roll)
 
-    def _lowest_point(self, prop: str) -> float:
-        lying = lies_flat(prop, self._plan.definition.usage)
-        if (prop, lying) not in self._prop_offsets:
+    def _prop_size(self, prop: str) -> PropSize:
+        if prop not in self._prop_sizes:
             road = self._spot.transform.location
-            above = carla.Transform(
-                carla.Location(road.x, road.y, road.z + MEASURE_HEIGHT_METERS), self._cargo_rotation(prop)
-            )
+            above = carla.Transform(carla.Location(road.x, road.y, road.z + MEASURE_HEIGHT_METERS))
             actor = self._world.spawn_actor(self._world.get_blueprint_library().find(prop), above)
             try:
-                if has_volume(actor):
-                    vertices = actor.bounding_box.get_world_vertices(above)
-                    self._prop_offsets[prop, lying] = min(vertex.z for vertex in vertices) - above.location.z
-                else:
-                    self._props_without_volume.add(prop)
-                    self._prop_offsets[prop, lying] = 0.0
+                require_volume(actor, prop)
+                extent, location = actor.bounding_box.extent, actor.bounding_box.location
+                self._prop_sizes[prop] = PropSize(extent.x * 2.0, extent.y * 2.0, extent.z * 2.0)
+                self._prop_boxes[prop] = {
+                    "extent": [round(value, 3) for value in (extent.x, extent.y, extent.z)],
+                    "location": [round(value, 3) for value in vector_of(location)],
+                }
             finally:
                 actor.destroy()
-        return self._prop_offsets[prop, lying]
+        return self._prop_sizes[prop]
 
-    def _load(self, vehicle: carla.Vehicle, prop: str) -> carla.Actor:
+    def _load(self, vehicle: carla.Vehicle, prop: str) -> tuple[carla.Actor, Vector]:
+        load = roof_load(self._prop_size(prop), lies_flat(prop, self._plan.definition.usage))
         box = vehicle.bounding_box
-        roof = box.location.z + box.extent.z
-        height = roof - self._lowest_point(prop) + ROOF_CLEARANCE_METERS
-        relative = carla.Transform(carla.Location(box.location.x, box.location.y, height), self._cargo_rotation(prop))
+        forward, right, up = load.attach
+        relative = carla.Transform(
+            carla.Location(box.location.x + forward, box.location.y + right, box.location.z + box.extent.z + up),
+            self._cargo_rotation(prop),
+        )
         blueprint = self._world.get_blueprint_library().find(prop)
-        return self._world.spawn_actor(
+        cargo = self._world.spawn_actor(
             blueprint, relative, attach_to=vehicle, attachment_type=carla.AttachmentType.Rigid
         )
+        return cargo, load.size
 
     def _remove_passed(self) -> None:
         road = self._spot.transform
@@ -433,10 +437,9 @@ class CarlaRecording:
         for identity, placed in self._placed.items():
             transform = placed.actor.get_transform()
             transforms[identity] = transform
-            cargo = None
-            if placed.cargo is not None and has_volume(placed.cargo):
-                cargo = oriented_box(placed.cargo, placed.cargo.get_transform(), self._camera_transform)
-            solids.append(VehicleSolid(identity, oriented_box(placed.actor, transform, self._camera_transform), cargo))
+            body = oriented_box(placed.actor, transform, self._camera_transform)
+            cargo = None if placed.cargo_size is None else box_on_roof(body, placed.cargo_size)
+            solids.append(VehicleSolid(identity, body, cargo))
         self._history.append(transforms)
         sensors = decode_sensors(bytes(images[1].raw_data), bytes(images[2].raw_data), FRAME_WIDTH, FRAME_HEIGHT)
         return Shot(bytes(images[0].raw_data), sensors, tuple(solids))

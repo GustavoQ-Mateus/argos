@@ -6,8 +6,8 @@ from pathlib import Path
 
 import numpy as np
 
-from argos.evaluation.domain.acceptance import MINIMUM_WIDTH_PIXELS, is_countable
-from argos.evaluation.domain.ground_truth import VehicleAnnotation, observe
+from argos.evaluation.domain.acceptance import MINIMUM_WIDTH_PIXELS, cargo_placement, is_countable, misplacement
+from argos.evaluation.domain.ground_truth import CargoFit, VehicleAnnotation, observe
 from argos.evaluation.domain.planner import Role, ScenarioPlan, plan_scenario
 from argos.evaluation.domain.png import encode_png
 from argos.evaluation.domain.scenario import SHOWCASE_FRAMES_PER_SECOND, ScenarioDefinition, Usage
@@ -61,6 +61,15 @@ class Watch:
     best: Sighting | None
     best_shot: Shot | None
     nearest_to_the_aim: Shot | None
+    cargo_fits: tuple[CargoFit, ...]
+
+
+def cargo_problems(fits: tuple[CargoFit, ...], target: str) -> list[str]:
+    placement = cargo_placement(fits, target)
+    if placement is None:
+        return ["the cargo of the target is never found above the roof"]
+    complaint = misplacement(placement)
+    return [] if complaint is None else [f"the cargo of the target {complaint}"]
 
 
 def watch_target(recording: Recording, target: str, aim_distance_meters: float) -> Watch:
@@ -70,6 +79,7 @@ def watch_target(recording: Recording, target: str, aim_distance_meters: float) 
     nearest_gap = float("inf")
     entered = False
     last_seen: int | None = None
+    fits: list[CargoFit] = []
     for index, shot in enumerate(recording.shots()):
         solid = next((vehicle for vehicle in shot.vehicles if vehicle.identity == target), None)
         if solid is None:
@@ -81,6 +91,7 @@ def watch_target(recording: Recording, target: str, aim_distance_meters: float) 
         if gap < nearest_gap:
             nearest, nearest_gap = shot, gap
         observation = observe(shot.sensors, recording.camera, shot.vehicles, MINIMUM_WIDTH_PIXELS)
+        fits.extend(observation.cargo_fits)
         item = next((found for found in observation.annotations if found.identity == target), None)
         if item is None or not is_countable(item):
             if last_seen is not None and index - last_seen > FRAMES_AFTER_THE_TARGET_LEFT:
@@ -89,7 +100,7 @@ def watch_target(recording: Recording, target: str, aim_distance_meters: float) 
         last_seen = index
         if best is None or item.box.width > best.annotation.box.width:
             best, best_shot = Sighting(index, item, observation.unclaimed_pixels), shot
-    return Watch(best, best_shot, nearest)
+    return Watch(best, best_shot, nearest, tuple(fits))
 
 
 def capture_sample(
@@ -104,6 +115,7 @@ def capture_sample(
         camera = recording.camera
         watch = watch_target(recording, target.identity, variant.view.viewpoint.aim_distance_meters)
         best, shot = watch.best, watch.best_shot or watch.nearest_to_the_aim
+        problems = cargo_problems(watch.cargo_fits, target.identity)
         report: dict[str, object] = {
             "sample": variant.name,
             "seed": variant.seed,
@@ -122,7 +134,8 @@ def capture_sample(
             "traffic": variant.traffic,
             "low_sun": None if variant.view.sun is None else asdict(variant.view.sun),
             "recording": dict(recording.details),
-            "passed": best is not None,
+            "passed": best is not None and not problems,
+            "problems": problems,
         }
         if shot is not None:
             name = f"sample-{variant.name}.png"
