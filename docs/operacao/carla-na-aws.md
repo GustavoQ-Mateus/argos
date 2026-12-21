@@ -188,7 +188,7 @@ uv run argos cloud leftovers
 
 O `--max-minutes` precisa cobrir o preparo, de uns 10 minutos, mais a soma dos limites dos itens pedidos.
 
-Os itens rodam na ordem escrita. Cada um é enviado ao bucket assim que termina, e o `report.json` de um cenário só sobe depois de todos os outros arquivos dele. Uma sessão cortada no meio não perde o que já foi enviado.
+Os itens rodam na ordem escrita. Cada um é enviado ao bucket assim que termina, e o `report.json` de um cenário só sobe depois de todos os outros arquivos dele. Uma sessão cortada no meio não perde o que já foi enviado. Depois de um item que falha, o CARLA é reiniciado antes do próximo.
 
 | Item | Limite de tempo | Onde fica depois do `fetch` |
 |---|---|---|

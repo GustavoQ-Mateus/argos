@@ -82,7 +82,10 @@ run_items() {
       continue
     fi
     local started=$SECONDS
-    generate_item "$item" >"$logs/$item.log" 2>&1 || status=failed
+    if ! generate_item "$item" >"$logs/$item.log" 2>&1; then
+      status=failed
+      docker restart carla >>"$logs/$item.log" 2>&1
+    fi
     echo "item $item ran for $((SECONDS - started)) seconds" >>"$logs/$item.log"
     publish_item "$(item_folder "$item")" >>"$logs/$item.log" 2>&1 || status=failed
     echo "item $item ran and was published in $((SECONDS - started)) seconds" >>"$logs/$item.log"

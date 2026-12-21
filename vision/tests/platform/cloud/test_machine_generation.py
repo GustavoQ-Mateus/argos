@@ -9,13 +9,14 @@ BASH = shutil.which("bash")
 SESSION_MAX_MINUTES = 60
 PREPARATION_MINUTES = 10
 FAKE_DOCKER = """#!/bin/bash
-[ "$1" = "run" ] || exit 0
+[ "$1" = "run" ] || { echo "$*" >> "$WORK/docker.txt"; exit 0; }
 while [ "$1" != "--run" ]; do shift; done
 item="$2"
 folder="$WORK/results/scenarios/$item"
 [ "$item" = "samples" ] && folder="$WORK/results/samples"
 mkdir -p "$folder"
 echo video > "$folder/video.webm"
+[ "$item" = "$FAILING_ITEM" ] && exit 1
 [ "$item" = "$HANGING_ITEM" ] && exec sleep 30
 echo '{}' > "$folder/report.json"
 """
@@ -52,6 +53,7 @@ def run_bash(script: str, work: Path, environment: dict[str, str]) -> subprocess
         "MACHINE": MACHINE.as_posix(),
         "ARGOS_UPLOAD": (binaries / "upload").as_posix(),
         "HANGING_ITEM": "none",
+        "FAILING_ITEM": "none",
         "FAILING_UPLOAD": "nothing",
         **environment,
     }
@@ -134,3 +136,23 @@ def test_ffmpeg_is_fetched_only_for_the_video_probe_and_for_generation(tmp_path:
     result = run_bash(script, tmp_path, {"ITEMS": run})
 
     assert (result.returncode == 0) is needed
+
+
+def restarts(work: Path) -> int:
+    calls = (work / "docker.txt").read_text().splitlines()
+    return calls.count("restart carla")
+
+
+def test_an_item_that_fails_restarts_the_simulator_and_the_next_ones_still_run(tmp_path: Path) -> None:
+    run_bash(HARNESS, tmp_path, {"ITEMS": "val01,val02", "FAILING_ITEM": "val01"})
+
+    assert restarts(tmp_path) == 1
+    assert "results/scenarios/val01/video.webm" in uploads(tmp_path)
+    assert "results/scenarios/val02/report.json" in uploads(tmp_path)
+    assert (tmp_path / "status.txt").read_text().strip() == "status=failed"
+
+
+def test_items_that_end_well_leave_the_simulator_running(tmp_path: Path) -> None:
+    run_bash(HARNESS, tmp_path, {"ITEMS": "val01,val02"})
+
+    assert restarts(tmp_path) == 0
