@@ -161,6 +161,7 @@ def test_a_cargo_resting_on_the_roof_fits_its_box() -> None:
 
     assert (fit.identity, fit.pixels, fit.pixels_inside) == ("vehicle-01", 32, 32)
     assert fit.roof_gap_meters == pytest.approx(0.125, abs=0.01)
+    assert fit.height_share == pytest.approx(0.875, abs=0.01)
 
 
 def test_a_floating_cargo_is_found_above_the_roof_and_outside_its_box() -> None:
@@ -188,3 +189,12 @@ def test_objects_of_the_street_beside_the_vehicle_are_not_its_cargo() -> None:
     scene.paint((60, 70), (70, 78), DYNAMIC, 12, 10.0)
 
     assert cargo_fits(scene.frame(), CAMERA, [LOADED]) == []
+
+
+def test_a_cargo_sunk_into_the_roof_shows_only_part_of_its_height() -> None:
+    scene = Scene()
+    scene.paint((29, 33), (36, 44), DYNAMIC, 11, 10.0)
+
+    [fit] = cargo_fits(scene.frame(), CAMERA, [LOADED])
+
+    assert fit.height_share == pytest.approx(0.125, abs=0.01)

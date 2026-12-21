@@ -115,6 +115,7 @@ class CargoFit:
     pixels: int
     pixels_inside: int
     roof_gap_meters: float
+    height_share: float
 
 
 @dataclass(frozen=True, slots=True)
@@ -200,12 +201,14 @@ def cargo_fits(frame: SensorFrame, camera: CameraModel, vehicles: Sequence[Vehic
             continue
         of_prop = np.isin(instances, np.unique(instances[above]))
         inside = vehicle.cargo.contains(points[of_prop], CARGO_MARGIN_METERS)
+        top = vehicle.body.local(np.asarray([vehicle.cargo.center]))[0][2] + vehicle.cargo.half_sizes()[2] - halves[2]
         fits.append(
             CargoFit(
                 vehicle.identity,
                 int(np.count_nonzero(of_prop)),
                 int(np.count_nonzero(inside)),
                 float(heights[of_prop].min()),
+                float(heights[of_prop].max() / top),
             )
         )
     return fits

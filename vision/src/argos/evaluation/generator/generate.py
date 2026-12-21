@@ -96,6 +96,7 @@ def cargo_report(plan: ScenarioPlan, fits: Sequence[CargoFit]) -> list[dict[str,
                 "prop": vehicle.cargo,
                 "share_inside_box": round(placement.share_inside_box, 4),
                 "roof_gap_meters": round(placement.roof_gap_meters, 3),
+                "height_share": round(placement.height_share, 3),
             }
         )
     return entries

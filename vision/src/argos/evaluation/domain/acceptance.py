@@ -13,6 +13,7 @@ MINIMUM_VISIBLE_SECONDS = 0.5
 MINIMUM_CARGO_PIXELS = 50
 MINIMUM_CARGO_INSIDE_SHARE = 0.95
 MAXIMUM_ROOF_GAP_METERS = 0.12
+MINIMUM_CARGO_HEIGHT_SHARE = 0.7
 MINIMUM_VEHICLES = 12
 SHOWCASE_WIDTH_SHARE = 0.25
 MINIMUM_UNCLAIMED_PIXELS = 1024
@@ -30,6 +31,7 @@ def frames_with_unclaimed_vehicles(unclaimed_pixels: Sequence[int]) -> int:
 class CargoPlacement:
     share_inside_box: float
     roof_gap_meters: float
+    height_share: float
 
 
 def cargo_placement(fits: Sequence[CargoFit], identity: str) -> CargoPlacement | None:
@@ -37,13 +39,17 @@ def cargo_placement(fits: Sequence[CargoFit], identity: str) -> CargoPlacement |
     if not judged:
         return None
     share = sum(fit.pixels_inside for fit in judged) / sum(fit.pixels for fit in judged)
-    return CargoPlacement(share, min(fit.roof_gap_meters for fit in judged))
+    gap = min(fit.roof_gap_meters for fit in judged)
+    return CargoPlacement(share, gap, max(fit.height_share for fit in judged))
 
 
 def misplacement(placement: CargoPlacement) -> str | None:
     if placement.roof_gap_meters > MAXIMUM_ROOF_GAP_METERS:
         centimeters = round(placement.roof_gap_meters * 100)
         return f"does not rest on the roof: its lowest point is {centimeters} cm above it"
+    if placement.height_share < MINIMUM_CARGO_HEIGHT_SHARE:
+        shown = round(placement.height_share * 100)
+        return f"is sunk into the roof: only {shown}% of its height shows"
     if placement.share_inside_box < MINIMUM_CARGO_INSIDE_SHARE:
         share = round(placement.share_inside_box * 100)
         return f"is not where it should be: only {share}% of its pixels fall inside its box"

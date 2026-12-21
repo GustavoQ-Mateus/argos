@@ -20,8 +20,8 @@ def good_frames(plan: ScenarioPlan, width: int = 100, frames: int = 20) -> list[
     return [everyone for _ in range(frames)]
 
 
-def resting(plan: ScenarioPlan, inside: int = 200, gap: float = 0.03) -> list[CargoFit]:
-    return [CargoFit(vehicle.identity, 200, inside, gap) for vehicle in plan.vehicles if vehicle.cargo]
+def resting(plan: ScenarioPlan, inside: int = 200, gap: float = 0.03, shown: float = 1.0) -> list[CargoFit]:
+    return [CargoFit(vehicle.identity, 200, inside, gap, shown) for vehicle in plan.vehicles if vehicle.cargo]
 
 
 def vehicle_of(plan: ScenarioPlan, role: Role) -> PlannedVehicle:
@@ -131,7 +131,7 @@ def test_cargo_never_found_above_a_roof_cannot_be_accepted() -> None:
 
 def test_frames_with_too_few_cargo_pixels_are_not_judged() -> None:
     plan = plan_scenario(MEASURED)
-    glimpses = [CargoFit(item.identity, 10, 0, 0.9) for item in loaded_vehicles(plan)]
+    glimpses = [CargoFit(item.identity, 10, 0, 0.9, 1.0) for item in loaded_vehicles(plan)]
 
     assert check_scenario(plan, good_frames(plan, frames=600), FRAME_WIDTH, cargo_fits=resting(plan) + glimpses) == []
 
@@ -142,4 +142,24 @@ def test_one_frame_showing_the_cargo_touching_the_roof_is_enough_for_the_gap() -
 
     assert (
         check_scenario(plan, good_frames(plan, frames=600), FRAME_WIDTH, cargo_fits=resting(plan) + hidden_base) == []
+    )
+
+
+def test_cargo_sunk_into_the_roof_refuses_the_scenario() -> None:
+    plan = plan_scenario(MEASURED)
+
+    problems = check_scenario(plan, good_frames(plan, frames=600), FRAME_WIDTH, cargo_fits=resting(plan, shown=0.4))
+
+    assert problems == [
+        f"the cargo of {item.identity} ({item.role}) is sunk into the roof: only 40% of its height shows"
+        for item in loaded_vehicles(plan)
+    ]
+
+
+def test_one_frame_showing_the_full_height_of_the_cargo_is_enough() -> None:
+    plan = plan_scenario(MEASURED)
+    half_hidden = resting(plan, shown=0.4)
+
+    assert (
+        check_scenario(plan, good_frames(plan, frames=600), FRAME_WIDTH, cargo_fits=resting(plan) + half_hidden) == []
     )
