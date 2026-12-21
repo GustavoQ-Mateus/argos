@@ -98,6 +98,7 @@ def test_t05_passes_when_the_same_seed_repeats_and_a_different_seed_does_not(tmp
     assert report["passed"] is True
     assert report["measure"]["same_seed"]["largest_difference_meters"] == 0.0
     assert report["measure"]["other_seed_control"]["frames_over_tolerance"] == 3
+    assert report["measure"]["largest_displacement_meters"] == 2.0
 
 
 def test_t06_lists_the_views_and_waits_for_the_visual_review(tmp_path: Path) -> None:

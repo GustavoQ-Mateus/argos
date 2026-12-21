@@ -1,8 +1,10 @@
+import math
+from collections.abc import Sequence
 from dataclasses import asdict
 from pathlib import Path
 
 from argos.evaluation.probe.context import ProbeContext
-from argos.evaluation.probe.positions import compare_runs
+from argos.evaluation.probe.positions import Frame, compare_runs
 from argos.evaluation.probe.report import ProbeReport, write_report
 
 SEED = 20260101
@@ -30,6 +32,7 @@ def run_repeat(context: ProbeContext) -> Path:
             "scenario_seconds": SCENARIO_SECONDS,
             "tolerance_meters": TOLERANCE_METERS,
             "deterministic_collisions": first.deterministic_collisions,
+            "largest_displacement_meters": largest_displacement(first.frames),
             "same_seed": asdict(repeated),
             "other_seed_control": asdict(different),
         },
@@ -38,3 +41,9 @@ def run_repeat(context: ProbeContext) -> Path:
         versions=simulator.versions(),
     )
     return write_report(context.output / "t05", report)
+
+
+def largest_displacement(frames: Sequence[Frame]) -> float:
+    if not frames:
+        return 0.0
+    return max((math.dist(start, end) for start, end in zip(frames[0], frames[-1], strict=False)), default=0.0)
