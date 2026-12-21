@@ -77,7 +77,11 @@ def test_an_encoded_png_has_the_signature_the_size_and_decodable_pixels() -> Non
 
 
 def test_the_changed_share_counts_pixels_that_differ() -> None:
-    assert changed_share(bytes([0, 0, 0, 9, 9, 9]), bytes([0, 0, 0, 1, 9, 9])) == 0.5
+    assert changed_share(bytes([0, 0, 0, 200, 9, 9]), bytes([0, 0, 0, 1, 9, 9])) == 0.5
+
+
+def test_the_changed_share_ignores_small_differences_from_render_noise() -> None:
+    assert changed_share(bytes([100, 0, 0, 100, 0, 0]), bytes([110, 0, 0, 90, 0, 0])) == 0.0
     with pytest.raises(ValueError, match="same size"):
         changed_share(b"abc", b"abcdef")
 

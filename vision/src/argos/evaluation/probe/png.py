@@ -8,6 +8,7 @@ BYTES_PER_BGRA_PIXEL = 4
 BYTES_PER_RGB_PIXEL = 3
 COLOR_TYPE_RGB = 2
 BIT_DEPTH = 8
+PIXEL_TOLERANCE_LEVELS = 16
 
 
 def crop_to_rgb(bgra: bytes, frame_width: int, box: PixelBox) -> bytes:
@@ -35,8 +36,10 @@ def chunk(kind: bytes, data: bytes) -> bytes:
     return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", checksum)
 
 
-def changed_share(first: bytes, second: bytes) -> float:
+def changed_share(first: bytes, second: bytes, tolerance: int = PIXEL_TOLERANCE_LEVELS) -> float:
     if len(first) != len(second) or not first:
         raise ValueError("both images must have the same size and not be empty")
-    differing = sum(1 for before, after in zip(first[0::3], second[0::3], strict=True) if before != after)
+    differing = sum(
+        1 for before, after in zip(first[0::3], second[0::3], strict=True) if abs(before - after) > tolerance
+    )
     return differing / (len(first) // BYTES_PER_RGB_PIXEL)

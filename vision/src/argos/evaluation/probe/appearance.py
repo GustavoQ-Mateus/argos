@@ -20,6 +20,6 @@ def matching_names(item: str, names: Sequence[str]) -> list[str]:
 
 
 def is_supported(trial: AppearanceTrial) -> bool:
-    if trial.item == BODY_ITEM or trial.mechanism == "none" or trial.changed_share is None:
+    if trial.item == BODY_ITEM or trial.mechanism == "none" or trial.error is not None or trial.changed_share is None:
         return False
     return 0.0 < trial.changed_share <= LOCALIZED_SHARE_LIMIT

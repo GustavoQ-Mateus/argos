@@ -18,3 +18,9 @@ def test_change_larger_than_the_localized_limit_is_not_supported() -> None:
     trial = AppearanceTrial("vehicle.a", "plate", ["plate"], "world.apply_color_texture_to_object", 0.6, None)
 
     assert not is_supported(trial)
+
+
+def test_change_measured_while_the_call_failed_is_not_supported() -> None:
+    trial = AppearanceTrial("vehicle.a", "plate", ["plate"], "world.apply_color_texture_to_object", 0.1, "RuntimeError")
+
+    assert not is_supported(trial)
