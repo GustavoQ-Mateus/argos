@@ -5,8 +5,10 @@ from pathlib import Path
 import pytest
 
 from argos.evaluation.domain.scenario import ScenarioError, Usage, Weather, load_definition
+from argos.evaluation.domain.views import SAMPLE_VARIANTS
 
 DEFINITIONS = sorted((Path(__file__).resolve().parents[3] / "scenarios").glob("*.json"))
+SEED_STEP_AFTER_A_REJECTED_GENERATION = 10_000
 
 
 def document(**changes: object) -> dict[str, object]:
@@ -37,6 +39,19 @@ def test_no_scenario_and_no_seed_appears_in_two_definitions() -> None:
 
     assert len({definition.id for definition in definitions}) == len(definitions)
     assert len({definition.seed for definition in definitions}) == len(definitions)
+
+
+def test_no_seed_can_be_shared_by_two_groups_even_after_it_is_swapped() -> None:
+    definitions = [load_definition(path) for path in DEFINITIONS]
+    seeds_by_group: dict[Usage, set[int]] = {usage: set() for usage in Usage}
+    for definition in definitions:
+        seeds_by_group[definition.usage].add(definition.seed % SEED_STEP_AFTER_A_REJECTED_GENERATION)
+    seeds_by_group[Usage.SHOWCASE] |= {variant.seed for variant in SAMPLE_VARIANTS}
+
+    groups = list(seeds_by_group.values())
+    assert sum(len(group) for group in groups) == len(set().union(*groups))
+    measured = [definition for definition in definitions if definition.usage != Usage.SHOWCASE]
+    assert len({definition.seed % SEED_STEP_AFTER_A_REJECTED_GENERATION for definition in measured}) == len(measured)
 
 
 @pytest.mark.parametrize(
