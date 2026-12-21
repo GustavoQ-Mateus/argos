@@ -39,6 +39,9 @@ class Shots:
     def shots(self) -> Iterator[Shot]:
         return iter(self._shots)
 
+    def portrait(self, model: str, rgb: tuple[int, int, int]) -> Shot:
+        raise NotImplementedError
+
     def alone(self, shot_index: int, identity: str) -> SensorFrame:
         raise NotImplementedError
 

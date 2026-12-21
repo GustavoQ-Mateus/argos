@@ -14,6 +14,7 @@ while [ "$1" != "--run" ]; do shift; done
 item="$2"
 folder="$WORK/results/scenarios/$item"
 [ "$item" = "samples" ] && folder="$WORK/results/samples"
+[ "$item" = "paint" ] && folder="$WORK/results/paint"
 mkdir -p "$folder"
 echo video > "$folder/video.webm"
 [ "$item" = "$FAILING_ITEM" ] && exit 1
@@ -90,14 +91,14 @@ def test_the_limits_of_the_first_generation_session_fit_with_the_preparation(tmp
     script = """
 . "$MACHINE/probes.sh"
 . "$MACHINE/generation.sh"
-for item in val01 samples; do generation_limit_seconds "$item"; done
+for item in val01 samples paint; do generation_limit_seconds "$item"; done
 """
 
     result = run_bash(script, tmp_path, {})
 
     seconds = [int(line) for line in result.stdout.split()]
-    assert seconds == [1500, 1200]
-    assert sum(seconds) / 60 <= SESSION_MAX_MINUTES - PREPARATION_MINUTES
+    assert seconds == [1500, 1200, 600]
+    assert sum(seconds[:2]) / 60 <= SESSION_MAX_MINUTES - PREPARATION_MINUTES
 
 
 def test_a_session_cut_during_the_second_item_has_already_published_the_first(tmp_path: Path) -> None:
@@ -156,3 +157,9 @@ def test_items_that_end_well_leave_the_simulator_running(tmp_path: Path) -> None
     run_bash(HARNESS, tmp_path, {"ITEMS": "val01,val02"})
 
     assert restarts(tmp_path) == 0
+
+
+def test_the_paint_calibration_has_its_own_folder(tmp_path: Path) -> None:
+    run_bash(HARNESS, tmp_path, {"ITEMS": "paint"})
+
+    assert "results/paint/report.json" in uploads(tmp_path)

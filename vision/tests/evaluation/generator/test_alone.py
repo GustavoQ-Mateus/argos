@@ -26,6 +26,9 @@ class AloneRecording:
     def shots(self) -> Iterator[Shot]:
         return iter(())
 
+    def portrait(self, model: str, rgb: tuple[int, int, int]) -> Shot:
+        raise NotImplementedError
+
     def alone(self, shot_index: int, identity: str) -> SensorFrame:
         self.asked.append((shot_index, identity))
         if self._fails:

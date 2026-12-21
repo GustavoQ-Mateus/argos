@@ -41,6 +41,8 @@ MEASURE_HEIGHT_METERS = 40.0
 AIM_HEIGHT_METERS = 0.8
 ALONE_LIFT_METERS = 0.05
 ALONE_WARM_UP_TICKS = 6
+PORTRAIT_SETTLE_TICKS = 40
+PORTRAIT_TICKS = 10
 BYTES_PER_PIXEL = 4
 DEPTH_RANGE_METERS = 1000.0
 DEPTH_LEVELS = 256**3 - 1
@@ -202,6 +204,7 @@ class CarlaRecording:
         self._camera_attributes: dict[str, str] = {}
         self._sun: dict[str, float] = {}
         self._profile_applied = False
+        self._portraits = 0
 
     @property
     def details(self) -> Mapping[str, object]:
@@ -287,6 +290,26 @@ class CarlaRecording:
         self.clear_traffic()
         return decode_sensors(bytes(images[1].raw_data), bytes(images[2].raw_data), FRAME_WIDTH, FRAME_HEIGHT)
 
+    def portrait(self, model: str, rgb: tuple[int, int, int]) -> Shot:
+        road = self._spot.previous(self._view.viewpoint.aim_distance_meters)[0].transform
+        actor = self._spawn(model, rgb, road, ALONE_LIFT_METERS)
+        if actor is None:
+            raise RuntimeError(f"{model} could not be placed for its portrait")
+        try:
+            actor.set_simulate_physics(False)
+            actor.set_transform(road)
+            ticks = PORTRAIT_SETTLE_TICKS if self._portraits == 0 else PORTRAIT_TICKS
+            frame = 0
+            for _ in range(ticks):
+                frame = self._world.tick()
+            self._portraits += 1
+            images = [self._image(frames, frame) for frames in self._queues]
+            body = oriented_box(actor, actor.get_transform(), self._camera_transform)
+            sensors = decode_sensors(bytes(images[1].raw_data), bytes(images[2].raw_data), FRAME_WIDTH, FRAME_HEIGHT)
+            return Shot(bytes(images[0].raw_data), sensors, (VehicleSolid("portrait", body, None),))
+        finally:
+            actor.destroy()
+
     def clear_traffic(self) -> None:
         for identity in list(self._placed):
             self._remove(identity)
@@ -335,16 +358,25 @@ class CarlaRecording:
                 self._drive(placed.actor, entry)
             self._waiting.pop(0)
 
-    def _create(self, vehicle: PlannedVehicle, transform: carla.Transform, lift: float) -> Placement | None:
-        blueprint = self._world.get_blueprint_library().find(vehicle.model)
-        if vehicle.color is not None and blueprint.has_attribute("color"):
-            blueprint.set_attribute("color", ",".join(str(level) for level in PAINTS[vehicle.color]))
+    def _spawn(
+        self, model: str, rgb: tuple[int, int, int] | None, transform: carla.Transform, lift: float
+    ) -> carla.Vehicle | None:
+        blueprint = self._world.get_blueprint_library().find(model)
+        if rgb is not None and blueprint.has_attribute("color"):
+            blueprint.set_attribute("color", ",".join(str(level) for level in rgb))
         location = carla.Location(transform.location.x, transform.location.y, transform.location.z + lift)
         actor = self._world.try_spawn_actor(blueprint, carla.Transform(location, transform.rotation))
         if actor is None:
             return None
         assert isinstance(actor, carla.Vehicle)
-        require_volume(actor, vehicle.model)
+        require_volume(actor, model)
+        return actor
+
+    def _create(self, vehicle: PlannedVehicle, transform: carla.Transform, lift: float) -> Placement | None:
+        paint = None if vehicle.color is None else PAINTS[vehicle.color]
+        actor = self._spawn(vehicle.model, paint, transform, lift)
+        if actor is None:
+            return None
         if vehicle.cargo is None:
             return Placement(actor, None, None)
         return Placement(actor, *self._load(actor, vehicle.cargo))

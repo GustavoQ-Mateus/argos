@@ -16,6 +16,7 @@ FRAMES_PER_TURN = 40
 FRAMES_IN_VIEW = 20
 DISTANCE = 10.0
 ROAD, CAR, PROP, POLE = 1, 14, 21, 6
+GLASS = (60, 50, 40, 255)
 CARGO_ROWS = slice(132, 147)
 FLOATING_CARGO_ROWS = slice(112, 127)
 
@@ -44,6 +45,7 @@ class FakeRecording:
     ) -> None:
         self.occluder: int | None = None
         self.cargo_rows = CARGO_ROWS
+        self.unavailable_model: str | None = None
         self._parked_vehicle = parked_vehicle
         self.camera = CAMERA
         self.details: Mapping[str, object] = {"spot": plan.spot_choice}
@@ -71,6 +73,16 @@ class FakeRecording:
                     self._draw(frame, vehicle, turn)
                 self._occlude(frame, position)
             yield Shot(picture, frame, tuple(solids))
+
+    def portrait(self, model: str, rgb: tuple[int, int, int]) -> Shot:
+        if model == self.unavailable_model:
+            raise RuntimeError(f"{model} could not be placed")
+        frame = self._empty_frame()
+        paint(frame, slice(148, 212), slice(272, 368), CAR, 1, DISTANCE)
+        picture = np.zeros((HEIGHT, WIDTH, 4), dtype=np.uint8)
+        picture[148:212, 272:368] = (rgb[2], rgb[1], rgb[0], 255)
+        picture[150:170, 290:350] = GLASS
+        return Shot(picture.tobytes(), frame, (VehicleSolid("portrait", body(3.0), None),))
 
     def alone(self, shot_index: int, identity: str) -> SensorFrame:
         turn = shot_index // FRAMES_PER_TURN
@@ -118,12 +130,14 @@ class FakeSimulator:
         crash: Callable[[], None] = raise_crash,
         parked_vehicle: bool = False,
         broken_view: View | None = None,
+        unavailable_model: str | None = None,
         occluder: int | None = None,
         floating_cargo: bool = False,
     ) -> None:
         self.floating_cargo = floating_cargo
         self.occluder = occluder
         self.broken_view = broken_view
+        self.unavailable_model = unavailable_model
         self.parked_vehicle = parked_vehicle
         self.fail_at = fail_at
         self.hidden = hidden or set()
@@ -140,6 +154,7 @@ class FakeSimulator:
             raise MachineCrashError("this camera could not be set up")
         recording = FakeRecording(plan, self.fail_at, self.hidden, self.crash, self.parked_vehicle)
         recording.occluder = self.occluder
+        recording.unavailable_model = self.unavailable_model
         if self.floating_cargo:
             recording.cargo_rows = FLOATING_CARGO_ROWS
         yield recording

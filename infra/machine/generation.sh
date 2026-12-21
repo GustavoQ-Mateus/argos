@@ -4,6 +4,7 @@
 GENERATION_LIMIT_SAMPLES_MINUTES=20
 GENERATION_LIMIT_SCENARIO_MINUTES=25
 GENERATION_LIMIT_SHOWCASE_MINUTES=40
+GENERATION_LIMIT_PAINT_MINUTES=10
 UPLOAD="${ARGOS_UPLOAD:-/usr/local/sbin/argos-upload}"
 
 is_probe() {
@@ -30,17 +31,17 @@ generation_limit_seconds() {
   fi
   case "$1" in
     samples) echo $((GENERATION_LIMIT_SAMPLES_MINUTES * SECONDS_PER_MINUTE)) ;;
+    paint) echo $((GENERATION_LIMIT_PAINT_MINUTES * SECONDS_PER_MINUTE)) ;;
     showcase*) echo $((GENERATION_LIMIT_SHOWCASE_MINUTES * SECONDS_PER_MINUTE)) ;;
     *) echo $((GENERATION_LIMIT_SCENARIO_MINUTES * SECONDS_PER_MINUTE)) ;;
   esac
 }
 
 item_folder() {
-  if [ "$1" = "samples" ]; then
-    echo "samples"
-  else
-    echo "scenarios/$1"
-  fi
+  case "$1" in
+    samples | paint) echo "$1" ;;
+    *) echo "scenarios/$1" ;;
+  esac
 }
 
 generate_item() {
