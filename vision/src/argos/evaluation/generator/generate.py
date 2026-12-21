@@ -132,10 +132,10 @@ def generate_scenario(
         traffic = recording.traffic
         frames = [observation.annotations for observation in observations]
         refusals = problems_without_visibility(plan, len(frames), unclaimed, fits, traffic)
-        needed = measurements_needed(frames)
+        needed = measurements_needed(frames, solids)
         if not refusals and needed > MAXIMUM_HIDDEN_MEASUREMENTS:
             refusals = [
-                f"{needed} times a vehicle would have to be measured alone, "
+                f"{needed} vehicle positions would have to be measured alone, "
                 f"more than the limit of {MAXIMUM_HIDDEN_MEASUREMENTS}"
             ]
         measured: list[dict[str, object]] = []

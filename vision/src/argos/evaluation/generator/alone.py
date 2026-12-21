@@ -10,6 +10,8 @@ LOWEST_CHECKED_SHARE = 0.3
 HIGHEST_CHECKED_SHARE = 0.8
 MAXIMUM_CHECKS = 5
 MAXIMUM_HIDDEN_MEASUREMENTS = 100
+POSE_DECIMALS = 2
+type Pose = tuple[str, tuple[float, ...]]
 
 
 @dataclass(frozen=True, slots=True)
@@ -68,8 +70,26 @@ def worth_measuring(annotation: VehicleAnnotation) -> bool:
     return best_case.visible_share >= MINIMUM_VISIBLE_SHARE
 
 
-def measurements_needed(frames: Sequence[Sequence[VehicleAnnotation]]) -> int:
-    return sum(1 for annotations in frames for item in annotations if worth_measuring(item))
+def pose_of(solid: VehicleSolid) -> Pose:
+    values = (*solid.body.center, *(value for axis in solid.body.half_axes for value in axis))
+    return solid.identity, tuple(round(value, POSE_DECIMALS) for value in values)
+
+
+def solid_of(solids: Sequence[VehicleSolid], identity: str) -> VehicleSolid:
+    return next(vehicle for vehicle in solids if vehicle.identity == identity)
+
+
+def measurements_needed(
+    frames: Sequence[Sequence[VehicleAnnotation]], solids: Sequence[Sequence[VehicleSolid]]
+) -> int:
+    return len(
+        {
+            pose_of(solid_of(solids[index], item.identity))
+            for index, annotations in enumerate(frames)
+            for item in annotations
+            if worth_measuring(item)
+        }
+    )
 
 
 def measure_hidden_vehicles(
@@ -79,6 +99,7 @@ def measure_hidden_vehicles(
 ) -> tuple[list[list[VehicleAnnotation]], list[dict[str, object]]]:
     measured_frames = [list(annotations) for annotations in frames]
     measurements: list[dict[str, object]] = []
+    pixels_by_pose: dict[Pose, int] = {}
     for index, annotations in enumerate(measured_frames):
         for position, item in enumerate(annotations):
             if not worth_measuring(item):
@@ -90,8 +111,11 @@ def measure_hidden_vehicles(
             }
             measurements.append(entry)
             try:
-                solid = next(vehicle for vehicle in solids[index] if vehicle.identity == item.identity)
-                pixels = pixels_of_the_vehicle_alone(recording, index, solid)
+                solid = solid_of(solids[index], item.identity)
+                pose = pose_of(solid)
+                if pose not in pixels_by_pose:
+                    pixels_by_pose[pose] = pixels_of_the_vehicle_alone(recording, index, solid)
+                pixels = pixels_by_pose[pose]
                 if not pixels:
                     raise RuntimeError("the vehicle alone has no visible pixel")
             except Exception as error:

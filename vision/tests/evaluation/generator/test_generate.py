@@ -369,7 +369,7 @@ def test_a_scenario_with_a_stopped_vehicle_is_rejected_and_says_which(tmp_path: 
 def test_too_many_hidden_vehicle_measurements_reject_the_scenario_without_measuring_any(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    def too_many(frames: object) -> int:
+    def too_many(frames: object, solids: object) -> int:
         return 101
 
     monkeypatch.setattr("argos.evaluation.generator.generate.measurements_needed", too_many)
@@ -378,7 +378,7 @@ def test_too_many_hidden_vehicle_measurements_reject_the_scenario_without_measur
 
     report = read(folder_of(tmp_path) / "report.json")
     assert report["passed"] is False
-    assert report["problems"] == ["101 times a vehicle would have to be measured alone, more than the limit of 100"]
+    assert report["problems"] == ["101 vehicle positions would have to be measured alone, more than the limit of 100"]
     assert (report["frames_measured_alone"], report["visible_shares_were_measured"]) == ([], False)
 
 

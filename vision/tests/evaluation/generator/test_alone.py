@@ -97,4 +97,17 @@ def test_a_vehicle_that_stays_mostly_hidden_even_with_no_vehicle_in_front_is_not
     frames, measured = measure_hidden_vehicles(recording, [[behind_scenery]], [(SOLID,)])
 
     assert (frames, measured, recording.asked) == ([[behind_scenery]], [], [])
-    assert measurements_needed([[behind_scenery], [annotation()]]) == 1
+    assert measurements_needed([[behind_scenery], [annotation()]], [(SOLID,), (SOLID,)]) == 1
+
+
+def test_a_vehicle_standing_still_is_measured_once_for_all_its_frames() -> None:
+    recording = AloneRecording(pixels_alone=3000)
+    frames = [[annotation()], [annotation()], [annotation()]]
+    solids = [(SOLID,), (SOLID,), (SOLID,)]
+
+    measured_frames, measured = measure_hidden_vehicles(recording, frames, solids)
+
+    assert recording.asked == [(0, "vehicle-01")]
+    assert [found.visible_share for [found] in measured_frames] == pytest.approx([0.5] * 3)
+    assert [entry["measured"] for entry in measured] == [0.5] * 3
+    assert measurements_needed(frames, solids) == 1
