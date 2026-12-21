@@ -230,4 +230,18 @@ O fluxo real: buscar "SUV cinza com caixa no teto" num cenário de avaliação, 
 4. Conferir quadro a quadro o vídeo antes de publicar.
 
 ## Changelog
-Preenchido na entrega.
+O restante é preenchido na entrega.
+
+### 2026-12-21, decisão do autor depois da parte 1
+A parte 2 segue com a carga no teto, sem o plano B. O detalhe de cada teste está em `docs/relatorio-0.2.0-parte1-carla.md`.
+
+| Teste | Resultado | Decisão |
+|---|---|---|
+| T-01 | 8 câmeras: 7,82 vezes a duração do cenário. 4 câmeras: 1,53 vez | Não afeta esta spec, que usa uma câmera. O tamanho do cenário do MVP é revisto antes da 1.0.0 |
+| T-02 | 87 de 96 recortes certos, 90,6%. Dois pares foram excluídos antes da classificação, porque saíram sem o veículo. Com os 100, 91% | Aceito com 96 recortes, sem repetir. Outras cargas, deitadas, são testadas nas amostras da parte 2 |
+| T-03 | Placa própria em 0 de 18 modelos | Fica para a 0.6.0. O CA-17 usa uma placa de exemplo na busca |
+| T-04 | Rodas, fumê, sujeira e adesivos em 0 de 18 modelos | Fora dos cenários desta spec |
+| T-05 | Diferença de 0,000 m com a mesma semente | Cenários são repetidos pela semente |
+| T-06 | 1 modelo reprovado e 2 sem como julgar | `taxi.ford`, `audi.tt` e `mercedes.ccc` ficam fora dos cenários. Os dois últimos podem voltar depois de novas fotos |
+
+Gasto estimado da parte 1: cerca de US$ 4,62. O valor real entra quando o console de custos o mostrar.
