@@ -3,11 +3,12 @@ import sys
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
-from argos.evaluation.adapters.model_files import ModelIntegrityError
 from argos.evaluation.probe.crops import SampleError
 from argos.evaluation.probe.ports import ImageTextScorer
 from argos.evaluation.probe.roof_cargo import run_roof_cargo
 from argos.platform.config import load_settings
+from argos.platform.downloads import IntegrityError
+from argos.platform.models import ModelMissingError
 
 
 def parse(arguments: Sequence[str]) -> argparse.Namespace:
@@ -33,7 +34,7 @@ def main(arguments: Sequence[str], loader: Callable[[Path], ImageTextScorer] = l
         report = run_roof_cargo(
             loader(models), options.crops, options.output, options.exclude_pairs, options.exclusion_reason
         )
-    except (SampleError, ModelIntegrityError) as error:
+    except (SampleError, IntegrityError, ModelMissingError) as error:
         print(error, file=sys.stderr)
         return 1
     print(f"wrote {report}")

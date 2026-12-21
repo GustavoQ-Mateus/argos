@@ -8,7 +8,8 @@ import transformers
 from transformers import AutoModel, AutoProcessor
 from transformers.image_utils import load_image
 
-from argos.evaluation.adapters.model_files import SIGLIP2_BASE_256, fetch_model
+from argos.platform.models import require_model
+from argos.vision.adapters.pinned_models import SIGLIP2_BASE_256
 
 if TYPE_CHECKING:
     from transformers.image_utils import LoadedImage
@@ -34,7 +35,7 @@ class SiglipScorer:
 
     @classmethod
     def load(cls, models_dir: Path) -> Self:
-        folder = fetch_model(SIGLIP2_BASE_256, models_dir)
+        folder = require_model(SIGLIP2_BASE_256, models_dir)
         device = "cuda" if torch.cuda.is_available() else "cpu"
         processor = AutoProcessor.from_pretrained(folder, local_files_only=True)
         model = AutoModel.from_pretrained(folder, local_files_only=True, use_safetensors=True, dtype=torch.float32)
@@ -47,9 +48,9 @@ class SiglipScorer:
             "transformers": transformers.__version__,
             "device": self._device,
             "gpu": torch.cuda.get_device_name() if self._device == "cuda" else "none",
-            "model": SIGLIP2_BASE_256.repository,
-            "model_revision": SIGLIP2_BASE_256.revision,
-            "weights_sha256": SIGLIP2_BASE_256.hashes["model.safetensors"],
+            "model": SIGLIP2_BASE_256.name,
+            "model_revision": SIGLIP2_BASE_256.version,
+            "weights_sha256": next(file.sha256 for file in SIGLIP2_BASE_256.files if file.name == "model.safetensors"),
         }
 
     def score(

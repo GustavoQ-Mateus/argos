@@ -3247,6 +3247,86 @@
       "recorded_at": "2026-12-21T03:05:50Z",
       "sha256": "1267aab0ac3add279745bff4055fe2c328ab7ac300682b9593d6f2fdb375e4ed",
       "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "Apache-2.0",
+      "origin": "Roboflow, RF-DETR trained on COCO",
+      "path": "models/rfdetr-medium/749ff607/checkpoint_best_regular.pth",
+      "recorded_at": "2026-12-21T04:10:16Z",
+      "sha256": "749ff6071828aaffac63e204c4f4135ed3d6cdae4d702e086c360edc3b5768c8",
+      "source_url": "https://repo.roboflow.com/rfdetr/medium_coco/checkpoint_best_regular.pth"
+    },
+    {
+      "license": "Apache-2.0",
+      "origin": "Roboflow, RF-DETR trained on COCO",
+      "path": "models/rfdetr-nano/d8d6b9ee/checkpoint_best_regular.pth",
+      "recorded_at": "2026-12-21T04:10:15Z",
+      "sha256": "d8d6b9ee57d4d0ed2b1f305163624712a0532cb7bce0c747317984fc5457440d",
+      "source_url": "https://repo.roboflow.com/rfdetr/nano_coco/checkpoint_best_regular.pth"
+    },
+    {
+      "license": "Apache-2.0",
+      "origin": "Roboflow, RF-DETR trained on COCO",
+      "path": "models/rfdetr-small/d81979a9/checkpoint_best_regular.pth",
+      "recorded_at": "2026-12-21T04:10:16Z",
+      "sha256": "d81979a9213a2109345158ce9232668df4c1ae52e9b8db3f2ec0a8cbad959b33",
+      "source_url": "https://repo.roboflow.com/rfdetr/small_coco/checkpoint_best_regular.pth"
+    },
+    {
+      "license": "Apache-2.0",
+      "origin": "Google, SigLIP 2",
+      "path": "models/siglip2-base-patch16-256/3f9f96cb90da5dbc758b01813f2f6f1aee24c1ab/config.json",
+      "recorded_at": "2026-12-21T04:10:18Z",
+      "sha256": "7b5aedcb8893e31376e129c1ffd7a5392f1a806dbc793ce53eda220c2ec59edf",
+      "source_url": "https://huggingface.co/google/siglip2-base-patch16-256/resolve/3f9f96cb90da5dbc758b01813f2f6f1aee24c1ab/config.json"
+    },
+    {
+      "license": "Apache-2.0",
+      "origin": "Google, SigLIP 2",
+      "path": "models/siglip2-base-patch16-256/3f9f96cb90da5dbc758b01813f2f6f1aee24c1ab/model.safetensors",
+      "recorded_at": "2026-12-21T04:10:19Z",
+      "sha256": "6125cacc01fa93bdc98a0c5101cefcd69b2ed1f8ab4f38d86f4ad5984f5dc863",
+      "source_url": "https://huggingface.co/google/siglip2-base-patch16-256/resolve/3f9f96cb90da5dbc758b01813f2f6f1aee24c1ab/model.safetensors"
+    },
+    {
+      "license": "Apache-2.0",
+      "origin": "Google, SigLIP 2",
+      "path": "models/siglip2-base-patch16-256/3f9f96cb90da5dbc758b01813f2f6f1aee24c1ab/preprocessor_config.json",
+      "recorded_at": "2026-12-21T04:10:19Z",
+      "sha256": "d14ba2ee3fd816f3de8abaddc31953565128eaf37c73ad4bed32101a98465aff",
+      "source_url": "https://huggingface.co/google/siglip2-base-patch16-256/resolve/3f9f96cb90da5dbc758b01813f2f6f1aee24c1ab/preprocessor_config.json"
+    },
+    {
+      "license": "Apache-2.0",
+      "origin": "Google, SigLIP 2",
+      "path": "models/siglip2-base-patch16-256/3f9f96cb90da5dbc758b01813f2f6f1aee24c1ab/special_tokens_map.json",
+      "recorded_at": "2026-12-21T04:10:19Z",
+      "sha256": "baec30ea10906f16adb8c18af7a34023002c1746542612b8b41c9f09e1351351",
+      "source_url": "https://huggingface.co/google/siglip2-base-patch16-256/resolve/3f9f96cb90da5dbc758b01813f2f6f1aee24c1ab/special_tokens_map.json"
+    },
+    {
+      "license": "Apache-2.0",
+      "origin": "Google, SigLIP 2",
+      "path": "models/siglip2-base-patch16-256/3f9f96cb90da5dbc758b01813f2f6f1aee24c1ab/tokenizer.json",
+      "recorded_at": "2026-12-21T04:10:19Z",
+      "sha256": "cb9140fae3ac5122c972d37adf83e1248471a38147ad76f8215c8872c6fd8322",
+      "source_url": "https://huggingface.co/google/siglip2-base-patch16-256/resolve/3f9f96cb90da5dbc758b01813f2f6f1aee24c1ab/tokenizer.json"
+    },
+    {
+      "license": "Apache-2.0",
+      "origin": "Google, SigLIP 2",
+      "path": "models/siglip2-base-patch16-256/3f9f96cb90da5dbc758b01813f2f6f1aee24c1ab/tokenizer.model",
+      "recorded_at": "2026-12-21T04:10:19Z",
+      "sha256": "61a7b147390c64585d6c3543dd6fc636906c9af3865a5548f27f31aee1d4c8e2",
+      "source_url": "https://huggingface.co/google/siglip2-base-patch16-256/resolve/3f9f96cb90da5dbc758b01813f2f6f1aee24c1ab/tokenizer.model"
+    },
+    {
+      "license": "Apache-2.0",
+      "origin": "Google, SigLIP 2",
+      "path": "models/siglip2-base-patch16-256/3f9f96cb90da5dbc758b01813f2f6f1aee24c1ab/tokenizer_config.json",
+      "recorded_at": "2026-12-21T04:10:19Z",
+      "sha256": "14afe629fe4959b9e0d51e1852b8d9f7ad074f90a1a7125a4fcdd17f06e78fc8",
+      "source_url": "https://huggingface.co/google/siglip2-base-patch16-256/resolve/3f9f96cb90da5dbc758b01813f2f6f1aee24c1ab/tokenizer_config.json"
     }
   ],
   "schema_version": "1.0.0"
