@@ -2,6 +2,7 @@ import math
 import queue
 from collections.abc import Generator
 from contextlib import contextmanager
+from datetime import UTC, datetime
 from types import TracebackType
 from typing import Self
 
@@ -11,6 +12,10 @@ FIXED_STEP_SECONDS = 0.05
 FRAME_WAIT_SECONDS = 60.0
 WARM_UP_TICKS = 6
 FOUR_WHEELS = 4
+
+
+def progress(message: str) -> None:
+    print(f"{datetime.now(UTC):%H:%M:%S}Z {message}", flush=True)
 
 
 @contextmanager

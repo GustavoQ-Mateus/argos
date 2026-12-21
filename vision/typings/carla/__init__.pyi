@@ -96,8 +96,16 @@ class TextureColor:
 class MaterialParameter:
     Diffuse: MaterialParameter
 
+class LabelledPoint:
+    label: CityObjectLabel
+    location: Location
+
+class CityObjectLabel:
+    name: str
+
 class World:
     def get_map(self) -> Map: ...
+    def cast_ray(self, initial_location: Location, final_location: Location) -> list[LabelledPoint]: ...
     def get_settings(self) -> WorldSettings: ...
     def apply_settings(self, settings: WorldSettings) -> int: ...
     def tick(self) -> int: ...
