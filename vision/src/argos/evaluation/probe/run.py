@@ -1,6 +1,7 @@
 import argparse
 import os
 import sys
+import traceback
 from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import NoReturn
@@ -84,5 +85,14 @@ def exit_without_teardown(code: int) -> NoReturn:
     os._exit(code)
 
 
+def run_and_exit(arguments: Sequence[str], entry: Callable[[Sequence[str]], int] = main) -> NoReturn:
+    try:
+        code = entry(arguments)
+    except Exception:
+        traceback.print_exc()
+        code = 1
+    exit_without_teardown(code)
+
+
 if __name__ == "__main__":
-    exit_without_teardown(main(sys.argv[1:]))
+    run_and_exit(sys.argv[1:])
