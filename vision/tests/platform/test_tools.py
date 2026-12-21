@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from argos.platform.downloads import IntegrityError
-from argos.platform.tools import PinnedTool, ToolError, fetch_tool, require_tool
+from argos.platform.tools import PinnedProgram, PinnedTool, ToolError, buf_tool, fetch_tool, ffmpeg_tool, require_tool
 
 PROGRAM = b"pretend program"
 PROBE = b"pretend probe"
@@ -39,11 +39,18 @@ def serving(content: bytes) -> Callable[[str, Path], None]:
     return fetch
 
 
-def pinned(content: bytes, name: str, members: dict[str, str]) -> PinnedTool:
-    return PinnedTool(name, f"https://example.test/{name}", hashlib.sha256(content).hexdigest(), members)
+def digest(content: bytes) -> str:
+    return hashlib.sha256(content).hexdigest()
 
 
-MEMBERS = {"ffmpeg": "bin/ffmpeg", "ffprobe": "bin/ffprobe"}
+def pinned(content: bytes, name: str, members: dict[str, PinnedProgram]) -> PinnedTool:
+    return PinnedTool(name, f"https://example.test/{name}", digest(content), members)
+
+
+MEMBERS = {
+    "ffmpeg": PinnedProgram("bin/ffmpeg", digest(PROGRAM)),
+    "ffprobe": PinnedProgram("bin/ffprobe", digest(PROBE)),
+}
 FILES = {"build/bin/ffmpeg": PROGRAM, "build/bin/ffprobe": PROBE, "build/doc/readme": b"text"}
 
 
@@ -55,7 +62,7 @@ def test_only_the_named_programs_are_taken_out_of_the_archive(tmp_path: Path, ar
 
     assert paths["ffmpeg"].read_bytes() == PROGRAM
     assert paths["ffprobe"].read_bytes() == PROBE
-    assert sorted(path.name for path in paths["ffmpeg"].parent.iterdir()) == ["ffmpeg", "ffprobe", "programs.sha256"]
+    assert sorted(path.name for path in paths["ffmpeg"].parent.iterdir()) == ["ffmpeg", "ffprobe"]
 
 
 def test_an_archive_with_another_hash_is_refused_and_removed(tmp_path: Path) -> None:
@@ -98,9 +105,26 @@ def test_a_program_changed_after_the_download_is_refused(tmp_path: Path) -> None
     tool = pinned(archive, "tool.zip", MEMBERS)
     paths = fetch_tool(tool, tmp_path, serving(archive))
     paths["ffmpeg"].write_bytes(b"replaced")
+    (paths["ffmpeg"].parent / "programs.sha256").write_text(f"{digest(b'replaced')}  ffmpeg\n", encoding="utf-8")
 
     with pytest.raises(IntegrityError, match="ffmpeg"):
         require_tool(tool, tmp_path)
+
+
+def test_a_program_in_the_archive_with_another_hash_is_not_used(tmp_path: Path) -> None:
+    archive = zip_archive({**FILES, "build/bin/ffmpeg": b"another program"})
+
+    with pytest.raises(IntegrityError, match="ffmpeg"):
+        fetch_tool(pinned(archive, "tool.zip", MEMBERS), tmp_path, serving(archive))
+
+
+@pytest.mark.parametrize("platform", ["win32", "linux"])
+def test_every_program_has_a_hash_fixed_in_the_code(platform: str) -> None:
+    programs = ffmpeg_tool(platform).members.values()
+
+    assert len(programs) == 2
+    assert all(len(program.sha256) == 64 for program in programs)
+    assert len(buf_tool(platform).sha256) == 64
 
 
 def test_a_tool_never_fetched_says_which_command_fetches_it(tmp_path: Path) -> None:
