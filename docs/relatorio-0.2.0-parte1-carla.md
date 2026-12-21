@@ -1,12 +1,12 @@
 # Relatório da spec 0.2.0, parte 1: CARLA e AWS
 
-Situação: em andamento. As sessões 1 (teste de fumaça) e 2 (limite de tempo) rodaram de ponta a ponta na AWS. Na sessão 3, só o T-05 publicou relatório e passou. Na sessão 4 os outros cinco testes publicaram relatório: o T-01 falhou com 8 câmeras e passou com 4, o T-03 e o T-04 não são suportados pela API, o T-06 teve 1 modelo reprovado e 2 sem julgamento, e o T-02 terminou a captura, mas sem a caixa visível. A captura do T-02 foi corrigida e precisa de uma sessão 5.
+Situação: fechada, à espera da revisão da orquestradora. As cinco sessões na AWS rodaram de ponta a ponta, sempre com `fetch`, `down` e `leftovers`. Resultado dos seis testes: T-02 e T-05 passaram, o T-01 passou só com 4 câmeras, o T-03 e o T-04 não são suportados pela API de texturas e o T-06 teve 1 modelo reprovado e 2 sem julgamento. Detalhes no fechamento, ao fim deste arquivo.
 
 ## Testes no CARLA
 | Teste | Medida | Resultado | Passou | Evidência |
 |---|---|---|---|---|
 | T-01 | 8 câmeras: 469,3 s para 60 s de cenário, 7,82 vezes; 4 câmeras: 91,5 s, 1,53 vez | não passou com 8 câmeras (limite de 5 vezes) e passou com 4 | não com 8, sim com 4 | `results/t01/report.json` da sessão 4 |
-| T-02 | 100 recortes feitos, 50 pares, veículo de pelo menos 227 px, mas a caixa não aparece nos recortes; classificação do SigLIP 2 não rodou | captura com falso positivo, caixa de 6 cm e invisível | não | `results/t02-capture/` e `logs/t02.log` da sessão 4 |
+| T-02 | SigLIP 2 acertou 87 de 96 recortes, 90,6% (com caixa 46 de 48, sem caixa 41 de 48), contra 85% de critério. Com os 100 recortes, 91%. Com o veículo reduzido a 96 px, 86,5% | passou, com 96 recortes porque 2 pares saíram com defeito, e com as ressalvas da sessão 5 | sim, com ressalvas | `results/t02-capture/`, `logs/t02.log` e `classification/t02/report.json` da sessão 5 |
 | T-03 | modelos com mudança localizada da placa: 0 de 18, pedido 10 | não suportado: a chamada de textura por nome falhou nos 6 modelos com soquete de placa | não | `results/t03/report.json` da sessão 4 |
 | T-04 | rodas 0 de 18 modelos, vidro escuro 0 de 18, sujeira 0 de 18, adesivos 0 de 18 | não suportado pela API | não | `results/t04/report.json` da sessão 4 |
 | T-05 | diferença máxima entre duas execuções com a mesma semente: 0,000 m em 600 quadros, 20 veículos, 30 s, tolerância de 0,10 m, e com outra semente a diferença chega a 246,19 m em todos os quadros | diferença máxima de 0,000 m em 600 quadros | sim | `results/t05/report.json` da sessão 3, com `deterministic_collisions` ligado |
@@ -15,13 +15,13 @@ Situação: em andamento. As sessões 1 (teste de fumaça) e 2 (limite de tempo)
 Situação dos programas:
 - **Teste de fumaça** (`smoke`): passou na sessão 1. Sobe o CARLA sem tela, grava um quadro e lista o catálogo.
 - **T-02, classificação:** escrita e testada. A regra está em `vision/src/argos/evaluation/probe/roof_cargo.py` e o modelo em `vision/src/argos/evaluation/adapters/siglip_scorer.py`. O modelo real passou na RTX 4060 com duas imagens sintéticas, uma vermelha e uma azul, o que confere o carregamento e o pré-processamento, e não diz nada sobre caixas em teto.
-- **T-02, recorte no simulador,** T-01, T-03, T-04, T-05 e T-06: escritos e testados contra um simulador falso, e conferidos contra os nomes do cliente real. Só o T-05 rodou no CARLA, e passou.
+- **T-02, recorte no simulador,** T-01, T-03, T-04, T-05 e T-06: escritos e testados contra um simulador falso, conferidos contra os nomes do cliente real, e todos rodaram no CARLA, como contam as sessões 3 a 5.
 
 Para classificar os recortes, depois do `fetch`, a partir de `vision/`:
 
 ```powershell
 uv sync --locked --group gpu
-uv run --group gpu python -m argos.evaluation.probe.classify --crops <pasta dos recortes> --output <pasta de saída>
+uv run --group gpu python -m argos.evaluation.probe.classify --crops <pasta dos recortes> --output <pasta de saída> [--exclude-pairs <números> --exclusion-reason <motivo>]
 uv sync --locked
 ```
 
@@ -101,7 +101,7 @@ Comando: `argos cloud up --run t05,t02,t03,t04,t06,t01 --max-minutes 120 --idle-
 | Máquina criada | 2026-12-20 21:53:45 UTC |
 | Preparação | cerca de 8 minutos, com 245 s para baixar as imagens |
 | T-05 publicado | 22:01 UTC, passou |
-| T-02 | começou por volta de 22:01 e não publicou relatório até o desligamento |
+| T-02 | SigLIP 2 acertou 87 de 96 recortes, 90,6% (com caixa 46 de 48, sem caixa 41 de 48), contra 85% de critério. Com os 100 recortes, 91%. Com o veículo reduzido a 96 px, 86,5% | passou, com 96 recortes porque 2 pares saíram com defeito, e com as ressalvas da sessão 5 | sim, com ressalvas | `results/t02-capture/`, `logs/t02.log` e `classification/t02/report.json` da sessão 5 |
 | Desligamento por tempo | 23:54:37 UTC, `reason: max_time` em `logs/shutdown.json` |
 | Máquina em `terminated` | `shutting-down` visto às 23:55 UTC e `terminated` às 00:01 UTC |
 | Tempo ligada | cerca de 2 horas e 8 minutos |
@@ -137,7 +137,7 @@ Comando: `argos cloud up --run t03,t04,t06,t02,t01 --max-minutes 105 --idle-minu
 |---|---|
 | Máquina criada | 2026-12-21 00:12:30 UTC |
 | Preparação | 254 s para baixar as imagens, em `results/environment.json` |
-| T-02 | relatório escrito às 00:29:16 UTC, e o processo foi parado pelo limite de 20 minutos |
+| T-02 | SigLIP 2 acertou 87 de 96 recortes, 90,6% (com caixa 46 de 48, sem caixa 41 de 48), contra 85% de critério. Com os 100 recortes, 91%. Com o veículo reduzido a 96 px, 86,5% | passou, com 96 recortes porque 2 pares saíram com defeito, e com as ressalvas da sessão 5 | sim, com ressalvas | `results/t02-capture/`, `logs/t02.log` e `classification/t02/report.json` da sessão 5 |
 | `done.json` | `status: failed`, às 01:20:30 UTC, porque o T-02 foi parado pelo limite |
 | Desligamento | 01:39:49 UTC, `reason: idle` em `logs/shutdown.json`, 15 minutos depois do fim do trabalho |
 | Máquina em `terminated` | `shutting-down` às 01:40 UTC e `terminated` visto às 01:46 UTC |
@@ -177,6 +177,54 @@ Resumo: 15 de 18 sem sinal de país, 1 reprovado e 2 sem julgamento. As imagens 
 
 **Correções feitas depois da sessão 4:** o T-02 agora mede cada prop candidato (`travelcase`, `guitarcase`, `creasedbox01`, `briefcase`), escolhe o primeiro com pelo menos 20 cm de altura, ou o mais alto, prende o prop com posição relativa ao veículo, e só passa se pelo menos 90% dos pares mostrarem a caixa, medida pela diferença dos pixels na área do prop acima do ruído de duas fotos sem caixa. O `run.py` termina logo depois do relatório.
 
+## Sessão 5, o T-02 refeito
+Comando: `argos cloud up --run t02 --max-minutes 30 --idle-minutes 15`, rodado pela sessão orquestradora com a autorização direta do autor, com o custo de até US$ 0,50 mostrado antes.
+
+| Item | Valor |
+|---|---|
+| Máquina criada | 2026-12-21 02:22:07 UTC |
+| Preparação | 251 s para baixar as imagens |
+| Captura do T-02 | de 02:28:35 a 02:30:01 UTC, cerca de 90 s, 50 tentativas e 100 recortes |
+| Fim do programa | relatório escrito às 02:30:01 UTC, e o processo foi parado pelo limite de 20 minutos |
+| `done.json` | `status: failed` às 02:50:52 UTC, por causa do limite |
+| Desligamento | 02:53:02 UTC, `reason: max_time`, no limite de 30 minutos |
+| Máquina em `terminated` | `shutting-down` às 02:54 UTC e `terminated` visto às 03:00 UTC |
+| Custo estimado | cerca de US$ 0,55, pelos US$ 1,00 por hora do `estimate` |
+| Custo real | aguardando o Cost Explorer |
+
+O `fetch` baixou 109 arquivos e conferiu os hashes, o `down` apagou a sessão e o `leftovers` listou só as quatro peças permanentes. Um primeiro `fetch` que eu tinha deixado rodando em segundo plano disputou os mesmos arquivos com o segundo e acusou `different_hash` em alguns. Os arquivos foram baixados de novo e o teste do manifesto confere todos os hashes.
+
+**A captura agora mostra a caixa.** O programa mediu os quatro adereços do catálogo, escolheu o `travelcase` (o primeiro com pelo menos 20 cm) e o prendeu ao veículo. Medidas em metros, largura, comprimento e altura:
+
+| Adereço | Largura | Comprimento | Altura |
+|---|---|---|---|
+| `travelcase` (usado) | 0,33 | 0,57 | 1,26 |
+| `guitarcase` | 0,13 | 1,24 | 0,49 |
+| `briefcase` | 0,18 | 0,54 | 0,43 |
+| `creasedbox01` | 0,91 | 1,03 | 0,06 |
+
+Isso explica a sessão 4: o `creasedbox01` é uma folha achatada de 6 cm, e por isso não aparecia. O programa mede a mudança de pixels na área do adereço, acima do ruído de duas fotos sem caixa. Nos 50 pares a menor mudança foi 0,35, e o limite é 0,30. Conferi a olho os pares 13 e 20 e a mala aparece no teto.
+
+**Dois pares com defeito.** Em `empty-13.png` e `empty-16.png` o veículo não foi desenhado, e só há a rua, enquanto em `box-13.png` e `box-16.png` ele aparece com a mala. Isso combina com a foto ter saído antes de o veículo ser desenhado, o que não foi provado. A orquestradora decidiu, antes de qualquer classificação, tirar os pares 13 e 16 inteiros, e eu rodei uma única vez, sem mexer em limite nem em frase. O programa de captura foi corrigido depois: dois quadros de descarte em vez de um, e o par só vale se a foto vazia e uma segunda foto vazia forem iguais, com tolerância de 5% dos pixels. Isso não foi provado contra o servidor.
+
+**Classificação com o SigLIP 2 (`google/siglip2-base-patch16-256`, na RTX 4060).** Frases fixas: `a car with a box on the roof` e `a car with an empty roof`. Um recorte conta como certo quando a nota da caixa é maior que a do teto vazio, e o critério é 85% de acerto.
+
+| Amostra | Recortes | Acertos | Com caixa | Sem caixa |
+|---|---|---|---|---|
+| Critério, sem os pares 13 e 16 | 96 | **87, ou 90,6%** | 46 de 48 | 41 de 48 |
+| Comparação, os 100 recortes | 100 | 91, ou 91% | 48 de 50 | 43 de 50 |
+| Extra, não é o critério: os 96 com o veículo reduzido a 96 px de largura | 96 | 83, ou 86,5% | 43 de 48 | 40 de 48 |
+
+**T-02 passou, com 96 recortes, e não com os 100 que o critério pede.** Os erros do critério, por modelo: `ambulance.ford` 3 (teto vazio visto como caixa), `carlacola.actors` 3 (teto vazio), `firetruck.actors` 2 (1 vazio e 1 com caixa) e `fuso.mitsubishi` 1 (com caixa). Todos os 9 erros são de caminhões, ônibus e ambulância, e nenhum de carro de passeio. Na medida extra, com 96 px, os erros sobem a 13, e entram também um `ue4.chevrolet.impala` e mais erros nos mesmos veículos grandes.
+
+Ressalvas deste resultado:
+1. É sempre o mesmo adereço, uma mala em pé da mesma cor, e ela tem 1,26 m de altura, o dobro de uma mala comum, o que a deixa mais fácil de ver do que uma caixa real.
+2. O veículo tem pelo menos 227 px de largura nos recortes, bem acima dos 96 px do critério. A medida extra com 96 px é a que mais se parece com o uso na busca, e ficou em 86,5%, muito perto do limite.
+3. Nos 9 erros do critério as duas notas ficam abaixo de 1%, e a regra só compara uma com a outra, sem limite fixo. Os outros recortes não foram examinados nota a nota.
+4. A comparação dos 100 recortes e a medida extra são informativas, e só a amostra de 96 decide.
+
+**O travamento no encerramento continua.** O `os._exit` da sessão 4 não resolveu, porque `main` devolvia o controle antes e o Python destruía o cliente CARLA antes da saída. Corrigi para a saída acontecer dentro de `main`, com o cliente ainda vivo, e o teste agora usa um simulador falso cujo `__del__` bloqueia por dois minutos, o que o teste anterior não pegava. Isso não foi provado contra o servidor, e o limite de 20 minutos por teste continua valendo para o caso de ele travar de novo. O que prende no cliente CARLA segue sem causa conhecida.
+
 ## API do cliente carla 1.0 conferida sem servidor
 O cliente `carla==1.0` (roda do PyPI para Windows, instalada num ambiente descartável fora do repositório) foi inspecionado com `dir()`, sem servidor, antes da sessão 3. A documentação em `carla-ue5.readthedocs.io` não tem página por versão: a página `latest` se declara "CARLA 1.0, Unreal Engine 5.8", e as leituras dela batem com o cliente. A roda inspecionada é a do Windows, e a máquina da AWS usa a do Linux, da mesma versão.
 
@@ -207,9 +255,10 @@ Conferido também sem servidor: o inverso da matriz de uma `Transform` tem 4 por
 | 2, limite de tempo | cerca de US$ 0,28 | aguardando o Cost Explorer |
 | 3, T-05 e T-02 | cerca de US$ 2,00 | aguardando o Cost Explorer |
 | 4, o que faltou | cerca de US$ 1,57 | aguardando o Cost Explorer |
-| Total | cerca de US$ 4,07, de um teto de US$ 15 e de um ponto de parada em US$ 10 | aguardando o Cost Explorer |
+| 5, o T-02 refeito | cerca de US$ 0,55 | aguardando o Cost Explorer |
+| Total | cerca de US$ 4,62, de um teto de US$ 15 e de um ponto de parada em US$ 10 | aguardando o Cost Explorer |
 
-O `argos cloud estimate` dá US$ 1,00 por hora para a máquina, o disco de 150 GB e o endereço público. As duas sessões do CA-03 já foram feitas. A sessão 4 rodou o que faltou da sessão 3. Uma sessão 5 só para o T-02 custaria cerca de US$ 0,50 com o limite de 30 minutos.
+O `argos cloud estimate` dá US$ 1,00 por hora para a máquina, o disco de 150 GB e o endereço público. As cinco sessões previstas já foram feitas, e nenhuma outra está planejada.
 
 ## Decisões tomadas durante a implementação
 | Assunto | Decisão |
@@ -272,11 +321,37 @@ Para a parte 2:
 | Duas supressões `# noqa: N801` em `vision/typings/torch/__init__.pyi` | Os stubs repetem nomes da biblioteca, `dtype` e `inference_mode` |
 
 ## Não verificado
-- As permissões do `argos-operator` para criar e apagar a sessão. A leitura da conta, incluindo o orçamento, foi conferida pelo `leftovers`.
-- O Session Manager com a política mínima, e a criação e a exclusão de uma sessão com um teste que roda mais de uma vez.
+- As permissões do `argos-operator` para criar e apagar a sessão foram usadas cinco vezes sem erro. O papel não tem SSM nem CloudWatch, e por isso a máquina nunca foi vista por dentro durante uma sessão.
+- O Session Manager com a política mínima, e a conexão a uma máquina por ele, nunca foram exercitados.
+- O encerramento do programa do T-02 com o cliente CARLA vivo, o `AttemptGuard` e a espera da foto vazia estável estão testados só contra simuladores falsos. Nenhuma sessão rodou o código depois dessas correções.
+- O T-06 foi conferido a olho, uma imagem por vez, só na vista traseira dos 18 modelos e na frontal do `mini.cooper`, e não tem medida.
+- Os adaptadores `carla_*` e `ffmpeg_video` não têm teste de unidade, e a cobertura total do projeto é 69%. Eles foram exercitados pelas sessões reais.
 
 ## Pendências do autor
-1. Exceção de licença do `carla` em `vision/license-exceptions.toml`, que segue sem commit. O grupo `carla` em si já está commitado, porque a máquina precisa dele. Com o grupo instalado, o `check_licenses.py` falha até a exceção entrar.
-2. A linha `ARGOS_AWS_ACCOUNT_ID=` no `.env.example`.
-3. Criar o usuário IAM, o monitor de anomalia e a base, pelo runbook.
-4. Depois do T-02 real, decidir sobre o plano B, se ele falhar.
+1. Dizer se vale repetir o T-02 com os 100 recortes que o critério pede, e com mais de um adereço. A repetição custaria cerca de US$ 0,55, e a sessão 5 já passou com 96 recortes.
+2. Conferir o custo real no Cost Explorer, que costuma sair com um dia de atraso, e anotar o valor aqui.
+3. Decidir as questões da parte 2 listadas no fechamento.
+
+## Fechamento da parte 1
+Tabela final dos testes, depois das cinco sessões:
+
+| Teste | Resultado | Passou |
+|---|---|---|
+| T-01, gravar 8 câmeras em 1080p a 10 quadros por segundo | 8 câmeras: 7,82 vezes a duração do cenário, acima do limite de 5. 4 câmeras: 1,53 vez | Não com 8, sim com 4 |
+| T-02, caixa no teto vista pelo SigLIP 2 | 87 de 96 recortes certos, 90,6%, contra 85% de critério. Com os 100, 91%. Com o veículo a 96 px, 86,5% | Sim, com 96 recortes e as ressalvas da sessão 5 |
+| T-03, placa diferente por veículo | 0 de 18 modelos, pedido 10. A API de texturas não age em partes do veículo | Não, não suportado |
+| T-04, rodas, vidro escuro, sujeira e adesivos | 0 de 18 modelos em cada item | Não, não suportado |
+| T-05, mesma semente repete as rotas | Diferença máxima de 0,000 m em 600 quadros | Sim |
+| T-06, placas de fábrica | 15 de 18 sem sinal de país, 1 reprovado (`taxi.ford`), 2 sem como julgar (`ue4.audi.tt`, `ue4.mercedes.ccc`) | Não, 1 reprovado |
+
+Custo, em estimativa pelos US$ 1,00 por hora: sessão 1, US$ 0,20, sessão 2, US$ 0,28, sessão 3, US$ 2,00, sessão 4, US$ 1,57 e sessão 5, US$ 0,55, no total de cerca de US$ 4,60, de um teto de US$ 15 e de um ponto de parada em US$ 10. O custo real do Cost Explorer ainda não saiu.
+
+### Decisões que ficam para a parte 2
+1. **Variação de aparência do gerador.** Só há modelo, cor do atributo `color` do blueprint e repintura do corpo inteiro por `Actor.apply_texture`. Placa, rodas, vidro escuro, sujeira e adesivos não saem da API de texturas (T-03 e T-04). A única pista para a placa é `World.spawn_custom_mesh` pendurando uma malha própria no soquete `plate-position-1`, que existe em 6 modelos, e ela não foi testada.
+2. **Placas de fábrica (T-06).** Nenhuma tem formato brasileiro, e várias são painéis em branco ou a palavra `CARLA`. Tirar o `taxi.ford` do gerador, que mostra um telefone norte-americano e a palavra `DIAL`, e refotografar o `ue4.audi.tt` e o `ue4.mercedes.ccc` com outra luz antes de decidir sobre eles.
+3. **Gravação (T-01).** Planejar com 4 câmeras, que levam 1,5 vez a duração do cenário. Com 8 câmeras são quase 8 vezes, e o gargalo é a renderização do CARLA, e não o codificador, que custou só 40 s a mais. Cada vídeo de 60 s a 1080p tem cerca de 18 MB.
+4. **Semente (T-05).** A semente repete as rotas com `deterministic_collisions` ligado, a semente do Traffic Manager e o modo síncrono. O gerador deve repetir exatamente esses ajustes.
+5. **Carga no teto (T-02).** O plano B não é necessário. Mas a mala de 1,26 m é grande demais, e os erros são todos de veículos grandes. Para a parte 2, usar mais de um adereço (`guitarcase` e `briefcase` têm 0,49 e 0,43 m de altura, e o `creasedbox01` é achatado e não serve) e medir de novo com veículos de passeio e com caminhões em separado. Se a busca depender dessa característica em veículo grande, ela vai errar mais.
+6. **Encerramento do programa.** O travamento depois do relatório não está resolvido, e o limite por teste de `infra/machine/probes.sh` limita o estrago a 20 minutos. O gerador da parte 2 não deve depender de o processo terminar sozinho.
+7. **Sessão na AWS.** Contar cerca de 10 minutos de preparação por sessão, dos quais 4 a 4,5 são o download das imagens. Os logs e os resultados agora sobem depois de cada teste.
+

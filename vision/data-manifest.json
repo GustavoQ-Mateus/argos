@@ -2415,6 +2415,838 @@
       "recorded_at": "2026-12-21T02:01:17Z",
       "sha256": "3c5fee18f1b36dba1d2393b66029f0a69ce6b08b6646963673abd7e9bfbdd706",
       "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/done.json",
+      "recorded_at": "2026-12-21T03:00:44Z",
+      "sha256": "afaafc4f60ef4d7b1c3db434577ec63ee4f0e4e7dd4b0245b634fe0c0740404c",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/environment.json",
+      "recorded_at": "2026-12-21T03:00:46Z",
+      "sha256": "c60ccc742c15c838639421bf9b5b9a2a2f17c9d82d5c7398c60b26455699732f",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-0.png",
+      "recorded_at": "2026-12-21T03:00:49Z",
+      "sha256": "3942b95b27a19a2e83093daa3fce702b7091e61945ac7fd93eed8212abdcf756",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-1.png",
+      "recorded_at": "2026-12-21T03:00:52Z",
+      "sha256": "96bf6046c5db6b08c79feb8929b8a327f3384745f857e7691dd6efb5c6b47809",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-10.png",
+      "recorded_at": "2026-12-21T03:00:55Z",
+      "sha256": "c5e17bc25e36640f88714c8eaeb0a9f7629995e80c7d97b18734615f2443b3d4",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-11.png",
+      "recorded_at": "2026-12-21T03:00:58Z",
+      "sha256": "4033b8766b504bf7091f5cd435b0e2fb7667894b91f789131b4b9e945a4154ec",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-12.png",
+      "recorded_at": "2026-12-21T03:01:01Z",
+      "sha256": "79cc9c717bb5b72587e573a6edbfe929a60329025e687de9d6cf980a703984a9",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-13.png",
+      "recorded_at": "2026-12-21T03:01:03Z",
+      "sha256": "1f919accd22528ed12163ffd17cb087f1449d56914eb23c6a6e5fbe7b7d64a2e",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-14.png",
+      "recorded_at": "2026-12-21T03:01:06Z",
+      "sha256": "cd5c6f8f717e2acb361ef5c27b5caa5157eda68beae2528d0b4631d03425f201",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-15.png",
+      "recorded_at": "2026-12-21T03:01:09Z",
+      "sha256": "840d9b649a7c4d78081d19971549597fc53b689c65739388ca74a07401320e75",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-16.png",
+      "recorded_at": "2026-12-21T03:01:12Z",
+      "sha256": "466ecc7450459f490b9ea9c800e12854921d897b948bfa1526be69d884d54058",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-17.png",
+      "recorded_at": "2026-12-21T03:01:15Z",
+      "sha256": "3cef1bdb508a3dbd957a1e5a8b5bc020b492c0dbf6ce958b5fae23b0f60ecf6b",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-18.png",
+      "recorded_at": "2026-12-21T03:01:17Z",
+      "sha256": "affcb9d17df6149c6ce2a7d52b10ffc443ed91202440110147df3ed9a19237f6",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-19.png",
+      "recorded_at": "2026-12-21T03:01:20Z",
+      "sha256": "795ecda077ff1bf51b6c3f51832fac53eb4b970eeebb76d45f8914c2583256a1",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-2.png",
+      "recorded_at": "2026-12-21T03:01:23Z",
+      "sha256": "ee562684ff33618e1dbe230629edc0d869b0f987f12bc47f0d9bbf88feeaa42c",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-20.png",
+      "recorded_at": "2026-12-21T03:01:26Z",
+      "sha256": "ec495fe6d0863a38e505bf0e5d5332498e5e08e3a5ea4dd6e5a75af83fa22f34",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-21.png",
+      "recorded_at": "2026-12-21T03:01:29Z",
+      "sha256": "9e1bc7d7976cb00772bbdbf7f8fb04d31914371a2ad8696aa78c68eb2a7f4c7a",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-22.png",
+      "recorded_at": "2026-12-21T03:01:32Z",
+      "sha256": "dbca272a7343eb018968536e7aa263807a5a871067136b1842ffc5b9c0a142fc",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-23.png",
+      "recorded_at": "2026-12-21T03:01:34Z",
+      "sha256": "c9a71e75e47702b61cd017f839313f96e3f8d1c6de6ed75fc3f611825fe7c623",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-24.png",
+      "recorded_at": "2026-12-21T03:01:37Z",
+      "sha256": "abf4d22f327401f6027bd487237970edbf63fa053cfa6a6369156a2f75f064e2",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-25.png",
+      "recorded_at": "2026-12-21T03:01:40Z",
+      "sha256": "d751bbb27813b18d298c34ac4785cf3796b2da86907f1cf9f608b5e9c75a5112",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-26.png",
+      "recorded_at": "2026-12-21T03:01:43Z",
+      "sha256": "562d21191068d38be348526526cd782aa286b08f3309999c13a839decbbd356a",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-27.png",
+      "recorded_at": "2026-12-21T03:01:45Z",
+      "sha256": "dae9b2a72247ec7e550ae4a0a47f862b2b5822abd1558869b31fe3ab3e95d6f0",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-28.png",
+      "recorded_at": "2026-12-21T03:01:49Z",
+      "sha256": "b686c466d47a3749e8589f3af40bbf273b484c126f0055887b2dd5fdd036a133",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-29.png",
+      "recorded_at": "2026-12-21T03:01:51Z",
+      "sha256": "2c458e95453a2f75d6c9ea4b041264879edad251102ebc86d77ace5c4df5ffc6",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-3.png",
+      "recorded_at": "2026-12-21T03:01:54Z",
+      "sha256": "08210585e24e79736f1d155a658228931c8d19c333c4bde139a53cc8a8b41a27",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-30.png",
+      "recorded_at": "2026-12-21T03:01:57Z",
+      "sha256": "6ae3546f57ee0015747a2bde25b5ced8290df7f5147cb7aeb26f7539fe07339a",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-31.png",
+      "recorded_at": "2026-12-21T03:02:00Z",
+      "sha256": "16df1c440d07adc6945810bee91eccb37d850e0af45e2e30992b988c4b4dbfbb",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-32.png",
+      "recorded_at": "2026-12-21T03:02:02Z",
+      "sha256": "3ddd8ee093f1f1de831b9cd767d580cb4ff1efc936640293646c691e306758c3",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-33.png",
+      "recorded_at": "2026-12-21T03:02:05Z",
+      "sha256": "c796543fdb6304ddd95790a104dd753e414767d853a0cefd4d820282788d465e",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-34.png",
+      "recorded_at": "2026-12-21T03:02:08Z",
+      "sha256": "ec2a05c14b1ad6cba39fb2997621cabb78780d9eb60b3ca82f48fefaf417925a",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-35.png",
+      "recorded_at": "2026-12-21T03:02:10Z",
+      "sha256": "d914dfac5b2d862b804e2d4dcf57ba8a85a57598539cbc732e7ba97ae0d603b9",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-36.png",
+      "recorded_at": "2026-12-21T03:02:13Z",
+      "sha256": "6d7356d2a8ac2026d3f180de7ddd726fe498278a87e8688a7983fa3f6ed88f9c",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-37.png",
+      "recorded_at": "2026-12-21T03:02:16Z",
+      "sha256": "de9564d5af5f371cd473b4001752da58f44d85e245d79dd8eae5e1898dab5a35",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-38.png",
+      "recorded_at": "2026-12-21T03:02:19Z",
+      "sha256": "4a9d2c9bcd94018ba5ec8e102cc0307c72a6e8d4a700f6a8f9fc9d76a964c09a",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-39.png",
+      "recorded_at": "2026-12-21T03:02:22Z",
+      "sha256": "f3340ff6958572701e8f9c967a692207bfe6966788dffa99e149f7c595136b11",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-4.png",
+      "recorded_at": "2026-12-21T03:02:26Z",
+      "sha256": "15bfaeecf28a9a4615d804f170b49450a1b1c0970ee1b45246a52dc48bb03138",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-40.png",
+      "recorded_at": "2026-12-21T03:02:29Z",
+      "sha256": "a495083d87ae3d889760d24c6de2ede6b1c488c6ec298b145001ce9456e9dbc7",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-41.png",
+      "recorded_at": "2026-12-21T03:02:32Z",
+      "sha256": "579e02b3fe6f8dcdb5917161a34d734ffbb1173d477eaa4f96d28c2dd913dd14",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-42.png",
+      "recorded_at": "2026-12-21T03:02:35Z",
+      "sha256": "4d4184c1ac1de6305673ffddb247b7c6e451f1f619caa729a7f443bbc58b3fad",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-43.png",
+      "recorded_at": "2026-12-21T03:02:38Z",
+      "sha256": "f420844ebec0fac5182c3d1ee3cc3716229341b57eda409d6fbb090944b43369",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-44.png",
+      "recorded_at": "2026-12-21T03:02:42Z",
+      "sha256": "27cc990684154f9992b9ddbcd724ef20b3784705376876af700dd2d735b0181a",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-45.png",
+      "recorded_at": "2026-12-21T03:02:45Z",
+      "sha256": "ee188f808dbdb622ba47e6d42905bb198a1d8aa9af865e99cd89b1da43ae2dec",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-46.png",
+      "recorded_at": "2026-12-21T03:02:48Z",
+      "sha256": "0ea86a2079b40deea70be8ed4b75049d83b35fd955f8531c124597bb24305f67",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-47.png",
+      "recorded_at": "2026-12-21T03:02:51Z",
+      "sha256": "2e5b7ac59ebdfc3058b0d7f7c3e472767faafc65b2ed596d766d0b235fddc338",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-48.png",
+      "recorded_at": "2026-12-21T03:02:54Z",
+      "sha256": "83873534f09420862ec69072631e916669fb474c5c4569346e1e95c8a5dba7ec",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-49.png",
+      "recorded_at": "2026-12-21T03:02:57Z",
+      "sha256": "3a39af3431022c91260338b5bf01e10163243e7763cbb713bcafbf73b400aeba",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-5.png",
+      "recorded_at": "2026-12-21T03:03:00Z",
+      "sha256": "b91ee602dbdbf52f65d2876308c36d620bae3d176835c68ed27a4747823a551b",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-6.png",
+      "recorded_at": "2026-12-21T03:03:03Z",
+      "sha256": "93b685590991bf31641c5edc8234d0b16cd519c7ded7beb12cb43bfdc1b6da4d",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-7.png",
+      "recorded_at": "2026-12-21T03:03:06Z",
+      "sha256": "607df9f01070f9c35493ba07cb8a507e98e13b99e1422c7c8c7e9658bd1f69f1",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-8.png",
+      "recorded_at": "2026-12-21T03:03:09Z",
+      "sha256": "fd77d6d8bde1da0c77c776885cd5fd8949e952c16875f1d02a512a1ba1d03c48",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/box-9.png",
+      "recorded_at": "2026-12-21T03:03:12Z",
+      "sha256": "cfb3d32e408537ec8ba9d8a622ed1afcecc6cc3a889839fa14740684d55ff728",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/crops.json",
+      "recorded_at": "2026-12-21T03:03:15Z",
+      "sha256": "7aa07e119674b19f7c9de93241390a403c425bd051419448277d3bdd6529b80a",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-0.png",
+      "recorded_at": "2026-12-21T03:03:18Z",
+      "sha256": "7c154ed80476a6dd198808b2581973d2c6c45af9b7ab107b3fed33bf622d454a",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-1.png",
+      "recorded_at": "2026-12-21T03:03:21Z",
+      "sha256": "474c337a44596eba3467dc165a5b0feb84c909a2edcedf63681342cee18e1480",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-10.png",
+      "recorded_at": "2026-12-21T03:03:25Z",
+      "sha256": "5de96422ac5106f52c5596b7b5a013571d56d1a28fb97fce6cd64496282a21cc",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-11.png",
+      "recorded_at": "2026-12-21T03:03:28Z",
+      "sha256": "328e6d892fff22de0832be3b1f66bad40fd93cfc1e857cdc88690da98d9a7e62",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-12.png",
+      "recorded_at": "2026-12-21T03:03:31Z",
+      "sha256": "e4428389abfedb6d43915641a449c3e80c5afc002eacab5817779bfa055f9208",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-13.png",
+      "recorded_at": "2026-12-21T03:03:34Z",
+      "sha256": "7b569c51d08d1a171c423e715af88d81b4dd038a4d9cf5b218e59ea4767f91da",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-14.png",
+      "recorded_at": "2026-12-21T03:03:37Z",
+      "sha256": "67331b162f55237f1340e56460706d4a9df96bc8a50fd1ac3e16ec086a66ff6f",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-15.png",
+      "recorded_at": "2026-12-21T03:03:39Z",
+      "sha256": "711daa6d1d185521acd7203850d3afd6b50403096d5cf70474cfdceac569573c",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-16.png",
+      "recorded_at": "2026-12-21T03:03:42Z",
+      "sha256": "26d09d233e9ab02bf506527f218d0c5337b4c123451b32e992f9accc8129355d",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-17.png",
+      "recorded_at": "2026-12-21T03:03:45Z",
+      "sha256": "e7799431b6291b7c5a6d0517455ae6950f0f3edbd6b95400dce292d46de435cd",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-18.png",
+      "recorded_at": "2026-12-21T03:03:48Z",
+      "sha256": "7a211359c55b61ce29603d8dafe721e4dddc3a7f350483b89a500e434026f6cb",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-19.png",
+      "recorded_at": "2026-12-21T03:03:51Z",
+      "sha256": "450bc375bdce07dcba0910ef2d2b91a19d24a058b671a28dd4cb10582284be12",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-2.png",
+      "recorded_at": "2026-12-21T03:03:54Z",
+      "sha256": "be564889fbd298a9f1f1dfce270871b4572d8d0b1c060b102408cacb0ee5b3e5",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-20.png",
+      "recorded_at": "2026-12-21T03:03:57Z",
+      "sha256": "302e2d4390b092e033dc011eab3f7a66a5abe8568b33867931f58ba64d01ccab",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-21.png",
+      "recorded_at": "2026-12-21T03:04:00Z",
+      "sha256": "54b7b61d8b785dc827442dfcc4c3aa82e2a23e6156d4029932f5fecabd6bfaa4",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-22.png",
+      "recorded_at": "2026-12-21T03:04:03Z",
+      "sha256": "4aa3d3b29b5f2c0ac86eaada16b460bd0d0f2ed00ac7edc40f65eaa40c1ad852",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-23.png",
+      "recorded_at": "2026-12-21T03:04:07Z",
+      "sha256": "46aa3724a30b2c7c807e5e7bc74c7a18059aac1dcf7afd2ec7136106ded6193d",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-24.png",
+      "recorded_at": "2026-12-21T03:04:10Z",
+      "sha256": "5542d342baa544c1319d29663e03b04b4c293edb95cc53b55787cc81566af04a",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-25.png",
+      "recorded_at": "2026-12-21T03:04:13Z",
+      "sha256": "fa315f39ef17d11d1ae94ff898372f537019f84e595144d55bb94108af8902d3",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-26.png",
+      "recorded_at": "2026-12-21T03:04:16Z",
+      "sha256": "fe8c5221a558c871ecd6d312bf7abee49356588151e861c036f78e4a9d6ea6c4",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-27.png",
+      "recorded_at": "2026-12-21T03:04:19Z",
+      "sha256": "d4240e40a59ddebfe85c3fbb334d45858fe6a30dd14f869b11f4cedfae994e5c",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-28.png",
+      "recorded_at": "2026-12-21T03:04:22Z",
+      "sha256": "e99f2522d3ca4c44ae6dae6c6fdd3b9849552375f8569c57097898b74fc54da4",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-29.png",
+      "recorded_at": "2026-12-21T03:04:26Z",
+      "sha256": "1d01ddc1ee6a4a072ca9102f50be773f28e969e6f57cc140a63e30b5c810359a",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-3.png",
+      "recorded_at": "2026-12-21T03:04:28Z",
+      "sha256": "8dcdc1d85db8dbd81dd240316dc042e53e7ca869d3ab7530d08fc1268eb25ca2",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-30.png",
+      "recorded_at": "2026-12-21T03:04:31Z",
+      "sha256": "66365cb0afa7285e84bcaea85e1856e8189cac15e04866bf2a50a2a232e9e17a",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-31.png",
+      "recorded_at": "2026-12-21T03:04:34Z",
+      "sha256": "9f074ae41d9efb9c89ea6472d604187e091f6eaee5540d93a1d77d7ccebb92d5",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-32.png",
+      "recorded_at": "2026-12-21T03:04:38Z",
+      "sha256": "89688649db6ba97114105167badc4ca25d1a27653b320d0ef473650fdf23e9fb",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-33.png",
+      "recorded_at": "2026-12-21T03:04:41Z",
+      "sha256": "6755d4a72bc58482b58df5fe4168b2b4c10aecf2725260c553a12312e30c6505",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-34.png",
+      "recorded_at": "2026-12-21T03:04:44Z",
+      "sha256": "75574c5d2f6f2ff6f1b99638b118dcb42711e8c80e3e2fedce3bdee1736fa706",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-35.png",
+      "recorded_at": "2026-12-21T03:04:47Z",
+      "sha256": "2b06d85c6665b8988110c94b03e4f989917ec8fdc54e1367f05cebdd4680bd91",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-36.png",
+      "recorded_at": "2026-12-21T03:04:50Z",
+      "sha256": "46d19736a4a49af6b9881129524a2e83ef3feba3cc3014375c67c646a2bfe029",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-37.png",
+      "recorded_at": "2026-12-21T03:04:53Z",
+      "sha256": "4322bbc826c5c6efa36e3c13623de21f72d184ee7130886709594f3ed7ae0e1b",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-38.png",
+      "recorded_at": "2026-12-21T03:04:56Z",
+      "sha256": "1b8f0067ccb66ae5ca8c34f9d1f92280989c27a52b67f0c06fdc3b5c060b2460",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-39.png",
+      "recorded_at": "2026-12-21T03:04:59Z",
+      "sha256": "61eed3e9a7dde5dcd9d7e8063a8cf83050da78809cf442e09366d19f5f88f241",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-4.png",
+      "recorded_at": "2026-12-21T03:05:03Z",
+      "sha256": "00cea71e558bf18ed57b788f3efd1eff98c82ba2a64bb0d3d9a2aae8bf9d2dd1",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-40.png",
+      "recorded_at": "2026-12-21T03:05:06Z",
+      "sha256": "46fe9f387f7927584bd5d71744f739ff534f56f54d2f18a9ee4fc58268666c69",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-41.png",
+      "recorded_at": "2026-12-21T03:05:09Z",
+      "sha256": "feec383b6d6ff1b7c9d8d7fcf633ec05ef6723dd0a87096794f8c89c5e27eecb",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-42.png",
+      "recorded_at": "2026-12-21T03:05:12Z",
+      "sha256": "9016abe6eb529aaf2eb58c571d8aaea4b93793d31a3bbfdaac6ba483e1ea62dc",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-43.png",
+      "recorded_at": "2026-12-21T03:05:15Z",
+      "sha256": "bbdd3651ca80811743f7d09e24e94825bc7bd7a9a041b328dc31159c641098f6",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-44.png",
+      "recorded_at": "2026-12-21T03:05:18Z",
+      "sha256": "fc537775cfd6bd146afa3231af81b2ac36a5204fa8cfe89e8c5725f06b5e55fa",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-45.png",
+      "recorded_at": "2026-12-21T03:05:21Z",
+      "sha256": "9f004b165e502f88e15f06689faa6b6b92ee2512a50478f157aac9d9c79b734c",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-46.png",
+      "recorded_at": "2026-12-21T03:05:24Z",
+      "sha256": "2474ad6d440158004744cab537f8af8709a896de918e6946a4093992385c1b63",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-47.png",
+      "recorded_at": "2026-12-21T03:05:27Z",
+      "sha256": "9a3a4b53d731a6b4791243b784ef53921046e88bb969c23b1cdc521e2cf19e7b",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-48.png",
+      "recorded_at": "2026-12-21T03:05:30Z",
+      "sha256": "b2f27a9c968f28c548e8b2143a3d3b1c3e99e3816a7418c512521e64b8645b27",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-49.png",
+      "recorded_at": "2026-12-21T03:05:33Z",
+      "sha256": "338c51d7cd01127662dcb611855f7394671ef290f6ac8d745f52c9cc5c92b76a",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-5.png",
+      "recorded_at": "2026-12-21T03:05:36Z",
+      "sha256": "e3ad7f0605ee879911a1ac80912fdd38849a97d0bf855dfa1d96d5000f09e12b",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-6.png",
+      "recorded_at": "2026-12-21T03:05:39Z",
+      "sha256": "193c2526f335418797a305125f618721eb64aec65636e9c9da1d196e1b5344e8",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-7.png",
+      "recorded_at": "2026-12-21T03:05:42Z",
+      "sha256": "d50ed380518a2aa12ab44c1e84a3abcbcdc68db17baea416c3d39a128a31f9e1",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-8.png",
+      "recorded_at": "2026-12-21T03:05:45Z",
+      "sha256": "7edef2d65cbf784289db939bd0f2a2f0ffbbd6aa046b490abd0dc3b8a6b4ed04",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/empty-9.png",
+      "recorded_at": "2026-12-21T03:05:48Z",
+      "sha256": "4396e56951a7e8aaafc99d00fb4a1a79232d92646e61565f37891862b9f21aab",
+      "source_url": "https://github.com/carla-simulator/carla"
+    },
+    {
+      "license": "CC-BY-4.0",
+      "origin": "CARLA 1.0 probe session",
+      "path": "carla-probe/session-20261221T022148Z/results/t02-capture/report.json",
+      "recorded_at": "2026-12-21T03:05:50Z",
+      "sha256": "1267aab0ac3add279745bff4055fe2c328ab7ac300682b9593d6f2fdb375e4ed",
+      "source_url": "https://github.com/carla-simulator/carla"
     }
   ],
   "schema_version": "1.0.0"
