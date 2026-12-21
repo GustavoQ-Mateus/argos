@@ -13,6 +13,7 @@ from argos.evaluation.probe.geometry import PixelBox, padded, project_box, to_ca
 from argos.evaluation.probe.png import changed_share, crop_to_rgb, encode_png
 from argos.evaluation.probe.ports import RoofCapture
 from argos.evaluation.probe.props import choose_prop
+from argos.evaluation.probe.scene import is_stable_scene
 
 FRAME_WIDTH = 1920
 FRAME_HEIGHT = 1080
@@ -33,6 +34,7 @@ TOP_PADDING_RATIO = 0.35
 SIDE_PADDING_RATIO = 0.10
 SPAWN_LIFT_METERS = 0.3
 MEASURE_LIFT_METERS = 30.0
+SETTLING_SHOTS = 2
 MINIMUM_PROP_HEIGHT_METERS = 0.2
 ATTACHMENT = "attach_to the vehicle, AttachmentType.Rigid, resting on the top of the vehicle bounding box"
 
@@ -158,10 +160,13 @@ def photograph_pair(
         camera, region, width, distance = view
         state.distance = distance
         progress(f"attempt {attempt} view found at {distance:.1f} m")
-        photographer.shoot(camera)
+        for _ in range(SETTLING_SHOTS):
+            photographer.shoot(camera)
         empty = photographer.shoot(camera)
         write_crop(empty, region, folder / f"empty-{attempt}.png")
         repeated = photographer.shoot(camera)
+        if not is_stable_scene(crop_pixels(empty, region), crop_pixels(repeated, region)):
+            raise RuntimeError("the scene changed between two shots before the prop was attached")
         attached = attach_prop(world, vehicle, state)
         try:
             progress(f"attempt {attempt} prop attached, height {state.geometry.height:.2f} m")
@@ -251,6 +256,10 @@ def visible_share(
     noise = changed_share(before, crop_to_rgb(bytes(repeated.raw_data), frame_width, footprint))
     shown = changed_share(before, crop_to_rgb(bytes(loaded.raw_data), frame_width, footprint))
     return max(0.0, shown - noise)
+
+
+def crop_pixels(image: carla.Image, region: PixelBox) -> bytes:
+    return crop_to_rgb(bytes(image.raw_data), image.width, region)
 
 
 def write_crop(image: carla.Image, region: PixelBox, destination: Path) -> None:
