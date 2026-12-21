@@ -3,7 +3,7 @@
 Status: Aprovada
 Classificação: Post, idealização
 Data: 2026-12-17
-Revisada em: 2026-12-18, pela ADR 0012, 2026-12-19, pelo papel de acesso à AWS e pela política mínima da máquina, 2026-12-20, pelas ADRs 0013 e 0014, e 2026-12-21, pelo cenário de divulgação, todas sem código escrito na parte afetada
+Revisada em: 2026-12-18, pela ADR 0012, 2026-12-19, pelo papel de acesso à AWS e pela política mínima da máquina, 2026-12-20, pelas ADRs 0013 e 0014, e 2026-12-21, pelo cenário de divulgação e pelas decisões do plano da parte 2, todas sem código escrito na parte afetada
 Branch: `feature/primeiro-veiculo`
 Depende de: spec 0.1.0 entregue e cota de GPU liberada na AWS
 
@@ -59,6 +59,7 @@ A definição de cada cenário é um arquivo versionado, e a semente decide o re
 | Clima e luz | Sol, nublado, chuva e noite, em partes iguais |
 | Validação | 8 cenários, para ajustar limites |
 | Avaliação | 20 cenários, fixados antes da primeira medição |
+| Segunda cópia | Os vídeos e o gabarito da avaliação são copiados pelo autor para uma pasta privada do Google Drive dele, pela ADR 0007, antes da primeira medição |
 
 O gabarito traz, por quadro, a caixa, a identidade, a parte visível, o modelo, a cor e a carga de cada veículo.
 
@@ -151,7 +152,9 @@ Contam os veículos com pelo menos 64 pixels de largura e metade visível. Os me
 | Características não observadas | No máximo 20% em cada uma |
 | Velocidade na RTX 4060 | Pelo menos 10 quadros por segundo, tempo real para uma câmera |
 | Memória de vídeo | Pico de até 7 GB |
-| Tempo da busca, sobre vídeo já processado | Até 2 segundos no p95 |
+| Tempo da busca, sobre vídeo já processado e com os modelos já carregados | Até 2 segundos no p95, em 100 buscas |
+
+O tempo de abertura do `argos search`, que inclui carregar os modelos, é medido e informado à parte, no relatório e no README, sem meta.
 
 A velocidade também é comparada com os 80 quadros por segundo do MVP, que é o alvo das próximas specs e não desta. Vinte cenários são poucos: um erro muda o resultado em 5 pontos, e o README diz o tamanho da amostra.
 
@@ -186,6 +189,8 @@ A velocidade também é comparada com os 80 quadros por segundo do MVP, que é o
 | Dependência | Uso | Licença |
 |---|---|---|
 | `rfdetr` e `trackers` | Detecção e rastreamento | Apache-2.0 |
+| `supervision` | Exigida pelo `rfdetr` e pelo `trackers`. Fica abaixo da 0.30.0, e o `trackers` abaixo da 2.7.0, porque as versões seguintes trazem o `av`, com partes GPL, contra a ADR 0013 | MIT |
+| `opencv-python`, no grupo `gpu` | Exigida pelo `trackers`. O Argos não lê vídeo por ela | Apache-2.0, com FFmpeg e Qt em LGPL dentro do pacote |
 | `torch` e `torchvision` | Execução dos modelos | BSD-3-Clause |
 | Bibliotecas CUDA da NVIDIA, trazidas pelo `torch` no grupo `gpu` | Execução na placa de vídeo | Proprietária da NVIDIA, aceita só como execução opcional e não redistribuída, pela ADR 0013 |
 | `transformers` | SigLIP 2 | Apache-2.0 |
