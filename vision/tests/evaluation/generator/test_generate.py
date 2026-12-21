@@ -122,7 +122,7 @@ def test_the_entry_point_runs_one_scenario_and_answers_with_the_result(tmp_path:
     assert read(folder_of(tmp_path) / "report.json")["passed"] is True
 
 
-def test_the_samples_are_full_size_png_files_with_the_settings_and_the_alone_checks(tmp_path: Path) -> None:
+def test_the_samples_are_full_size_png_files_with_their_settings(tmp_path: Path) -> None:
     simulator = FakeSimulator()
     arguments = ["--run", "samples", "--host", "x", "--definitions", str(DEFINITIONS), "--output", str(tmp_path)]
 
@@ -136,8 +136,6 @@ def test_the_samples_are_full_size_png_files_with_the_settings_and_the_alone_che
     report = read(samples / "sample-a.json")
     assert report["profile"] == "LegacyCCD"
     assert report["target_width_share"] >= 0.25
-    assert report["alone_checks"]
-    assert all(check["measured_visible_share"] == 1.0 for check in report["alone_checks"])
     assert [view.profile for view in simulator.views] == [
         "LegacyCCD",
         "Cinematic",
@@ -181,3 +179,24 @@ def test_a_sample_that_fails_is_recorded_and_the_others_are_still_captured(tmp_p
     }
     assert (samples / "sample-a.npz").is_file()
     assert read(samples / "sample-a.json")["wall_seconds"] >= 0
+
+
+def test_partly_hidden_vehicles_are_compared_with_the_same_vehicle_alone(tmp_path: Path) -> None:
+    generate_scenario(DEFINITION, FakeSimulator(occluded=True), FakeVideo, tmp_path)
+
+    checks = read(folder_of(tmp_path) / "report.json")["alone_checks"]
+
+    assert len(checks) == 5
+    assert len({check["identity"] for check in checks}) == 5
+    assert all(0.7 <= check["estimated_visible_share"] <= 0.8 for check in checks)
+    assert all(abs(check["difference"]) <= 0.02 for check in checks)
+
+
+def test_a_vehicle_without_ground_truth_is_saved_with_its_box_in_every_frame(tmp_path: Path) -> None:
+    generate_scenario(DEFINITION, FakeSimulator(parked_vehicle=True), FakeVideo, tmp_path)
+
+    truth = read(folder_of(tmp_path) / "ground-truth.json")
+
+    assert truth["frames"][30]["unclaimed"] == [
+        {"box": {"left": 20, "top": 20, "width": 80, "height": 30}, "pixels": 2400}
+    ]

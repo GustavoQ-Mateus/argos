@@ -90,9 +90,19 @@ class VehicleAnnotation:
 
 
 @dataclass(frozen=True, slots=True)
+class UnclaimedRegion:
+    box: BoundingBox
+    pixels: int
+
+
+@dataclass(frozen=True, slots=True)
 class Observation:
     annotations: list[VehicleAnnotation]
-    unclaimed_pixels: int
+    unclaimed: list[UnclaimedRegion]
+
+    @property
+    def unclaimed_pixels(self) -> int:
+        return max((region.pixels for region in self.unclaimed), default=0)
 
 
 def projected_pixels(box: OrientedBox, camera: CameraModel) -> tuple[Indexes, Indexes]:
@@ -154,18 +164,21 @@ def hidden_pixels(frame: SensorFrame, camera: CameraModel, body: OrientedBox, ow
     return int(np.count_nonzero(in_front & ~own[rows, columns]))
 
 
-def largest_unclaimed_vehicle(frame: SensorFrame, labels: npt.NDArray[np.int32], minimum_width: int) -> int:
+def unclaimed_vehicles(frame: SensorFrame, labels: npt.NDArray[np.int32], minimum_width: int) -> list[UnclaimedRegion]:
     rows, columns = np.nonzero(np.isin(frame.tags, VEHICLE_TAGS) & (labels < 0))
     if not len(rows):
-        return 0
+        return []
     identifiers, groups = np.unique(frame.instances[rows, columns], return_inverse=True)
-    left = np.full(len(identifiers), frame.tags.shape[1])
-    right = np.zeros(len(identifiers), dtype=np.intp)
-    np.minimum.at(left, groups, columns)
-    np.maximum.at(right, groups, columns)
-    pixels = np.bincount(groups)
-    wide = right - left + 1 >= minimum_width
-    return int(pixels[wide].max()) if wide.any() else 0
+    regions: list[UnclaimedRegion] = []
+    for group in range(len(identifiers)):
+        of_group = groups == group
+        left, right = int(columns[of_group].min()), int(columns[of_group].max())
+        if right - left + 1 < minimum_width:
+            continue
+        top, bottom = int(rows[of_group].min()), int(rows[of_group].max())
+        box = BoundingBox(left, top, right - left + 1, bottom - top + 1)
+        regions.append(UnclaimedRegion(box, int(np.count_nonzero(of_group))))
+    return regions
 
 
 def annotations_of(
@@ -202,5 +215,5 @@ def observe(
     labels = owners(frame, camera, vehicles)
     return Observation(
         annotations_of(frame, camera, vehicles, labels),
-        largest_unclaimed_vehicle(frame, labels, minimum_width),
+        unclaimed_vehicles(frame, labels, minimum_width),
     )

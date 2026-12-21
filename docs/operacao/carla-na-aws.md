@@ -148,11 +148,13 @@ O `down --delete-unfetched` apaga mesmo perdendo arquivos, depois de listar o qu
 O `--run` também aceita `samples`, que são as amostras do vídeo de divulgação, e o nome de um cenário de `vision/scenarios/`, como `val01`. A partir de `vision/`:
 
 ```powershell
-uv run argos cloud up --run samples,val01 --max-minutes 45
+uv run argos cloud up --run samples,val01 --max-minutes 60 --idle-minutes 10
 uv run argos cloud fetch
 uv run argos cloud down
 uv run argos cloud leftovers
 ```
+
+O `--max-minutes` precisa cobrir o preparo, de uns 10 minutos, mais a soma dos limites dos itens pedidos.
 
 Os itens rodam na ordem escrita. Cada um é enviado ao bucket assim que termina, e o `report.json` de um cenário só sobe depois de todos os outros arquivos dele. Uma sessão cortada no meio não perde o que já foi enviado.
 

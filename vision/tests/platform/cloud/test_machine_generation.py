@@ -6,6 +6,8 @@ import pytest
 
 MACHINE = Path(__file__).resolve().parents[4] / "infra" / "machine"
 BASH = shutil.which("bash")
+SESSION_MAX_MINUTES = 60
+PREPARATION_MINUTES = 10
 FAKE_DOCKER = """#!/bin/bash
 [ "$1" = "run" ] || exit 0
 while [ "$1" != "--run" ]; do shift; done
@@ -72,6 +74,28 @@ def test_each_item_is_published_when_it_ends_with_its_report_last(tmp_path: Path
         "results/scenarios/val02/report.json",
     ]
     assert (tmp_path / "status.txt").read_text().strip() == "status=ok"
+
+
+def test_the_log_of_each_item_says_how_long_it_ran_and_was_published(tmp_path: Path) -> None:
+    run_bash(HARNESS, tmp_path, {"ITEMS": "val01"})
+
+    log = (tmp_path / "logs" / "val01.log").read_text()
+    assert "item val01 ran for " in log
+    assert "item val01 ran and was published in " in log
+
+
+def test_the_limits_of_the_first_generation_session_fit_with_the_preparation(tmp_path: Path) -> None:
+    script = """
+. "$MACHINE/probes.sh"
+. "$MACHINE/generation.sh"
+for item in samples val01; do generation_limit_seconds "$item"; done
+"""
+
+    result = run_bash(script, tmp_path, {})
+
+    seconds = [int(line) for line in result.stdout.split()]
+    assert seconds == [1200, 1500]
+    assert sum(seconds) / 60 <= SESSION_MAX_MINUTES - PREPARATION_MINUTES
 
 
 def test_a_session_cut_during_the_second_item_has_already_published_the_first(tmp_path: Path) -> None:

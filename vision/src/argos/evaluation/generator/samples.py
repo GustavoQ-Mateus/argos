@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 
 from argos.evaluation.domain.acceptance import MINIMUM_WIDTH_PIXELS, is_countable
-from argos.evaluation.domain.ground_truth import VehicleAnnotation, VehicleSolid, annotate, observe
+from argos.evaluation.domain.ground_truth import VehicleAnnotation, observe
 from argos.evaluation.domain.planner import Role, ScenarioPlan, plan_scenario
 from argos.evaluation.domain.png import encode_png
 from argos.evaluation.domain.scenario import SHOWCASE_FRAMES_PER_SECOND, ScenarioDefinition, Usage
@@ -17,15 +17,12 @@ from argos.evaluation.generator.records import annotation_document, save_sensors
 
 SAMPLE_DURATION_SECONDS = 40
 FRAMES_AFTER_THE_TARGET_LEFT = SHOWCASE_FRAMES_PER_SECOND
-FRAMES_BETWEEN_CHECKS = SHOWCASE_FRAMES_PER_SECOND // 2
-MAXIMUM_CHECKS = 5
 
 
 @dataclass(frozen=True)
 class Sighting:
     index: int
     annotation: VehicleAnnotation
-    solid: VehicleSolid
     unclaimed_pixels: int
 
 
@@ -53,14 +50,12 @@ def rgb_of(bgra: bytes, width: int, height: int) -> bytes:
     return np.frombuffer(bgra, dtype=np.uint8).reshape(height, width, 4)[:, :, 2::-1].tobytes()
 
 
-def watch_target(recording: Recording, target: str) -> tuple[Sighting | None, Shot | None, list[Sighting]]:
+def watch_target(recording: Recording, target: str) -> tuple[Sighting | None, Shot | None]:
     best: Sighting | None = None
     best_shot: Shot | None = None
-    checks: list[Sighting] = []
     last_seen: int | None = None
     for index, shot in enumerate(recording.shots()):
-        solid = next((vehicle for vehicle in shot.vehicles if vehicle.identity == target), None)
-        if solid is None:
+        if all(vehicle.identity != target for vehicle in shot.vehicles):
             continue
         observation = observe(shot.sensors, recording.camera, shot.vehicles, MINIMUM_WIDTH_PIXELS)
         item = next((found for found in observation.annotations if found.identity == target), None)
@@ -69,25 +64,9 @@ def watch_target(recording: Recording, target: str) -> tuple[Sighting | None, Sh
                 break
             continue
         last_seen = index
-        sighting = Sighting(index, item, solid, observation.unclaimed_pixels)
         if best is None or item.box.width > best.annotation.box.width:
-            best, best_shot = sighting, shot
-        if len(checks) < MAXIMUM_CHECKS and (not checks or index - checks[-1].index >= FRAMES_BETWEEN_CHECKS):
-            checks.append(sighting)
-    return best, best_shot, checks
-
-
-def compare_with_the_vehicle_alone(recording: Recording, sighting: Sighting) -> dict[str, object]:
-    frame = recording.alone(sighting.index, sighting.solid.identity)
-    alone = annotate(frame, recording.camera, [sighting.solid])
-    pixels = alone[0].visible_pixels if alone else 0
-    return {
-        "frame_index": sighting.index,
-        "estimated_visible_share": round(sighting.annotation.visible_share, 4),
-        "pixels": sighting.annotation.visible_pixels,
-        "pixels_alone": pixels,
-        "measured_visible_share": round(sighting.annotation.visible_pixels / pixels, 4) if pixels else None,
-    }
+            best, best_shot = Sighting(index, item, observation.unclaimed_pixels), shot
+    return best, best_shot
 
 
 def capture_sample(
@@ -100,7 +79,7 @@ def capture_sample(
     target = next(vehicle for vehicle in plan.vehicles if vehicle.role == Role.TARGET)
     with simulator.record(plan, variant.view) as recording:
         camera = recording.camera
-        best, shot, checks = watch_target(recording, target.identity)
+        best, shot = watch_target(recording, target.identity)
         report: dict[str, object] = {
             "sample": variant.name,
             "seed": variant.seed,
@@ -130,7 +109,6 @@ def capture_sample(
                 "target": annotation_document(best.annotation),
                 "target_width_share": round(best.annotation.box.width / camera.width, 4),
                 "largest_unclaimed_vehicle_pixels": best.unclaimed_pixels,
-                "alone_checks": [compare_with_the_vehicle_alone(recording, check) for check in checks],
             }
         report["wall_seconds"] = round(clock() - started, 1)
         write_json(folder / f"sample-{variant.name}.json", report)

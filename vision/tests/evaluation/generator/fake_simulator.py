@@ -15,7 +15,7 @@ CAMERA = CameraModel(WIDTH, HEIGHT, 90.0)
 FRAMES_PER_TURN = 40
 FRAMES_IN_VIEW = 20
 DISTANCE = 10.0
-ROAD, CAR, PROP = 1, 14, 20
+ROAD, CAR, PROP, POLE = 1, 14, 20, 6
 
 
 def body(width: float) -> OrientedBox:
@@ -40,6 +40,7 @@ class FakeRecording:
         crash: Callable[[], None],
         parked_vehicle: bool,
     ) -> None:
+        self.occluded = False
         self._parked_vehicle = parked_vehicle
         self.camera = CAMERA
         self.details: Mapping[str, object] = {"spot": plan.spot_choice}
@@ -65,6 +66,8 @@ class FakeRecording:
                 solids.append(self._solid(vehicle))
                 if vehicle.identity not in self._hidden:
                     self._draw(frame, vehicle, turn)
+                if self.occluded and position < FRAMES_IN_VIEW // 2:
+                    paint(frame, slice(140, 220), slice(343, 400), POLE, 900, DISTANCE - 2.0)
             yield Shot(picture, frame, tuple(solids))
 
     def alone(self, shot_index: int, identity: str) -> SensorFrame:
@@ -107,7 +110,9 @@ class FakeSimulator:
         crash: Callable[[], None] = raise_crash,
         parked_vehicle: bool = False,
         broken_profile: str | None = None,
+        occluded: bool = False,
     ) -> None:
+        self.occluded = occluded
         self.broken_profile = broken_profile
         self.parked_vehicle = parked_vehicle
         self.fail_at = fail_at
@@ -123,7 +128,9 @@ class FakeSimulator:
         self.views.append(view)
         if view.profile == self.broken_profile:
             raise MachineCrashError("this camera profile is not there")
-        yield FakeRecording(plan, self.fail_at, self.hidden, self.crash, self.parked_vehicle)
+        recording = FakeRecording(plan, self.fail_at, self.hidden, self.crash, self.parked_vehicle)
+        recording.occluded = self.occluded
+        yield recording
 
 
 class FakeVideo:

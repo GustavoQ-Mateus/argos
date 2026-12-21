@@ -81,8 +81,11 @@ run_items() {
       run_probes "$item"
       continue
     fi
+    local started=$SECONDS
     generate_item "$item" >"$logs/$item.log" 2>&1 || status=failed
+    echo "item $item ran for $((SECONDS - started)) seconds" >>"$logs/$item.log"
     publish_item "$(item_folder "$item")" >>"$logs/$item.log" 2>&1 || status=failed
+    echo "item $item ran and was published in $((SECONDS - started)) seconds" >>"$logs/$item.log"
     publish "$logs" logs
   done
 }

@@ -5,9 +5,10 @@ from pathlib import Path
 import numpy as np
 
 from argos.evaluation.domain.catalogue import model_named
-from argos.evaluation.domain.ground_truth import CameraModel, VehicleAnnotation
+from argos.evaluation.domain.ground_truth import CameraModel, Observation, UnclaimedRegion, VehicleAnnotation
 from argos.evaluation.domain.planner import PlannedVehicle, ScenarioPlan
 from argos.evaluation.generator.ports import Shot
+from argos.vision import BoundingBox
 
 REPORT_NAME = "report.json"
 GROUND_TRUTH_NAME = "ground-truth.json"
@@ -39,10 +40,18 @@ def vehicle_document(vehicle: PlannedVehicle) -> dict[str, object]:
     }
 
 
+def box_document(box: BoundingBox) -> dict[str, float]:
+    return {"left": box.left, "top": box.top, "width": box.width, "height": box.height}
+
+
+def unclaimed_document(region: UnclaimedRegion) -> dict[str, object]:
+    return {"box": box_document(region.box), "pixels": region.pixels}
+
+
 def annotation_document(item: VehicleAnnotation) -> dict[str, object]:
     return {
         "identity": item.identity,
-        "box": {"left": item.box.left, "top": item.box.top, "width": item.box.width, "height": item.box.height},
+        "box": box_document(item.box),
         "visible_share": round(item.visible_share, 4),
         "visible_pixels": item.visible_pixels,
         "cargo_pixels": item.cargo_pixels,
@@ -50,7 +59,7 @@ def annotation_document(item: VehicleAnnotation) -> dict[str, object]:
 
 
 def ground_truth_document(
-    plan: ScenarioPlan, camera: CameraModel, frames: Sequence[Sequence[VehicleAnnotation]]
+    plan: ScenarioPlan, camera: CameraModel, observations: Sequence[Observation]
 ) -> dict[str, object]:
     definition = plan.definition
     return {
@@ -65,9 +74,10 @@ def ground_truth_document(
             {
                 "frame_index": index,
                 "time_seconds": round(index / definition.frames_per_second, 4),
-                "vehicles": [annotation_document(item) for item in annotations],
+                "vehicles": [annotation_document(item) for item in observation.annotations],
+                "unclaimed": [unclaimed_document(region) for region in observation.unclaimed],
             }
-            for index, annotations in enumerate(frames)
+            for index, observation in enumerate(observations)
         ],
     }
 
