@@ -12,6 +12,8 @@ source_modules =
 forbidden_modules =
     argos.platform
     argos.cli
+    argos.contract
+    google
     mlflow
     torch
     torchvision

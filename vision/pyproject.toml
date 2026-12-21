@@ -7,6 +7,7 @@ license = "MIT"
 requires-python = "==3.13.*"
 dependencies = [
     "mlflow==3.18.2",
+    "protobuf==7.37.0",
     "pydantic==2.14.4",
     "pydantic-settings==2.16.4",
     "structlog==26.1.0",
@@ -21,6 +22,7 @@ carla = [
     "carla==1.0",
 ]
 dev = [
+    "grpcio-tools==1.86.1",
     "import-linter==2.18",
     "jsonschema==4.26.0",
     "pip-licenses==6.0.2",
@@ -52,12 +54,14 @@ build-backend = "uv_build"
 line-length = 120
 target-version = "py313"
 src = ["src", "tests", "tools"]
+extend-exclude = ["src/argos/contract/vision/v1/vision_pb2.py", "src/argos/contract/vision/v1/vision_pb2.pyi"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "N", "C4", "PT", "RUF"]
 
 [tool.pyright]
 include = ["src", "tests", "tools"]
+exclude = ["**/__pycache__", "**/vision_pb2.py", "**/vision_pb2.pyi"]
 typeCheckingMode = "strict"
 pythonVersion = "3.13"
 

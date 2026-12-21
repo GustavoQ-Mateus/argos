@@ -19,6 +19,7 @@ PACKAGES = [
     "argos/platform",
     "argos/platform/cloud",
     "argos/cli",
+    "argos/contract",
 ]
 RUN_LINTER = "from importlinter.cli import lint_imports_command; lint_imports_command()"
 
@@ -32,6 +33,8 @@ FORBIDDEN_IMPORTS = [
     ("domain-purity", "argos/vision/domain/leak.py", "import socket"),
     ("domain-purity", "argos/vision/domain/leak.py", "import sqlite3"),
     ("domain-purity", "argos/matching/domain/leak.py", "import requests"),
+    ("domain-purity", "argos/matching/domain/leak.py", "import argos.contract"),
+    ("domain-purity", "argos/vision/domain/leak.py", "from google.protobuf import json_format"),
     ("no-evaluation", "argos/vision/leak.py", "import argos.evaluation"),
     ("no-evaluation", "argos/matching/leak.py", "from argos.evaluation import domain"),
     ("vision-not-matching", "argos/vision/leak.py", "import argos.matching"),
