@@ -3,7 +3,7 @@
 Status: Aprovada
 Classificação: Post, idealização
 Data: 2026-12-17
-Revisada em: 2026-12-18, pela ADR 0012, 2026-12-19, pelo papel de acesso à AWS e pela política mínima da máquina, 2026-12-20, pelas ADRs 0013 e 0014, e 2026-12-21, pelo cenário de divulgação e pelas decisões do plano da parte 2, todas sem código escrito na parte afetada
+Revisada em: 2026-12-18, pela ADR 0012, 2026-12-19, pelo papel de acesso à AWS e pela política mínima da máquina, 2026-12-20, pelas ADRs 0013 e 0014, e 2026-12-21, pelo cenário de divulgação e pelas decisões do plano da parte 2, todas sem código escrito na parte afetada. Também em 2026-12-21, com o gerador já escrito, pelo semáforo no cenário de divulgação e pelos tons de cinza e prata
 Branch: `feature/primeiro-veiculo`
 Depende de: spec 0.1.0 entregue e cota de GPU liberada na AWS
 
@@ -71,6 +71,7 @@ O gabarito traz, por quadro, a caixa, a identidade, a parte visível, o modelo, 
 | Duração | De 30 a 60 segundos |
 | Enquadramento | O procurado ocupa pelo menos 25% da largura do quadro no ponto mais próximo |
 | Carga | Caixa ou mala deitada, apoiada no teto |
+| Cena | O procurado para no sinal vermelho, com o semáforo no quadro, e segue no verde. Se nenhum cruzamento servir, vale o ponto de rua aprovado na amostra |
 | Luz | Dia, sem áreas estouradas ou lavadas |
 | Compressão | VP9 no modo de qualidade, e não no de velocidade |
 
@@ -79,6 +80,8 @@ O trabalho segue esta ordem:
 2. o autor aprova o visual;
 3. gravar o vídeo inteiro;
 4. processar e buscar, com os mesmos modelos e limites da avaliação.
+
+O semáforo vale só para a divulgação. Nos cenários de validação e de avaliação, os veículos não obedecem a sinais, e a câmera fica longe de cruzamentos.
 
 Depois da primeira busca, nenhum limite é ajustado para esse vídeo. Se o sistema errar nele, o erro é registrado, e o autor decide o que publicar.
 
@@ -250,3 +253,7 @@ A parte 2 segue com a carga no teto, sem o plano B. O detalhe de cada teste est�
 | T-06 | 1 modelo reprovado e 2 sem como julgar | `taxi.ford`, `audi.tt` e `mercedes.ccc` ficam fora dos cenários. Os dois últimos podem voltar depois de novas fotos |
 
 Gasto estimado da parte 1: cerca de US$ 4,62. O valor real entra quando o console de custos o mostrar.
+
+### 2026-12-21, decisões do autor depois das amostras
+- O cenário de divulgação mostra o procurado parado no semáforo. A segunda opção é o ponto de rua da amostra `b` da sessão de conferência.
+- A pintura cinza passa a (125, 125, 125) e a prata a (200, 205, 215). Nas fotos de calibração, o cinza anterior ficava perto do preto. Com os novos valores, preto, cinza, prata e branco ficam mais separados. A troca vem antes da fixação do conjunto de avaliação.
