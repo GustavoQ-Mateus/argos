@@ -76,6 +76,7 @@ class FakeRecording:
         self.moved_with_cargo = 6.0
         self.sunk_cargo = False
         self.hidden_in_trial = False
+        self.occluded_in_trial = False
         self.trials_fail = False
         self._recording_started = False
         self._parked_vehicle = parked_vehicle
@@ -125,6 +126,8 @@ class FakeRecording:
         frame = self._empty_frame()
         if not self.hidden_in_trial:
             self._draw(frame, vehicle, 0)
+        if self.occluded_in_trial:
+            paint(frame, slice(140, 220), slice(343, 400), POLE, 900, DISTANCE - 2.0)
         return CargoTrial(Shot(bytes(WIDTH * HEIGHT * 4), frame, (self._solid(vehicle),)), self.moved_with_cargo)
 
     def stop_points(self) -> Sequence[StopPoint]:
@@ -206,11 +209,13 @@ class FakeSimulator:
         moved_with_cargo: float = 6.0,
         sunk_cargo: bool = False,
         hidden_in_trial: bool = False,
+        occluded_in_trial: bool = False,
         trials_fail: bool = False,
     ) -> None:
         self.moved_with_cargo = moved_with_cargo
         self.sunk_cargo = sunk_cargo
         self.hidden_in_trial = hidden_in_trial
+        self.occluded_in_trial = occluded_in_trial
         self.trials_fail = trials_fail
         self.traffic = traffic or TrafficFailures()
         self.stops = stops
@@ -248,6 +253,7 @@ class FakeSimulator:
         recording.moved_with_cargo = self.moved_with_cargo
         recording.sunk_cargo = self.sunk_cargo
         recording.hidden_in_trial = self.hidden_in_trial
+        recording.occluded_in_trial = self.occluded_in_trial
         recording.trials_fail = self.trials_fail
         self.recorded.append(recording)
         if self.floating_cargo:

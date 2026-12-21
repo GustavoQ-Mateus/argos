@@ -75,3 +75,16 @@ def test_a_car_that_cannot_be_placed_for_the_check_is_left_for_the_recording_to_
 
     assert report["passed"]
     assert [entry["placed"] for entry in report["cargo_check"]] == [False] * len(LOADED)
+
+
+def test_a_car_partly_hidden_is_not_judged_by_one_frame_of_its_cargo(tmp_path: Path) -> None:
+    report = generate(tmp_path, FakeSimulator(floating_cargo=True, occluded_in_trial=True))
+
+    assert [entry["placement_judged"] for entry in report["cargo_check"]] == [False] * len(LOADED)
+    assert "frames" in report
+
+
+def test_the_report_says_that_a_car_seen_whole_had_its_cargo_judged(tmp_path: Path) -> None:
+    report = generate(tmp_path, FakeSimulator())
+
+    assert [entry["placement_judged"] for entry in report["cargo_check"]] == [True] * len(LOADED)
