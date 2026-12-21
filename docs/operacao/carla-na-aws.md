@@ -164,7 +164,7 @@ Os itens rodam na ordem escrita. Cada um é enviado ao bucket assim que termina,
 | Cenário de validação ou de avaliação | 25 minutos | `data/scenarios/<id>/` |
 | Cenário de divulgação | 40 minutos | `data/scenarios/<id>/` |
 
-Cada cenário conferido é registrado em `vision/data-manifest.json` com o nome, a semente e o uso. Um cenário recusado é copiado, mas não registrado, e o motivo fica em `report.json`. Para refazer só o que falta, passe no `--run` os cenários que ainda não têm `data/scenarios/<id>/report.json` aprovado.
+Cada cenário conferido é registrado em `vision/data-manifest.json` com o nome, a semente e o uso. Um cenário recusado é copiado, mas não registrado, e o motivo fica em `report.json`. Para refazer só o que falta, `uv run argos scenarios pending` mostra a lista pronta para o `--run`, com a validação primeiro, depois a avaliação e por último o de divulgação. Um cenário recusado fica fora da lista, com o motivo, até a semente dele mudar em `vision/scenarios/`, somando 10000, num commit que diga o motivo.
 
 O resultado vai para o bucket sozinho. Para investigar, com o plugin instalado, a partir da raiz:
 

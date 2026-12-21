@@ -1,17 +1,40 @@
 import json
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Any, cast
 
-from argos.evaluation.domain.scenario import load_definition
+from argos.evaluation.domain.scenario import ScenarioDefinition, Usage, load_definition
 from argos.evaluation.generator.records import REPORT_NAME
 
+GENERATION_ORDER = (Usage.VALIDATION, Usage.EVALUATION, Usage.SHOWCASE)
 
-def passed(report: Path) -> bool:
+
+@dataclass(frozen=True, slots=True)
+class Backlog:
+    to_generate: list[str]
+    rejected: dict[str, list[str]]
+
+
+def read_report(report: Path) -> dict[str, Any]:
     try:
-        return json.loads(report.read_text(encoding="utf-8")).get("passed") is True
+        content = json.loads(report.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
-        return False
+        return {}
+    return cast(dict[str, Any], content) if isinstance(content, dict) else {}
 
 
-def pending_scenarios(definitions: Path, generated: Path) -> list[str]:
-    identifiers = [load_definition(path).id for path in sorted(definitions.glob("*.json"))]
-    return [identifier for identifier in identifiers if not passed(generated / identifier / REPORT_NAME)]
+def in_generation_order(definitions: Path) -> list[ScenarioDefinition]:
+    loaded = [load_definition(path) for path in definitions.glob("*.json")]
+    return sorted(loaded, key=lambda definition: (GENERATION_ORDER.index(definition.usage), definition.id))
+
+
+def backlog(definitions: Path, generated: Path) -> Backlog:
+    to_generate: list[str] = []
+    rejected: dict[str, list[str]] = {}
+    for definition in in_generation_order(definitions):
+        report = read_report(generated / definition.id / REPORT_NAME)
+        if report.get("seed") != definition.seed:
+            to_generate.append(definition.id)
+        elif report.get("passed") is not True:
+            rejected[definition.id] = [str(problem) for problem in report.get("problems", [])]
+    return Backlog(to_generate, rejected)
