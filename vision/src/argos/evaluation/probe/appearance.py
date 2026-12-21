@@ -9,6 +9,7 @@ ITEM_KEYWORDS: Mapping[str, Sequence[str]] = {
     "dirt": ("dirt", "dust", "mud"),
     "stickers": ("sticker", "decal", "livery"),
 }
+BODY_ITEM = "body"
 LOCALIZED_SHARE_LIMIT = 0.25
 REQUIRED_PLATE_MODELS = 10
 
@@ -19,6 +20,6 @@ def matching_names(item: str, names: Sequence[str]) -> list[str]:
 
 
 def is_supported(trial: AppearanceTrial) -> bool:
-    if trial.mechanism == "none" or trial.changed_share is None:
+    if trial.item == BODY_ITEM or trial.mechanism == "none" or trial.changed_share is None:
         return False
     return 0.0 < trial.changed_share <= LOCALIZED_SHARE_LIMIT

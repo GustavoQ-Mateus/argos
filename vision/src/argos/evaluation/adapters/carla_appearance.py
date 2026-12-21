@@ -5,7 +5,7 @@ from pathlib import Path
 import carla
 
 from argos.evaluation.adapters.carla_world import Photographer, look_at, synchronous
-from argos.evaluation.probe.appearance import matching_names
+from argos.evaluation.probe.appearance import BODY_ITEM, matching_names
 from argos.evaluation.probe.geometry import PixelBox, project_box, to_camera_frame
 from argos.evaluation.probe.png import changed_share, crop_to_rgb
 from argos.evaluation.probe.ports import AppearanceTrial
@@ -22,7 +22,6 @@ PLATE_FIELD_OF_VIEW = 60.0
 TEXTURE_SIZE = 64
 TEST_COLOR = (255, 0, 255, 255)
 SPAWN_LIFT_METERS = 0.3
-BODY_ITEM = "body"
 GENERIC_MECHANISM = "actor.apply_texture"
 BY_NAME_MECHANISM = "world.apply_color_texture_to_object"
 NO_MATCH = "no object, component, bone or socket name matches this item"
