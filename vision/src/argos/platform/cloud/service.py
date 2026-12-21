@@ -40,6 +40,7 @@ RESULT_ORIGIN = "CARLA 1.0 probe session"
 RESULT_LICENSE = "CC-BY-4.0"
 RESULT_SOURCE_URL = "https://github.com/carla-simulator/carla"
 CUT_CODES = ("tool_timeout", "interrupted")
+UNKNOWN_MACHINE_CODE = "machine_exists"
 
 
 @dataclass(frozen=True, slots=True)
@@ -147,6 +148,11 @@ def explained(context: CloudContext, error: CloudError) -> CloudError:
         advice = (
             "Before anything else, check that no terraform process is still running, as in "
             "docs/operacao/carla-na-aws.md. Then run argos cloud leftovers."
+        )
+    elif error.code == UNKNOWN_MACHINE_CODE:
+        advice = (
+            "Terraform may not know about that machine: end it as in docs/operacao/carla-na-aws.md "
+            "before running argos cloud down."
         )
     else:
         advice = "To clean up, run argos cloud down and then argos cloud leftovers."

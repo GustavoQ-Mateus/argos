@@ -62,6 +62,7 @@ def test_up_does_not_try_another_zone_while_a_machine_exists(
         up(context, UpOptions(), accept)
 
     assert error.value.code == "machine_exists"
+    assert "end it as in docs/operacao/carla-na-aws.md before running argos cloud down" in error.value.message
     assert zones_applied(cloud) == ["zone-a"]
 
 

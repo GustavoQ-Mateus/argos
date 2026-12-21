@@ -152,7 +152,7 @@ A mensagem de erro diz o que ficou. O `up` corta o Terraform depois de 20 minuto
 
 Quando a máquina foi só recusada, rode `argos cloud down` e depois `argos cloud leftovers`.
 
-Depois de um corte, faça nesta ordem:
+Depois de um corte, ou quando a mensagem disser que existe uma máquina do projeto, faça nesta ordem:
 
 1. Confira que não sobrou processo do Terraform. O comando precisa não listar nada. Se listar, espere terminar. Se for sobra da execução cortada, encerre pelo id com `Stop-Process -Id <id>`:
 
