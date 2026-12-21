@@ -1,5 +1,5 @@
 import re
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
@@ -7,7 +7,7 @@ from pathlib import Path, PurePosixPath
 from argos.platform.cloud.aws import AwsCli, Identity
 from argos.platform.cloud.bundle import build_bundle
 from argos.platform.cloud.errors import CloudError
-from argos.platform.cloud.pricing import Estimate, estimate
+from argos.platform.cloud.pricing import MACHINE_TYPE, Estimate, estimate
 from argos.platform.cloud.redaction import mask_account, redact
 from argos.platform.cloud.runner import CommandRunner
 from argos.platform.cloud.terraform import Terraform
@@ -65,6 +65,7 @@ class UpPlan:
     region: str
     options: UpOptions
     estimate: Estimate
+    zones: tuple[str, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -106,27 +107,69 @@ def build_context(
     return CloudContext(aws, terraform, repository_root, data_dir, manifest_path, region, expected_account)
 
 
-def up(context: CloudContext, options: UpOptions, confirm: Callable[[UpPlan], bool]) -> bool:
+def up(
+    context: CloudContext,
+    options: UpOptions,
+    confirm: Callable[[UpPlan], bool],
+    report_attempt: Callable[[str], None] = lambda zone: None,
+) -> str | None:
     validate(options)
     identity = require_operator(context)
     if session_buckets(context):
         raise CloudError("session_exists", "a session still exists: run fetch and then down before another up")
+    require_no_machine(context)
+    zones = candidate_zones(context)
     cost = estimate(options.max_minutes / MINUTES_PER_HOUR)
-    if not confirm(UpPlan(mask_account(identity.account), context.region, options, cost)):
-        return False
+    if not confirm(UpPlan(mask_account(identity.account), context.region, options, cost, zones)):
+        return None
     bundle = context.data_dir / "cloud" / "bundle.zip"
     digest = build_bundle(context.repository_root, bundle)
     initialize_terraform(context)
-    context.terraform.apply(
-        {
-            "run_tests": options.run_tests,
-            "max_minutes": str(options.max_minutes),
-            "idle_minutes": str(options.idle_minutes),
-            "bundle_path": bundle.resolve().as_posix(),
-            "bundle_sha256": digest,
-        }
-    )
-    return True
+    variables = {
+        "instance_type": MACHINE_TYPE,
+        "run_tests": options.run_tests,
+        "max_minutes": str(options.max_minutes),
+        "idle_minutes": str(options.idle_minutes),
+        "bundle_path": bundle.resolve().as_posix(),
+        "bundle_sha256": digest,
+    }
+    return apply_where_there_is_capacity(context, variables, zones, report_attempt)
+
+
+def candidate_zones(context: CloudContext) -> tuple[str, ...]:
+    zones = sorted(set(context.aws.offering_zones(MACHINE_TYPE)) & set(context.aws.default_subnet_zones()))
+    if not zones:
+        raise CloudError("no_zone", f"no zone with a default subnet offers {MACHINE_TYPE}")
+    return tuple(zones)
+
+
+def require_no_machine(context: CloudContext) -> None:
+    states = [instance.state for instance in context.aws.tagged_instances(PROJECT) if instance.state != "terminated"]
+    if states:
+        raise CloudError(
+            "machine_exists",
+            f"there is already a project machine, in state {', '.join(states)}: run argos cloud leftovers",
+        )
+
+
+def apply_where_there_is_capacity(
+    context: CloudContext,
+    variables: Mapping[str, str],
+    zones: Sequence[str],
+    report_attempt: Callable[[str], None],
+) -> str:
+    for attempt, zone in enumerate(zones):
+        if attempt:
+            require_no_machine(context)
+        report_attempt(zone)
+        try:
+            context.terraform.apply({**variables, "availability_zone": zone})
+        except CloudError as error:
+            if error.code != "no_capacity":
+                raise
+            continue
+        return zone
+    raise CloudError("no_capacity", f"no {MACHINE_TYPE} capacity in {', '.join(zones)}: try again later")
 
 
 def fetch(context: CloudContext) -> FetchReport:

@@ -40,6 +40,10 @@ class FakeCloud:
     policies: list[str] = field(default_factory=lambda: ["argos-session-manager"])
     budgets: list[str] = field(default_factory=lambda: ["argos-monthly"])
     terraform_error: str | None = None
+    apply_outcomes: list[str | BaseException | None] = field(default_factory=list[str | BaseException | None])
+    instance_after_a_failed_apply: str | None = None
+    offering_zones: list[str] = field(default_factory=lambda: ["zone-c", "zone-a", "zone-b", "zone-e"])
+    subnet_zones: list[str] = field(default_factory=lambda: ["zone-a", "zone-b", "zone-c", "zone-d"])
     calls: list[list[str]] = field(default_factory=list[list[str]])
     terraform_environments: list[dict[str, str]] = field(default_factory=list[dict[str, str]])
 
@@ -63,11 +67,22 @@ class FakeCloud:
         if self.terraform_error is not None and command != "init":
             return CommandResult(1, "", self.terraform_error)
         if command == "apply":
+            outcome = self.apply_outcomes.pop(0) if self.apply_outcomes else None
+            if outcome is not None:
+                return self._failed_apply(outcome)
             self.add_session()
         if command == "destroy":
             self.buckets.pop(SESSION_BUCKET, None)
             self.instances = []
         return CommandResult(0, "", "")
+
+    def _failed_apply(self, outcome: str | BaseException) -> CommandResult:
+        self.buckets.setdefault(SESSION_BUCKET, {})
+        if self.instance_after_a_failed_apply is not None:
+            self.instances = [{"id": INSTANCE_ID, "state": self.instance_after_a_failed_apply}]
+        if isinstance(outcome, BaseException):
+            raise outcome
+        return CommandResult(1, "", outcome)
 
     def _aws(self, arguments: Sequence[str]) -> CommandResult:
         options = {name: arguments[index + 1] for index, name in enumerate(arguments[:-1]) if name.startswith("--")}
@@ -86,6 +101,12 @@ class FakeCloud:
                     {"Instances": [{"InstanceId": item["id"], "State": {"Name": item["state"]}}]}
                     for item in self.instances
                 ]
+            },
+            ("ec2", "describe-instance-type-offerings"): lambda: {
+                "InstanceTypeOfferings": [{"Location": zone} for zone in self.offering_zones]
+            },
+            ("ec2", "describe-subnets"): lambda: {
+                "Subnets": [{"AvailabilityZone": zone} for zone in self.subnet_zones]
             },
             ("ec2", "describe-volumes"): lambda: {"Volumes": [{"VolumeId": name} for name in self.volumes]},
             ("ec2", "describe-security-groups"): lambda: {

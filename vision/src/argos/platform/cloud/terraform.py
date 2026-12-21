@@ -8,6 +8,7 @@ INIT_TIMEOUT_SECONDS = 600
 CHANGE_TIMEOUT_SECONDS = 1200
 APPLY_MAXIMUM_ATTEMPTS = 8
 ERROR_TAIL_CHARACTERS = 2000
+NO_CAPACITY_ERROR = "InsufficientInstanceCapacity"
 
 
 class Terraform:
@@ -46,5 +47,6 @@ class Terraform:
             self._environment,
         )
         if result.exit_code != 0:
-            detail = (result.stderr or result.stdout).strip()[-ERROR_TAIL_CHARACTERS:]
-            raise CloudError("terraform_failed", f"terraform {command}: {detail}")
+            output = (result.stderr or result.stdout).strip()
+            code = "no_capacity" if NO_CAPACITY_ERROR in output else "terraform_failed"
+            raise CloudError(code, f"terraform {command}: {output[-ERROR_TAIL_CHARACTERS:]}")

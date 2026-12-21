@@ -41,7 +41,7 @@ data "aws_subnets" "default" {
 
   filter {
     name   = "availability-zone"
-    values = data.aws_ec2_instance_type_offerings.machine.locations
+    values = var.availability_zone == "" ? data.aws_ec2_instance_type_offerings.machine.locations : [var.availability_zone]
   }
 }
 
@@ -250,6 +250,16 @@ resource "aws_instance" "machine" {
 
   tags = {
     Name = "${var.project}-session"
+  }
+
+  lifecycle {
+    precondition {
+      condition = (
+        var.availability_zone == "" ||
+        contains(data.aws_ec2_instance_type_offerings.machine.locations, var.availability_zone)
+      )
+      error_message = "The instance type is not offered in the chosen zone."
+    }
   }
 
   depends_on = [

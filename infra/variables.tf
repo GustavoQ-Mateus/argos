@@ -28,6 +28,11 @@ variable "instance_type" {
   default = "g6.2xlarge"
 }
 
+variable "availability_zone" {
+  type    = string
+  default = ""
+}
+
 variable "ami_parameter" {
   type    = string
   default = "/aws/service/deeplearning/ami/x86_64/base-oss-nvidia-driver-gpu-ubuntu-22.04/latest/ami-id"

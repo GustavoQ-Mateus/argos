@@ -80,15 +80,21 @@ def up(
             f"Tests: {plan.options.run_tests}. Ends after {plan.options.max_minutes} minutes, "
             f"or after {plan.options.idle_minutes} idle minutes."
         )
+        echo(f"Zones, tried in this order when one has no capacity: {', '.join(plan.zones)}. Only one machine.")
         return typer.confirm("Create the machine and start paying for it?", default=False)
+
+    def report_attempt(zone: str) -> None:
+        echo(f"Creating the machine in zone {zone}.")
 
     with reported_errors():
         options = service.UpOptions(run, max_minutes, idle_minutes)
-        created = service.up(cloud_context(context, profile), options, confirm)
-    if not created:
+        zone = service.up(cloud_context(context, profile), options, confirm, report_attempt)
+    if zone is None:
         echo("Nothing was created.")
         raise typer.Exit(FAILURE_EXIT_CODE)
-    echo("Session created. When it finishes: argos cloud fetch, argos cloud down, argos cloud leftovers.")
+    echo(
+        f"Session created in zone {zone}. When it finishes: argos cloud fetch, argos cloud down, argos cloud leftovers."
+    )
 
 
 @app.command("fetch")

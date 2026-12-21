@@ -72,6 +72,23 @@ class AwsCli:
     def tagged_network_interfaces(self, project: str) -> list[str]:
         return self._tagged("describe-network-interfaces", "NetworkInterfaces", "NetworkInterfaceId", project)
 
+    def offering_zones(self, instance_type: str) -> list[str]:
+        response = self._call(
+            [
+                "ec2",
+                "describe-instance-type-offerings",
+                "--location-type",
+                "availability-zone",
+                "--filters",
+                f"Name=instance-type,Values={instance_type}",
+            ]
+        )
+        return [offering["Location"] for offering in response.get("InstanceTypeOfferings", [])]
+
+    def default_subnet_zones(self) -> list[str]:
+        response = self._call(["ec2", "describe-subnets", "--filters", "Name=default-for-az,Values=true"])
+        return [subnet["AvailabilityZone"] for subnet in response.get("Subnets", [])]
+
     def role_names(self) -> list[str]:
         return [role["RoleName"] for role in self._call(["iam", "list-roles"]).get("Roles", [])]
 
