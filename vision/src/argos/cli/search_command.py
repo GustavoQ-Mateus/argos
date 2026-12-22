@@ -1,5 +1,5 @@
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Annotated
 
@@ -50,7 +50,7 @@ def find(
     text: Annotated[str, typer.Argument(help="What to look for, in Portuguese or English")],
     index: Annotated[list[str] | None, typer.Option(help="Index to search, repeatable. All of them by default")] = None,
     json_path: Annotated[Path | None, typer.Option("--json", help="Write the result as JSON, for argos play")] = None,
-    limit: Annotated[int, typer.Option(min=1, help="Candidates to show")] = DEFAULT_LIMIT,
+    limit: Annotated[int, typer.Option(min=1, help="Candidates on screen, the JSON keeps all")] = DEFAULT_LIMIT,
     aggregation: Annotated[str, typer.Option(help=f"One of {', '.join(AGGREGATIONS)}, for the crops")] = (
         DEFAULT_AGGREGATION
     ),
@@ -71,7 +71,7 @@ def find(
         sources = [LoadedIndex(SqliteIndex(path).load()) for path in index_paths(data_dir / INDEX_FOLDER, index)]
         encoder = load_encoder(data_dir / MODELS_FOLDER, precision or recorded_precision(sources))
         opened = time.perf_counter()
-        parameters = SearchParameters(Aggregation(aggregation), limit)
+        parameters = SearchParameters(Aggregation(aggregation), None)
         outcome = search(text, sources, encoder, parameters)
         answered = time.perf_counter()
         if json_path is not None:
@@ -79,7 +79,8 @@ def find(
     except (SearchError, IndexFileError, ModelMissingError, IntegrityError, OSError) as error:
         logger.error("search_failed", detail=str(error))
         raise typer.Exit(FAILURE_EXIT_CODE) from error
-    for line in render(outcome, language):
+    listed = replace(outcome, candidates=outcome.candidates[:limit])
+    for line in render(listed, language):
         typer.echo(line)
     logger.info(
         "search_finished",

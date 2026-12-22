@@ -140,14 +140,16 @@ def test_the_json_is_valid_by_the_contract_and_keeps_boxes_and_relative_paths(
     assert json.loads(text)["contract_version"] == "argos.vision.v1"
 
 
-def test_the_limit_cuts_the_list_and_the_json(project: Path, encoder: FakeEncoder) -> None:
+def test_the_limit_cuts_the_list_of_the_terminal_and_never_the_json(project: Path, encoder: FakeEncoder) -> None:
     write_index(project, "cam0")
     target = project / "result.json"
 
     result = run("SUV cinza", "--limit", "1", "--json", str(target))
 
+    assert "cam0-gray" in result.stdout
     assert "cam0-white" not in result.stdout
-    assert len(json.loads(target.read_text(encoding="utf-8"))["candidates"]) == 1
+    parsed = json_format.Parse(target.read_text(encoding="utf-8"), vision_pb2.SearchResult())
+    assert [candidate.passage.passage_id for candidate in parsed.candidates] == ["cam0-gray", "cam0-white"]
 
 
 def test_every_index_is_searched_by_default_and_the_option_picks_one(project: Path, encoder: FakeEncoder) -> None:
