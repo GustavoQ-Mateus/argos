@@ -22,7 +22,7 @@ from argos.evaluation.validation.tracking import (
 )
 from argos.vision.domain.features import Feature
 from argos.vision.domain.limits import Limits
-from argos.vision.domain.ports import FeatureObserver
+from argos.vision.domain.ports import CropReadings, FeatureObserver
 from argos.vision.domain.video import Frame
 
 CropKey = tuple[int, int, float]
@@ -35,6 +35,8 @@ READING_FEATURES = (TYPE, BODY_STYLE, COLOR, CARGO)
 
 class PhraseObserver(EmbeddingObserver, Protocol):
     def with_phrases(self, phrases: Phrases) -> "PhraseObserver": ...
+
+    def observe(self, crops: Sequence[Frame]) -> CropReadings: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -196,10 +198,8 @@ def _phrase_result(
 ) -> PhraseResult:
     observer = wrap(base.with_phrases(phrases_with(plan, {feature: candidate})))
     observed = observe_scenarios(truths, tracked, frames_of, {0: limits}, observer)[0]
-    readings = [
-        reading for reading in readings_by_scenario(truths, observed) if reading.feature == FEATURES_NAME[feature]
-    ]
-    return PhraseResult(candidate, hit_share(readings))
+    accuracies = accuracies_of(readings_by_scenario(truths, observed))
+    return PhraseResult(candidate, accuracies[FEATURES_NAME[feature]])
 
 
 def accuracies_of(readings: Sequence[Reading]) -> dict[str, float]:

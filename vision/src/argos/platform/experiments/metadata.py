@@ -4,7 +4,7 @@ from typing import Final
 
 from argos.platform.experiments.collectors import GIT_COMMIT_PATTERN, SHA256_PATTERN, Collectors
 
-RUN_TYPES: Final = ("smoke",)
+RUN_TYPES: Final = ("smoke", "validation")
 Parameter = str | int | float | bool
 
 

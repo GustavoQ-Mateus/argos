@@ -11,6 +11,7 @@ from argos.cli import (
     scenario_commands,
     search_command,
     tool_commands,
+    validate_command,
 )
 from argos.cli.context import settings_of
 from argos.platform.config import REPOSITORY_ROOT, ConfigurationError, load_settings
@@ -29,6 +30,7 @@ app.add_typer(scenario_commands.app, name="scenarios")
 app.command("process")(process_command.process)
 app.command("search")(search_command.find)
 app.command("play")(play_command.play)
+app.command("validate-models")(validate_command.validate_models)
 
 
 @app.callback()

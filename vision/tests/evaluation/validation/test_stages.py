@@ -90,6 +90,9 @@ class FakeSiglip:
         }
         return CropReadings(probabilities, embeddings)
 
+    def observe(self, crops: Sequence[Frame]) -> CropReadings:
+        return self.readings_of(self.embed(crops))
+
     def with_phrases(self, phrases: Mapping[Feature, tuple[str, ...]]) -> "FakeSiglip":
         return FakeSiglip(cargo_phrase_wins=phrases[Feature.CARGO][0].startswith("a car with luggage"))
 
