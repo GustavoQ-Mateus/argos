@@ -3,7 +3,7 @@
 Status: Aprovada
 Classificação: Post, idealização
 Data: 2026-12-17
-Revisada em: 2026-12-18, pela ADR 0012, 2026-12-19, pelo papel de acesso à AWS e pela política mínima da máquina, 2026-12-20, pelas ADRs 0013 e 0014, e 2026-12-21, pelo cenário de divulgação e pelas decisões do plano da parte 2, todas sem código escrito na parte afetada. Também em 2026-12-21, com o gerador já escrito, pelo semáforo no cenário de divulgação, pelos tons de cinza e prata e pelo marrom no lugar do amarelo e pela gravação aceita do cenário de divulgação
+Revisada em: 2026-12-18, pela ADR 0012, 2026-12-19, pelo papel de acesso à AWS e pela política mínima da máquina, 2026-12-20, pelas ADRs 0013 e 0014, e 2026-12-21, pelo cenário de divulgação e pelas decisões do plano da parte 2, todas sem código escrito na parte afetada. Também em 2026-12-21, com o gerador já escrito, pelo semáforo no cenário de divulgação, pelos tons de cinza e prata e pelo marrom no lugar do amarelo e pela gravação aceita do cenário de divulgação. Em 2026-12-22, pelos dois cenários noturnos mantidos e pela cópia da sessão 7 para o Drive
 Branch: `feature/primeiro-veiculo`
 Depende de: spec 0.1.0 entregue e cota de GPU liberada na AWS
 
@@ -260,3 +260,7 @@ Gasto estimado da parte 1: cerca de US$ 4,62. O valor real entra quando o consol
 - O amarelo sai da pintura dos veículos. Nas fotos de calibração, ele ficava bege ou verde-limão claro. Cada veículo amarelo passa a marrom (150, 85, 35), na mesma posição, e os outros veículos dos planos não mudam. O laranja também foi fotografado e ficou cor de tijolo, perto do vermelho, por isso não entrou. A troca vem antes da fixação do conjunto de avaliação.
 - A parada A fica com as amostras `a`, `b`, `d` e `e`. A amostra `c` foi recusada porque, no único cruzamento que serviria, galhos e um poste tapam o carro ou o semáforo em todos os ângulos.
 - O cenário de divulgação da sessão 7 foi aceito pelo autor. O gerador o recusou só porque mediria 323 posições de veículos sozinhos, acima do teto de 100. Essa medição define quais veículos contam nas métricas, e o cenário de divulgação não entra em métrica nenhuma. O vídeo, a carga e o semáforo estão corretos. O cenário de divulgação deixa de exigir essa medição, e o relatório dele registra que ela não foi feita.
+
+### 2026-12-22, decisão do autor antes de fixar o conjunto de avaliação
+- Os noturnos `val04` e `eval20` ficam como estão. Eles saíram bem mais escuros que os outros noturnos, mas os dados ainda marcam o procurado como visível em 39 e 24 quadros. Esse é o caso difícil que a avaliação deve medir.
+- A sessão 7 inteira foi copiada para o Drive privado do autor antes da primeira medição. O conjunto de avaliação, de `eval01` a `eval20`, é fixado em commit logo depois.
