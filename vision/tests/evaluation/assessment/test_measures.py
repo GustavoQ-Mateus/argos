@@ -1,3 +1,4 @@
+from dataclasses import replace
 from typing import Any
 
 import numpy as np
@@ -140,6 +141,41 @@ def test_a_second_passage_of_the_same_vehicle_makes_both_broken() -> None:
     )
 
     assert measure([twice], 0.9, counts()).bad_passage_rate == pytest.approx(2 / 3)
+
+
+def in_scenario(name: str, *entries: IndexedPassage) -> tuple[IndexedPassage, ...]:
+    return tuple(
+        replace(entry, passage=replace(entry.passage, passage_id=f"{name}-{entry.passage.passage_id}"))
+        for entry in entries
+    )
+
+
+def test_vehicles_with_the_same_names_in_different_scenarios_do_not_make_the_passages_broken() -> None:
+    scenarios = [
+        ScenarioMeasurement(truth(name), in_scenario(name, perfect_target(), poor_other()), {"en": ranks(1)})
+        for name in ("eval01", "eval02")
+    ]
+
+    measures = measure(scenarios, 0.9, counts())
+
+    assert measures.passages_with_identity == 4
+    assert measures.bad_passage_rate == 0.0
+
+
+def test_a_broken_passage_in_one_scenario_is_still_counted_when_the_scenarios_are_summed() -> None:
+    clean = ScenarioMeasurement(
+        truth("eval01"), in_scenario("eval01", perfect_target(), poor_other()), {"en": ranks(1)}
+    )
+    broken = ScenarioMeasurement(
+        truth("eval02"),
+        in_scenario("eval02", perfect_target(), passage("p-again", TARGET_BOX), poor_other()),
+        {"en": ranks(1)},
+    )
+
+    measures = measure([clean, broken], 0.9, counts())
+
+    assert measures.passages_with_identity == 5
+    assert measures.bad_passage_rate == pytest.approx(2 / 5)
 
 
 def test_the_search_counts_first_and_top_five_per_language_and_per_method() -> None:

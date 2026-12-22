@@ -6,7 +6,13 @@ from typing import Final
 from argos.evaluation.assessment.search_hits import MethodRanks
 from argos.evaluation.domain.validation.box import Box
 from argos.evaluation.domain.validation.characteristic_scores import Reading, score_feature
-from argos.evaluation.domain.validation.passage_quality import PassageMatch, PassageTrace, match_passages, quality_of
+from argos.evaluation.domain.validation.passage_quality import (
+    PassageMatch,
+    PassageQuality,
+    PassageTrace,
+    match_passages,
+    quality_of,
+)
 from argos.evaluation.domain.validation.scenario_truth import ScenarioTruth
 from argos.evaluation.domain.validation.tracking_metrics import TrackingCounts
 from argos.evaluation.validation.observation import ObservedPassage
@@ -67,7 +73,7 @@ def measure(scenarios: Sequence[ScenarioMeasurement], detection_ap50: float, tra
     readings = [
         reading for scenario, found in zip(scenarios, matches, strict=True) for reading in _readings(scenario, found)
     ]
-    quality = quality_of([match for found in matches for match in found])
+    quality = _passage_quality(matches)
     return Measures(
         scenarios=len(scenarios),
         counted_vehicles=sum(
@@ -86,6 +92,13 @@ def measure(scenarios: Sequence[ScenarioMeasurement], detection_ap50: float, tra
         vans=dict(_vans(scenarios, matches)),
         search=_search_counts(scenarios),
     )
+
+
+def _passage_quality(matches: Sequence[Sequence[PassageMatch]]) -> PassageQuality:
+    total = PassageQuality(0, 0, 0, 0, 0)
+    for found in matches:
+        total = total.plus(quality_of(found))
+    return total
 
 
 def _observed(entry: IndexedPassage) -> ObservedPassage:
