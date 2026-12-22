@@ -1,6 +1,6 @@
 [project]
 name = "argos"
-version = "0.1.0"
+version = "0.2.0"
 description = "Finds a reported vehicle across nearby cameras and follows its path"
 readme = "../README.md"
 license = "MIT"
