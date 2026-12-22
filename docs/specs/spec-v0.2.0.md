@@ -349,6 +349,8 @@ O valor real, informado pelo autor em 2026-12-22, foi de cerca de US$ 9.
 
 **Fluxo real.** "SUV cinza com caixa no teto" e "gray SUV with a box on the roof" foram buscadas pela linha de comando no `eval09`, o cenário de avaliação em que o procurado é cinza, sobre o índice gravado pela avaliação oficial, sem processar de novo. O procurado, `vehicle-04`, ficou em primeiro nos dois idiomas, com 0,85 de confiança e as três características confirmadas. A busca foi repetida depois das correções da revisão, com o mesmo resultado, e as duas do cenário de divulgação saíram idênticas às do vídeo publicado. O player foi conferido só no cenário de divulgação.
 
+**Commits citados.** Os commits citados nesta spec e nos relatórios estão no histórico do [PR #6](https://github.com/GustavoQ-Mateus/argos/pull/6), porque o merge por squash junta todos em um só na `main`.
+
 **Entrega.** O autor autorizou o PR e o merge em 2026-12-22, com as ressalvas do CA-07 e do CA-21 à vista. As metas não atingidas voltam a ser perseguidas nas próximas specs.
 
 ### 2026-12-22, revisão do código antes do PR
