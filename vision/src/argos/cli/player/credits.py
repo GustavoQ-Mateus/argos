@@ -5,7 +5,7 @@ from argos.cli.player.overlay import font_pixels
 from argos.cli.player.style import MINIMUM_FONT_FRACTION
 from argos.cli.texts import text
 
-CREDITS_SECONDS = 8.0
+CREDITS_SECONDS = 15.0
 BLOCKS = ("carla", "epic")
 HEADING_KEY = "credits.heading"
 MARGIN_FRACTION = 0.05

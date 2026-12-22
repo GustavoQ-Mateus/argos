@@ -28,8 +28,8 @@ def messages(language: str) -> dict[str, str]:
     return json.loads(files("argos.cli.messages").joinpath(f"{language}.json").read_text(encoding="utf-8"))
 
 
-def test_the_credits_stay_on_screen_for_eight_seconds() -> None:
-    assert CREDITS_SECONDS == 8.0
+def test_the_credits_stay_on_screen_for_fifteen_seconds() -> None:
+    assert CREDITS_SECONDS == 15.0
 
 
 @pytest.mark.parametrize("language", LANGUAGES)
