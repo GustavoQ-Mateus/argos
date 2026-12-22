@@ -68,7 +68,7 @@ def test_libraries_are_the_direct_runtime_dependencies_with_installed_versions()
     libraries = collect_libraries()
 
     assert libraries is not None
-    assert set(libraries) == {"mlflow", "pydantic", "pydantic-settings", "structlog", "typer"}
+    assert set(libraries) == {"mlflow", "numpy", "protobuf", "pydantic", "pydantic-settings", "structlog", "typer"}
     assert all(version for version in libraries.values())
 
 

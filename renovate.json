@@ -11,6 +11,8 @@
   "packageRules": [
     {"matchUpdateTypes": ["minor", "patch"], "groupName": "dependências menores", "matchCurrentVersion": "!/^0/"},
     {"matchUpdateTypes": ["major"], "labels": ["dependencias", "major"]},
-    {"matchManagers": ["github-actions"], "groupName": "github actions"}
+    {"matchManagers": ["github-actions"], "groupName": "github actions"},
+    {"matchPackageNames": ["trackers"], "allowedVersions": "<2.7.0", "description": "2.7.0 and later need a supervision that brings av, with GPL parts, against ADR 0013"},
+    {"matchPackageNames": ["supervision"], "allowedVersions": "<0.30.0", "description": "0.30.0 and later need av, with GPL parts, against ADR 0013"}
   ]
 }

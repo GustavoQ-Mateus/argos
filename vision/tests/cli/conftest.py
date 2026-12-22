@@ -1,3 +1,6 @@
+import time
+import tkinter
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -15,3 +18,23 @@ def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(manifest_commands, "MANIFEST_PATH", manifest_path)
     monkeypatch.chdir(tmp_path)
     return tmp_path
+
+
+OPEN_ATTEMPTS = 5
+OPEN_PAUSE_SECONDS = 0.5
+
+
+@pytest.fixture
+def root() -> Iterator[tkinter.Tk]:
+    failure = ""
+    for _ in range(OPEN_ATTEMPTS):
+        try:
+            screen = tkinter.Tk()
+        except tkinter.TclError as error:
+            failure = str(error)
+            time.sleep(OPEN_PAUSE_SECONDS)
+            continue
+        yield screen
+        screen.destroy()
+        return
+    pytest.skip(f"no screen to draw on: {failure}")

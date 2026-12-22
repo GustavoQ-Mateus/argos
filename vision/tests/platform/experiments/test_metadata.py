@@ -2,7 +2,12 @@ from typing import Any
 
 import pytest
 
-from argos.platform.experiments.metadata import MissingRequiredFieldsError, build_metadata
+from argos.platform.experiments.metadata import (
+    EvaluationFields,
+    MissingRequiredFieldsError,
+    ModelFingerprint,
+    build_metadata,
+)
 
 from .support import COMMIT, MANIFEST_HASH, complete_collectors, empty_libraries
 
@@ -88,3 +93,49 @@ def test_uncommitted_changes_make_the_run_not_publishable() -> None:
 
     assert dirty.publishable is False
     assert clean.publishable is True
+
+
+MODEL_HASH = "a" * 64
+
+
+def evaluation_fields(**changes: Any) -> EvaluationFields:
+    values: dict[str, Any] = {
+        "models": (ModelFingerprint("rf-detr", "medium", MODEL_HASH), ModelFingerprint("siglip2", "base", MODEL_HASH)),
+        "contract_version": "argos.vision.v1",
+    }
+    values.update(changes)
+    return EvaluationFields(**values)
+
+
+def test_an_evaluation_run_keeps_the_models_and_the_contract_version() -> None:
+    fields = evaluation_fields()
+
+    metadata = build(run_type="evaluation", evaluation=fields)
+
+    assert metadata.run_type == "evaluation"
+    assert metadata.evaluation == fields
+
+
+@pytest.mark.parametrize(
+    ("missing", "evaluation"),
+    [
+        (("models", "contract_version"), None),
+        (("models",), evaluation_fields(models=())),
+        (("models",), evaluation_fields(models=(ModelFingerprint("rf-detr", "medium", "not-a-hash"),))),
+        (("models",), evaluation_fields(models=(ModelFingerprint("", "medium", MODEL_HASH),))),
+        (("models",), evaluation_fields(models=(ModelFingerprint("rf-detr", " ", MODEL_HASH),))),
+        (("contract_version",), evaluation_fields(contract_version="  ")),
+    ],
+)
+def test_an_evaluation_run_without_its_models_or_contract_version_is_refused_by_name(
+    missing: tuple[str, ...], evaluation: EvaluationFields | None
+) -> None:
+    with pytest.raises(MissingRequiredFieldsError) as error:
+        build(run_type="evaluation", evaluation=evaluation)
+
+    assert error.value.fields == missing
+
+
+def test_the_models_and_the_contract_version_are_not_required_of_the_other_run_types() -> None:
+    assert build(run_type="validation").evaluation is None
+    assert build(run_type="smoke", evaluation=evaluation_fields()).evaluation is None

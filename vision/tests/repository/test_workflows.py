@@ -77,5 +77,14 @@ def test_the_python_job_runs_every_check_of_the_verification() -> None:
         "uv run pyright",
         "uv run pytest --cov",
         "uv run python tools/check_licenses.py",
+        '"$RUNNER_TEMP/buf" lint',
+        '"$RUNNER_TEMP/buf" format --diff --exit-code',
+        '"$RUNNER_TEMP/buf" breaking --against',
     ):
         assert command in text
+
+
+def test_the_downloaded_buf_is_checked_against_a_pinned_hash() -> None:
+    text = (REPOSITORY_ROOT / ".github" / "workflows" / "ci-python.yml").read_text(encoding="utf-8")
+
+    assert re.search(r'echo "[0-9a-f]{64}  \$RUNNER_TEMP/buf" \| sha256sum --check -', text)

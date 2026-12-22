@@ -1,6 +1,7 @@
 # One entry per package and license, as reported by pip-licenses with --from=mixed.
 # The check fails if the license of a package changes. A package that is not installed
 # on the current system (for example waitress on Linux) is not an error.
+# An entry with a group is accepted only for a package that the lock reaches through that dependency group alone, which a test checks.
 # Long texts are matched by their first 120 characters, with whitespace collapsed. A term longer than that is free text and never counts as an accepted license.
 
 [[exception]]
@@ -42,3 +43,101 @@ reason = "The license is BSD. The text lists the GCC runtime library bundled in 
 package = "numpy"
 license = "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0"
 reason = "0BSD and CC0-1.0 are permissive and not on the list of ADR 0003. Its LICENSE.txt also lists the GCC runtime library (libgfortran), GPL-3.0-or-later WITH GCC-exception-3.1, covered by the GCC Runtime Library Exception. Authorized by the author."
+
+[[exception]]
+package = "torch"
+license = "Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib"
+reason = "SPDX expression of permissive licenses. Only BSL-1.0, the Boost license, and the LLVM exception to Apache-2.0 are not named on the list of ADR 0003. Authorized by ADR 0013."
+
+[[exception]]
+package = "transformers"
+license = "Apache 2.0 License"
+reason = "Apache-2.0 written as free text in the metadata. The LICENSE file in the package is the Apache License 2.0, copyright Hugging Face. Authorized by ADR 0013."
+
+[[exception]]
+package = "regex"
+license = "Apache-2.0 AND CNRI-Python"
+reason = "CNRI-Python is the permissive license of the Python 1.6 release, compatible with the GPL according to the FSF, and not named on the list of ADR 0003. Authorized by ADR 0013."
+
+[[exception]]
+package = "cuda-toolkit"
+license = "UNKNOWN"
+reason = "Metadata has no license field. NVIDIA meta package that installs the CUDA libraries for torch. Accepted by ADR 0013 only in the gpu group, as optional runtime that is never redistributed."
+group = "gpu"
+
+[[exception]]
+package = "nvidia-cublas"
+license = "LicenseRef-NVIDIA-Proprietary"
+reason = "Proprietary NVIDIA runtime library that the CUDA build of torch installs. Accepted by ADR 0013 only in the gpu group, as optional runtime that is never redistributed."
+group = "gpu"
+
+[[exception]]
+package = "nvidia-cuda-cupti"
+license = "LicenseRef-NVIDIA-Proprietary"
+reason = "Proprietary NVIDIA runtime library that the CUDA build of torch installs. Accepted by ADR 0013 only in the gpu group, as optional runtime that is never redistributed."
+group = "gpu"
+
+[[exception]]
+package = "nvidia-cuda-nvrtc"
+license = "LicenseRef-NVIDIA-Proprietary"
+reason = "Proprietary NVIDIA runtime library that the CUDA build of torch installs. Accepted by ADR 0013 only in the gpu group, as optional runtime that is never redistributed."
+group = "gpu"
+
+[[exception]]
+package = "nvidia-cuda-runtime"
+license = "LicenseRef-NVIDIA-Proprietary"
+reason = "Proprietary NVIDIA runtime library that the CUDA build of torch installs. Accepted by ADR 0013 only in the gpu group, as optional runtime that is never redistributed."
+group = "gpu"
+
+[[exception]]
+package = "nvidia-cudnn-cu13"
+license = "LicenseRef-NVIDIA-Proprietary"
+reason = "Proprietary NVIDIA runtime library that the CUDA build of torch installs. Accepted by ADR 0013 only in the gpu group, as optional runtime that is never redistributed."
+group = "gpu"
+
+[[exception]]
+package = "nvidia-cufft"
+license = "LicenseRef-NVIDIA-Proprietary"
+reason = "Proprietary NVIDIA runtime library that the CUDA build of torch installs. Accepted by ADR 0013 only in the gpu group, as optional runtime that is never redistributed."
+group = "gpu"
+
+[[exception]]
+package = "nvidia-curand"
+license = "LicenseRef-NVIDIA-Proprietary"
+reason = "Proprietary NVIDIA runtime library that the CUDA build of torch installs. Accepted by ADR 0013 only in the gpu group, as optional runtime that is never redistributed."
+group = "gpu"
+
+[[exception]]
+package = "nvidia-cusolver"
+license = "LicenseRef-NVIDIA-Proprietary"
+reason = "Proprietary NVIDIA runtime library that the CUDA build of torch installs. Accepted by ADR 0013 only in the gpu group, as optional runtime that is never redistributed."
+group = "gpu"
+
+[[exception]]
+package = "nvidia-cusparse"
+license = "LicenseRef-NVIDIA-Proprietary"
+reason = "Proprietary NVIDIA runtime library that the CUDA build of torch installs. Accepted by ADR 0013 only in the gpu group, as optional runtime that is never redistributed."
+group = "gpu"
+
+[[exception]]
+package = "nvidia-nvjitlink"
+license = "LicenseRef-NVIDIA-Proprietary"
+reason = "Proprietary NVIDIA runtime library that the CUDA build of torch installs. Accepted by ADR 0013 only in the gpu group, as optional runtime that is never redistributed."
+group = "gpu"
+
+[[exception]]
+package = "nvidia-nvtx"
+license = "LicenseRef-NVIDIA-Proprietary"
+reason = "Proprietary NVIDIA runtime library that the CUDA build of torch installs. Accepted by ADR 0013 only in the gpu group, as optional runtime that is never redistributed."
+group = "gpu"
+
+[[exception]]
+package = "nvidia-cusparselt-cu13"
+license = "NVIDIA Proprietary Software"
+reason = "Proprietary NVIDIA runtime library that the CUDA build of torch installs. Accepted by ADR 0013 only in the gpu group, as optional runtime that is never redistributed."
+group = "gpu"
+
+[[exception]]
+package = "carla"
+license = 'MIT License Copyright (c) 2024 Computer Vision Center (CVC) at the Universitat Autonoma de Barcelona (UAB). Permission i'
+reason = "The metadata carries the full MIT license text, copyright Computer Vision Center, instead of its name. MIT is accepted by ADR 0003. Installed only by the carla dependency group, on the machine that records scenarios."

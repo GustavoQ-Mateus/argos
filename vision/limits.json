@@ -1,0 +1,134 @@
+{
+  "status": "validated",
+  "note": "Chosen on the validation scenarios only, with the rules of validation-plan.json.",
+  "models": {
+    "detector_size": "small",
+    "detector_precision": "fp32",
+    "tracker": "bytetrack",
+    "siglip_precision": "fp16",
+    "phrase_candidates": {
+      "body_style": 1,
+      "color": 0,
+      "cargo": 0
+    },
+    "phrases": {
+      "body_style": [
+        "an SUV",
+        "a hatchback",
+        "a sedan",
+        "a coupe",
+        "a station wagon"
+      ],
+      "color": [
+        "a photo of a black car",
+        "a photo of a white car",
+        "a photo of a gray car",
+        "a photo of a silver car",
+        "a photo of a red car",
+        "a photo of a blue car",
+        "a photo of a green car",
+        "a photo of a yellow car",
+        "a photo of a orange car",
+        "a photo of a brown car"
+      ],
+      "cargo": [
+        "a car with a box on the roof",
+        "a car with an empty roof"
+      ]
+    }
+  },
+  "detector": {
+    "detection_threshold": {
+      "value": 0.5,
+      "origin": "validation plan, pipeline threshold fixed before the measurements"
+    }
+  },
+  "tracker": {
+    "ocsort": {
+      "lost_track_buffer": {
+        "value": 30,
+        "origin": "trackers 2.6.1, default of OCSORTTracker"
+      },
+      "minimum_consecutive_frames": {
+        "value": 3,
+        "origin": "trackers 2.6.1, default of OCSORTTracker"
+      },
+      "minimum_iou_threshold": {
+        "value": 0.3,
+        "origin": "trackers 2.6.1, default of OCSORTTracker"
+      },
+      "direction_consistency_weight": {
+        "value": 0.2,
+        "origin": "trackers 2.6.1, default of OCSORTTracker"
+      },
+      "high_conf_det_threshold": {
+        "value": 0.6,
+        "origin": "trackers 2.6.1, default of OCSORTTracker"
+      },
+      "delta_t": {
+        "value": 3,
+        "origin": "trackers 2.6.1, default of OCSORTTracker"
+      }
+    },
+    "bytetrack": {
+      "lost_track_buffer": {
+        "value": 30,
+        "origin": "trackers 2.6.1, default of ByteTrackTracker"
+      },
+      "track_activation_threshold": {
+        "value": 0.7,
+        "origin": "trackers 2.6.1, default of ByteTrackTracker"
+      },
+      "minimum_consecutive_frames": {
+        "value": 2,
+        "origin": "trackers 2.6.1, default of ByteTrackTracker"
+      },
+      "minimum_iou_threshold": {
+        "value": 0.1,
+        "origin": "trackers 2.6.1, default of ByteTrackTracker"
+      },
+      "high_conf_det_threshold": {
+        "value": 0.6,
+        "origin": "trackers 2.6.1, default of ByteTrackTracker"
+      }
+    }
+  },
+  "limits": {
+    "track_close_delay_seconds": {
+      "value": 1.0,
+      "origin": "validation set val01 to val08, code commit 924c827f213b, refit on the chosen detector, formation stage: bad passage rate 0.0183 over 109 passages with a main identity"
+    },
+    "min_track_frames": {
+      "value": 3,
+      "origin": "validation set val01 to val08, code commit 924c827f213b, refit on the chosen detector, formation stage: bad passage rate 0.0183 over 109 passages with a main identity"
+    },
+    "border_margin_pixels": {
+      "value": 32,
+      "origin": "validation set val01 to val08, code commit 924c827f213b, refit on the chosen detector, crop stage: correct readings share 0.7480"
+    },
+    "min_crop_width_pixels": {
+      "value": 96,
+      "origin": "validation set val01 to val08, code commit 924c827f213b, refit on the chosen detector, crop stage: correct readings share 0.7480"
+    },
+    "min_crop_interval_seconds": {
+      "value": 0.5,
+      "origin": "validation set val01 to val08, code commit 924c827f213b, refit on the chosen detector, crop stage: correct readings share 0.7480"
+    },
+    "type_confidence": {
+      "value": 0.3,
+      "origin": "validation set val01 to val08, code commit 924c827f213b, refit on the chosen detector, confidence stage: target reached"
+    },
+    "body_style_confidence": {
+      "value": 0.3,
+      "origin": "validation set val01 to val08, code commit 924c827f213b, refit on the chosen detector, confidence stage: target not reached in validation"
+    },
+    "color_confidence": {
+      "value": 0.5,
+      "origin": "validation set val01 to val08, code commit 924c827f213b, refit on the chosen detector, confidence stage: target not reached in validation"
+    },
+    "cargo_confidence": {
+      "value": 0.6,
+      "origin": "validation set val01 to val08, code commit 924c827f213b, refit on the chosen detector, confidence stage: target not reached in validation"
+    }
+  }
+}

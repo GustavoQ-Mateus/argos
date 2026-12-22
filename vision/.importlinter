@@ -12,6 +12,8 @@ source_modules =
 forbidden_modules =
     argos.platform
     argos.cli
+    argos.contract
+    google
     mlflow
     torch
     torchvision
@@ -63,6 +65,46 @@ forbidden_modules =
     argos.vision.*
 allow_indirect_imports = True
 
+[importlinter:contract:cloud-outside-contexts]
+name = no context imports the cloud tooling
+type = forbidden
+source_modules =
+    argos.vision
+    argos.matching
+    argos.evaluation
+forbidden_modules =
+    argos.platform.cloud
+
+[importlinter:contract:carla-only-in-the-simulation-adapter]
+name = only the simulation adapter imports carla
+type = forbidden
+source_modules =
+    argos.vision
+    argos.matching
+    argos.platform
+    argos.cli
+    argos.evaluation.domain
+    argos.evaluation.probe
+    argos.evaluation.generator
+forbidden_modules =
+    carla
+allow_indirect_imports = True
+
+[importlinter:contract:models-only-in-the-model-adapter]
+name = only adapters import the model libraries in the probe
+type = forbidden
+source_modules =
+    argos.platform
+    argos.cli
+    argos.evaluation.domain
+    argos.evaluation.probe
+    argos.evaluation.generator
+forbidden_modules =
+    torch
+    torchvision
+    transformers
+allow_indirect_imports = True
+
 [importlinter:contract:no-cli]
 name = no context imports cli
 type = forbidden
@@ -72,3 +114,37 @@ source_modules =
     argos.evaluation
 forbidden_modules =
     argos.cli
+
+[importlinter:contract:vision-model-libraries-only-in-adapters]
+name = only the vision adapters import the detection, tracking and model libraries
+type = forbidden
+source_modules =
+    argos.vision.domain
+    argos.matching
+    argos.platform
+    argos.cli
+forbidden_modules =
+    rfdetr
+    trackers
+    supervision
+    torch
+    torchvision
+    transformers
+allow_indirect_imports = True
+
+[importlinter:contract:no-opencv]
+name = no code of the project imports opencv, the video comes only through FFmpeg
+type = forbidden
+source_modules =
+    argos
+forbidden_modules =
+    cv2
+allow_indirect_imports = True
+
+[importlinter:contract:validation-metrics-without-vision]
+name = validation metrics do not import vision
+type = forbidden
+source_modules =
+    argos.evaluation.domain.validation
+forbidden_modules =
+    argos.vision

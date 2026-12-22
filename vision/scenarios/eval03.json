@@ -1,0 +1,8 @@
+{
+  "id": "eval03",
+  "usage": "evaluation",
+  "seed": 2003,
+  "weather": "rainy",
+  "duration_seconds": 60,
+  "frames_per_second": 10
+}

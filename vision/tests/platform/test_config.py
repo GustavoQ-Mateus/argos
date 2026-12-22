@@ -169,3 +169,33 @@ def test_env_file_that_is_not_utf8_is_refused_without_a_traceback(tmp_path: Path
 
     assert [problem.variable for problem in error.value.problems] == [".env"]
     assert str(tmp_path) not in str(error.value)
+
+
+def test_the_aws_account_is_read_and_never_shown_by_the_settings(tmp_path: Path) -> None:
+    write_env_file(tmp_path, "ARGOS_AWS_ACCOUNT_ID=000000001234\n")
+
+    settings = load_settings(root=tmp_path)
+
+    assert settings.aws_account_id is not None
+    assert settings.aws_account_id.get_secret_value() == "000000001234"
+    assert "000000001234" not in repr(settings)
+
+
+def test_a_blank_aws_account_counts_as_unset(tmp_path: Path) -> None:
+    write_env_file(tmp_path, "ARGOS_AWS_ACCOUNT_ID=\n")
+
+    settings = load_settings(root=tmp_path)
+
+    assert settings.aws_account_id is None
+
+
+@pytest.mark.parametrize("value", ["0000-0000-1234", "1234", "00000000123a"])
+def test_an_aws_account_without_twelve_digits_is_refused_without_echoing_it(tmp_path: Path, value: str) -> None:
+    write_env_file(tmp_path, f"ARGOS_AWS_ACCOUNT_ID={value}\n")
+
+    with pytest.raises(ConfigurationError) as error:
+        load_settings(root=tmp_path)
+
+    assert "ARGOS_AWS_ACCOUNT_ID" in str(error.value)
+    assert "12 digits" in str(error.value)
+    assert value not in str(error.value)

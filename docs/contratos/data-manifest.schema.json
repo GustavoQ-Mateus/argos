@@ -51,7 +51,7 @@
             "minimum": 0
           },
           "usage": {
-            "enum": ["training", "validation", "evaluation"]
+            "enum": ["training", "validation", "evaluation", "showcase"]
           }
         },
         "dependentRequired": {

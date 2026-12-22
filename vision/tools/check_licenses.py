@@ -4,9 +4,10 @@ import re
 import subprocess
 import sys
 import tomllib
-from collections.abc import Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 ACCEPTED_PATTERNS = (
     r"mit( license)?",
@@ -27,6 +28,7 @@ DEFAULT_EXCEPTIONS = Path(__file__).resolve().parents[1] / "license-exceptions.t
 OR_SEPARATOR = re.compile(r"\s+or\s+", re.IGNORECASE)
 AND_SEPARATOR = re.compile(r"\s+and\s+", re.IGNORECASE)
 NAME_SEPARATORS = re.compile(r"[-_.]+")
+ROOT_PACKAGE = "argos"
 
 
 @dataclass(frozen=True, slots=True)
@@ -41,6 +43,7 @@ class LicenseException:
     package: str
     license: str
     reason: str
+    group: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -108,8 +111,57 @@ def check_packages(
 def load_exceptions(path: Path) -> list[LicenseException]:
     document = tomllib.loads(path.read_text(encoding="utf-8"))
     return [
-        LicenseException(entry["package"], entry["license"], entry["reason"]) for entry in document.get("exception", [])
+        LicenseException(entry["package"], entry["license"], entry["reason"], entry.get("group"))
+        for entry in document.get("exception", [])
     ]
+
+
+def read_lock(path: Path) -> dict[str, Any]:
+    return tomllib.loads(path.read_text(encoding="utf-8"))
+
+
+def dependency_graph(lock: Mapping[str, Any]) -> dict[str, set[str]]:
+    graph: dict[str, set[str]] = {}
+    for entry in lock["package"]:
+        names = graph.setdefault(normalize_name(entry["name"]), set())
+        names.update(normalize_name(item["name"]) for item in entry.get("dependencies", []))
+        for optional in entry.get("optional-dependencies", {}).values():
+            names.update(normalize_name(item["name"]) for item in optional)
+    return graph
+
+
+def reachable(roots: Iterable[str], graph: Mapping[str, set[str]]) -> set[str]:
+    seen: set[str] = set()
+    pending = list(roots)
+    while pending:
+        name = pending.pop()
+        if name not in seen:
+            seen.add(name)
+            pending.extend(graph.get(name, ()))
+    return seen
+
+
+def find_outside_group(lock: Mapping[str, Any], group: str, packages: Iterable[str]) -> list[str]:
+    root = next(entry for entry in lock["package"] if entry["name"] == ROOT_PACKAGE)
+    groups = {
+        name: [normalize_name(item["name"]) for item in items]
+        for name, items in root.get("dev-dependencies", {}).items()
+    }
+    if group not in groups:
+        return [f"the lock has no group {group}"]
+    graph = dependency_graph(lock)
+    inside = reachable(groups[group], graph)
+    runtime = [normalize_name(item["name"]) for item in root.get("dependencies", [])]
+    outside = reachable(
+        [*runtime, *(name for other, names in groups.items() if other != group for name in names)], graph
+    )
+    problems: list[str] = []
+    for package in sorted({normalize_name(name) for name in packages}):
+        if package not in inside:
+            problems.append(f"{package} is not reachable from the {group} group")
+        elif package in outside:
+            problems.append(f"{package} is also reachable outside the {group} group")
+    return problems
 
 
 def installed_packages() -> list[PackageLicense]:

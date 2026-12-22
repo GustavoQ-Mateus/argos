@@ -16,10 +16,10 @@ A classificação segue a seção 2 do `AGENTS.md`: `Post` vira publicação, `A
 
 | Spec | Nome | Entrega | Classificação |
 |---|---|---|---|
-| 0.3.0 | Detector próprio | Conjunto de treino do CARLA, RF-DETR ajustado com a classe van, modelo em ONNX com teste de equivalência e DVC | Agrupa |
-| 0.4.0 | Características de aparência | Marca, modelo, rodas, fumê, acessórios, adesivos e outras cargas, informados por campo ou por texto | Post |
-| 0.5.0 | Danos e peças | Danos, peças faltando ou de outra cor, lanterna queimada e estado geral, com dados que passem na conferência da ADR 0007 | Agrupa |
-| 0.6.0 | Leitura de placa | Detector de placa treinado no CARLA, leitura completa e parcial, e placa somada às outras características | Post, etapa 1 |
+| 0.3.0 | Detector próprio e de peças | Conjunto de treino do CARLA, RF-DETR ajustado com a classe van, detector de peças com rodas e carga no teto, comparação das versões com e sem caixa nas características, pela ADR 0014, modelos em ONNX com teste de equivalência e DVC. Antes de gerar o conjunto de treino, a carga é apoiada na lataria, com conferência pela imagem, e o recorte do veículo passa a incluir o espaço acima do teto | Post |
+| 0.4.0 | Características de aparência | Marca, modelo, rodas, fumê, acessórios, adesivos e outras cargas, informados por campo ou por texto, com caixa própria em vidros, acessórios, adesivos e outras cargas | Post |
+| 0.5.0 | Danos e peças | Danos, peças faltando ou de outra cor, lanterna queimada e estado geral, com caixa própria em cada dano e peça divergente e dados que passem na conferência da ADR 0007 | Agrupa |
+| 0.6.0 | Leitura de placa | Placa como classe do detector de peças, treinada no CARLA, leitura completa e parcial, e placa somada às outras características | Post, etapa 1 |
 
 **Etapa 2, o mesmo veículo em duas câmeras**
 

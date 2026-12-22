@@ -1,0 +1,254 @@
+syntax = "proto3";
+
+package argos.vision.v1;
+
+enum VehicleType {
+  VEHICLE_TYPE_UNSPECIFIED = 0;
+  VEHICLE_TYPE_CAR = 1;
+  VEHICLE_TYPE_MOTORCYCLE = 2;
+  VEHICLE_TYPE_TRUCK = 3;
+  VEHICLE_TYPE_BUS = 4;
+  VEHICLE_TYPE_VAN = 5;
+  VEHICLE_TYPE_UTILITY = 6;
+}
+
+enum BodyStyle {
+  BODY_STYLE_UNSPECIFIED = 0;
+  BODY_STYLE_SUV = 1;
+  BODY_STYLE_HATCHBACK = 2;
+  BODY_STYLE_SEDAN = 3;
+  BODY_STYLE_COUPE = 4;
+  BODY_STYLE_WAGON = 5;
+}
+
+enum Color {
+  COLOR_UNSPECIFIED = 0;
+  COLOR_BLACK = 1;
+  COLOR_WHITE = 2;
+  COLOR_GRAY = 3;
+  COLOR_SILVER = 4;
+  COLOR_RED = 5;
+  COLOR_BLUE = 6;
+  COLOR_GREEN = 7;
+  COLOR_YELLOW = 8;
+  COLOR_ORANGE = 9;
+  COLOR_BROWN = 10;
+}
+
+enum VehicleRegion {
+  VEHICLE_REGION_UNSPECIFIED = 0;
+  VEHICLE_REGION_ROOF = 1;
+  VEHICLE_REGION_FRONT = 2;
+  VEHICLE_REGION_REAR = 3;
+  VEHICLE_REGION_LEFT_SIDE = 4;
+  VEHICLE_REGION_RIGHT_SIDE = 5;
+  VEHICLE_REGION_FRONT_LEFT = 6;
+  VEHICLE_REGION_FRONT_RIGHT = 7;
+  VEHICLE_REGION_REAR_LEFT = 8;
+  VEHICLE_REGION_REAR_RIGHT = 9;
+}
+
+enum WindowTint {
+  WINDOW_TINT_UNSPECIFIED = 0;
+  WINDOW_TINT_NONE = 1;
+  WINDOW_TINT_LIGHT = 2;
+  WINDOW_TINT_DARK = 3;
+}
+
+enum VehicleCondition {
+  VEHICLE_CONDITION_UNSPECIFIED = 0;
+  VEHICLE_CONDITION_DIRTY = 1;
+  VEHICLE_CONDITION_WORN = 2;
+  VEHICLE_CONDITION_FADED_PAINT = 3;
+}
+
+enum Feature {
+  FEATURE_UNSPECIFIED = 0;
+  FEATURE_LICENSE_PLATE = 1;
+  FEATURE_VEHICLE_TYPE = 2;
+  FEATURE_BODY_STYLE = 3;
+  FEATURE_MAKE = 4;
+  FEATURE_MODEL = 5;
+  FEATURE_COLOR = 6;
+  FEATURE_DAMAGE = 7;
+  FEATURE_DEFECT = 8;
+  FEATURE_PART_ANOMALY = 9;
+  FEATURE_WHEELS = 10;
+  FEATURE_WINDOW_TINT = 11;
+  FEATURE_ACCESSORY = 12;
+  FEATURE_STICKER = 13;
+  FEATURE_CARGO = 14;
+  FEATURE_CONDITION = 15;
+}
+
+enum ComparisonOutcome {
+  COMPARISON_OUTCOME_UNSPECIFIED = 0;
+  COMPARISON_OUTCOME_MATCHED = 1;
+  COMPARISON_OUTCOME_MISMATCHED = 2;
+  COMPARISON_OUTCOME_NOT_OBSERVED = 3;
+}
+
+enum NotObservedReason {
+  NOT_OBSERVED_REASON_UNSPECIFIED = 0;
+  NOT_OBSERVED_REASON_SMALL_IMAGE = 1;
+  NOT_OBSERVED_REASON_PART_OUT_OF_VIEW = 2;
+  NOT_OBSERVED_REASON_LOW_CONFIDENCE = 3;
+  NOT_OBSERVED_REASON_NOT_SUPPORTED_YET = 4;
+}
+
+message LicensePlate {
+  string characters = 1;
+}
+
+message Damage {
+  string kind = 1;
+  VehicleRegion region = 2;
+}
+
+message Defect {
+  string kind = 1;
+  VehicleRegion region = 2;
+}
+
+message PartAnomaly {
+  string part = 1;
+  string anomaly = 2;
+  VehicleRegion region = 3;
+  optional Color color = 4;
+}
+
+message Wheels {
+  optional Color color = 1;
+  string style = 2;
+}
+
+message Accessory {
+  string kind = 1;
+  VehicleRegion region = 2;
+}
+
+message Sticker {
+  string description = 1;
+  VehicleRegion region = 2;
+}
+
+message Cargo {
+  VehicleRegion region = 1;
+  bool present = 2;
+  string kind = 3;
+}
+
+message VehicleDescription {
+  LicensePlate license_plate = 1;
+  optional VehicleType vehicle_type = 2;
+  optional BodyStyle body_style = 3;
+  optional string make = 4;
+  optional string model = 5;
+  optional Color color = 6;
+  repeated Damage damages = 7;
+  repeated Defect defects = 8;
+  repeated PartAnomaly part_anomalies = 9;
+  Wheels wheels = 10;
+  optional WindowTint window_tint = 11;
+  repeated Accessory accessories = 12;
+  repeated Sticker stickers = 13;
+  Cargo cargo = 14;
+  repeated VehicleCondition conditions = 15;
+}
+
+// Pixels of the original video frame, never a fraction of it, with the origin at the top left corner,
+// x to the right and y down.
+message BoundingBox {
+  double left = 1;
+  double top = 2;
+  double width = 3;
+  double height = 4;
+}
+
+message FeatureRegion {
+  double time_seconds = 1;
+  // Relative to the whole frame, never to the vehicle crop the part was found in.
+  BoundingBox box = 2;
+  double confidence = 3;
+  string part = 4;
+}
+
+message ObservedFeature {
+  Feature feature = 1;
+  oneof value {
+    VehicleType vehicle_type = 2;
+    BodyStyle body_style = 3;
+    Color color = 4;
+    Cargo cargo = 5;
+    string text = 6;
+  }
+  optional double confidence = 7;
+  NotObservedReason not_observed_reason = 8;
+  // An empty list means the position is unknown, never that the feature was not observed.
+  repeated FeatureRegion regions = 9;
+}
+
+message TrackedBox {
+  int32 frame_index = 1;
+  double time_seconds = 2;
+  BoundingBox box = 3;
+  double confidence = 4;
+}
+
+message Passage {
+  string passage_id = 1;
+  string camera_id = 2;
+  string track_id = 3;
+  double start_seconds = 4;
+  double end_seconds = 5;
+  repeated TrackedBox boxes = 6;
+  repeated ObservedFeature features = 7;
+}
+
+message Comparison {
+  Feature feature = 1;
+  ComparisonOutcome outcome = 2;
+  optional double confidence = 3;
+  NotObservedReason not_observed_reason = 4;
+}
+
+message Candidate {
+  Passage passage = 1;
+  int32 position = 2;
+  double confidence = 3;
+  repeated Comparison comparisons = 4;
+  optional double similarity = 5;
+}
+
+message SearchQuery {
+  string text = 1;
+  VehicleDescription description = 2;
+  repeated string camera_ids = 3;
+  optional double start_seconds = 4;
+  optional double end_seconds = 5;
+}
+
+message ModelVersion {
+  string name = 1;
+  string version = 2;
+  string sha256 = 3;
+}
+
+message VideoInfo {
+  string camera_id = 1;
+  string path = 2;
+  double frames_per_second = 3;
+  int32 width = 4;
+  int32 height = 5;
+  double duration_seconds = 6;
+}
+
+message SearchResult {
+  string contract_version = 1;
+  repeated ModelVersion models = 2;
+  SearchQuery query = 3;
+  VehicleDescription understood = 4;
+  repeated string unrecognized_text = 5;
+  repeated VideoInfo videos = 6;
+  repeated Candidate candidates = 7;
+}

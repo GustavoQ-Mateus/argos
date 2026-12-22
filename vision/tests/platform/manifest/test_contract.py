@@ -1,3 +1,4 @@
+import re
 from typing import Any
 
 import pytest
@@ -5,8 +6,11 @@ from pydantic import ValidationError
 
 from argos.platform.config import REPOSITORY_ROOT
 from argos.platform.manifest.model import Manifest
+from argos.platform.manifest.service import verify_manifest
 
 from .support import HASH_A, contract_errors, contract_validator, manifest_dict, valid_file
+
+SESSION_PATH = r"carla-probe/session-\d{8}T\d{6}Z/.+"
 
 ACCEPTED: list[tuple[str, dict[str, Any]]] = [
     ("empty", manifest_dict()),
@@ -14,6 +18,7 @@ ACCEPTED: list[tuple[str, dict[str, Any]]] = [
     ("with source url", manifest_dict(valid_file(source_url="https://example.org/file"))),
     ("with scenario and seed", manifest_dict(valid_file(scenario="town-1", seed=7))),
     ("with usage", manifest_dict(valid_file(scenario="town-1", seed=0, usage="evaluation"))),
+    ("showcase usage", manifest_dict(valid_file(scenario="town-1", seed=0, usage="showcase"))),
     ("fractional seconds", manifest_dict(valid_file(recorded_at="2026-12-18T10:00:00.123456Z"))),
     ("nested path", manifest_dict(valid_file(path="a/b/c.bin"))),
 ]
@@ -81,12 +86,22 @@ def test_duplicate_paths_are_refused_by_the_code_only() -> None:
         Manifest.model_validate(content)
 
 
-def test_versioned_manifest_is_valid_and_empty() -> None:
+def test_versioned_manifest_is_valid_and_names_no_bucket_or_account_in_its_paths() -> None:
     path = REPOSITORY_ROOT / "vision" / "data-manifest.json"
 
     manifest = Manifest.model_validate_json(path.read_bytes())
 
-    assert manifest.files == ()
+    assert all(re.fullmatch(SESSION_PATH, file.path) for file in manifest.files if file.path.startswith("carla-probe/"))
+
+
+def test_every_file_of_the_versioned_manifest_exists_with_its_hash() -> None:
+    path = REPOSITORY_ROOT / "vision" / "data-manifest.json"
+    data_dir = REPOSITORY_ROOT / "data"
+    manifest = Manifest.model_validate_json(path.read_bytes())
+    if manifest.files and not data_dir.is_dir():
+        pytest.skip("the data folder is not in this checkout, as in the CI, so the hashes cannot be checked")
+
+    assert verify_manifest(manifest, data_dir) == []
 
 
 def test_date_outside_the_calendar_is_refused_by_the_code_only() -> None:

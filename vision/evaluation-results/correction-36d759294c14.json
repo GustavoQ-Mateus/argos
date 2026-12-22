@@ -1,0 +1,210 @@
+{
+  "schema_version": "1.0.0",
+  "spec": "0.2.0",
+  "corrects": {
+    "summary": "evaluation-36d759294c14.json",
+    "summary_sha256": "376612e297c23a3d2dffe632526b1553cdf8868392fc7719ca1a06b79ab6f344",
+    "evaluation_commit": "36d759294c1477077b59b86de39de3981048e2cd",
+    "fields": [
+      "sample.bad_passage_rate",
+      "targets.bad_passages.measured",
+      "targets.bad_passages.met"
+    ]
+  },
+  "published_value": {
+    "bad_passage_rate": 1.0,
+    "bad_passages": 281,
+    "passages_with_identity": 281,
+    "target_met": false
+  },
+  "correct_value": {
+    "bad_passage_rate": 0.060498,
+    "bad_passages": 17,
+    "passages_with_identity": 281,
+    "passages_without_identity": 6,
+    "mixed": 1,
+    "broken": 16,
+    "target": 0.1,
+    "target_met": true
+  },
+  "cause": "measure() joined the passage matches of the 20 scenarios and called quality_of once. The vehicle names (vehicle-NN) repeat from one scenario to the next, so every identity looked like it had several passages and every passage counted as broken. The same joined count gives 281 bad passages of 281.",
+  "fixed_in_commit": "e6d7fb72e4eddcd78e8310f9982df72bff5623d0",
+  "method": [
+    "No model was run and no GPU was used. The evaluation was not repeated.",
+    "The 20 SQLite indexes written by the official evaluation (data/index-evaluation) were copied and the copies were read.",
+    "The ground truth of each scenario was read through the same admission as the evaluation, which checks the hashes of the evaluation set.",
+    "Each scenario was judged on its own with the same matching and the same quality_of used by the evaluation (IoU match, mixed below the purity limit, broken when the identity has more than one passage in the scenario).",
+    "The per scenario results were summed with PassageQuality.plus, as the validation does. This is what the corrected measure() does.",
+    "Checks: with_identity 281 and without_identity 6 equal the published summary. Joining all scenarios before the judgment reproduces the published 281 of 281."
+  ],
+  "by_scenario": {
+    "eval01": {
+      "with_identity": 14,
+      "without_identity": 0,
+      "mixed": 0,
+      "broken": 0,
+      "bad": 0
+    },
+    "eval02": {
+      "with_identity": 14,
+      "without_identity": 0,
+      "mixed": 0,
+      "broken": 0,
+      "bad": 0
+    },
+    "eval03": {
+      "with_identity": 14,
+      "without_identity": 1,
+      "mixed": 0,
+      "broken": 0,
+      "bad": 0
+    },
+    "eval04": {
+      "with_identity": 14,
+      "without_identity": 0,
+      "mixed": 0,
+      "broken": 0,
+      "bad": 0
+    },
+    "eval05": {
+      "with_identity": 14,
+      "without_identity": 0,
+      "mixed": 0,
+      "broken": 0,
+      "bad": 0
+    },
+    "eval06": {
+      "with_identity": 14,
+      "without_identity": 0,
+      "mixed": 0,
+      "broken": 0,
+      "bad": 0
+    },
+    "eval07": {
+      "with_identity": 7,
+      "without_identity": 2,
+      "mixed": 0,
+      "broken": 0,
+      "bad": 0
+    },
+    "eval08": {
+      "with_identity": 14,
+      "without_identity": 0,
+      "mixed": 0,
+      "broken": 0,
+      "bad": 0
+    },
+    "eval09": {
+      "with_identity": 14,
+      "without_identity": 1,
+      "mixed": 0,
+      "broken": 0,
+      "bad": 0
+    },
+    "eval10": {
+      "with_identity": 14,
+      "without_identity": 0,
+      "mixed": 0,
+      "broken": 0,
+      "bad": 0
+    },
+    "eval11": {
+      "with_identity": 14,
+      "without_identity": 0,
+      "mixed": 0,
+      "broken": 0,
+      "bad": 0
+    },
+    "eval12": {
+      "with_identity": 14,
+      "without_identity": 0,
+      "mixed": 0,
+      "broken": 0,
+      "bad": 0
+    },
+    "eval13": {
+      "with_identity": 14,
+      "without_identity": 0,
+      "mixed": 0,
+      "broken": 0,
+      "bad": 0
+    },
+    "eval14": {
+      "with_identity": 14,
+      "without_identity": 0,
+      "mixed": 1,
+      "broken": 0,
+      "bad": 1
+    },
+    "eval15": {
+      "with_identity": 14,
+      "without_identity": 0,
+      "mixed": 0,
+      "broken": 0,
+      "bad": 0
+    },
+    "eval16": {
+      "with_identity": 21,
+      "without_identity": 0,
+      "mixed": 0,
+      "broken": 14,
+      "bad": 14
+    },
+    "eval17": {
+      "with_identity": 14,
+      "without_identity": 0,
+      "mixed": 0,
+      "broken": 0,
+      "bad": 0
+    },
+    "eval18": {
+      "with_identity": 15,
+      "without_identity": 2,
+      "mixed": 0,
+      "broken": 2,
+      "bad": 2
+    },
+    "eval19": {
+      "with_identity": 14,
+      "without_identity": 0,
+      "mixed": 0,
+      "broken": 0,
+      "bad": 0
+    },
+    "eval20": {
+      "with_identity": 14,
+      "without_identity": 0,
+      "mixed": 0,
+      "broken": 0,
+      "bad": 0
+    }
+  },
+  "index_sha256": {
+    "eval01": "4e55ddd1078c7826d0395b96b6ecb372d4b211f434ba7f22e4153b729031058d",
+    "eval02": "95b01611db08ca60a75750d9289ab4f2026e84a54997358a9ebe87fee4925932",
+    "eval03": "46396ed3348027d63541dbed848e61eefa23d5b77dfec96283a965033f089b5e",
+    "eval04": "fa2d2e6a87d64292702bada9b7ab8c27fec31105d8a1567cdc602c1a5116d8e7",
+    "eval05": "4956fa7a9aadd93fe8fa54bbe61ef8ede57ec76fa3a9e1e5e2441e06351a5936",
+    "eval06": "5dc7c78056bc829012dc456995e644d86e37706ecb6d467de3f5d50e06651acc",
+    "eval07": "5a1067e1998ff295ee6a494297ed94d7c784a4d5223ff8368ea464ee3f381a65",
+    "eval08": "faadd35b6fd4473cfe16e81b11c04b5cd39e04ed88278b8b0440c38ed7b7f388",
+    "eval09": "85765abcb8e5b81d44c560345eda0e90a13a7518807d4a733e7ef19550270c0a",
+    "eval10": "67a5f4855a3108c33554cbedb05f14999ef055a58ada3ffc37cb42cdab6e5b0a",
+    "eval11": "4cece99d9de302dddc401d180946d54b43b63a9135aa0468bbb48bea79c4bed6",
+    "eval12": "028a014e08c69356dfa0e7f5927997f1e73f3cbe9b49619fbc216100e206d8cf",
+    "eval13": "a814f07418b6aac647b941c03071dbe29c7458f7af4538156bbf9fefe623ff75",
+    "eval14": "c74d8c6d87b9b46c8cce9cf3253acac7704f09503b7a45cb897641321eb0d526",
+    "eval15": "5d9ae237d92861d31f1d659d92d6573e577237edddbbe52ee0eed6a45912be0d",
+    "eval16": "494a70b203a6a808ac140fb7939196ed77e843d389a06e13dc673000593c3287",
+    "eval17": "fb261256f936ec25eea408122875b69f4834ee5e5e92402b0b376d46ea364f2d",
+    "eval18": "a2939f80a61de27163c4f9e6f44056cb7359fc7aa453bc96964ab0d25dd151c8",
+    "eval19": "d33d7273d23cc68a5c5ec8c33a6d57994e7f3b1b5010b3d0f08a734f1014f739",
+    "eval20": "92e603dc944be92111401c64a3585d9256905771605646b5b949f2f2c3195f47"
+  },
+  "data_manifest": {
+    "published_run_data_manifest_sha256": "5ba0a14d8131089b2421cccf95a70c0bfd8edcea998cb03fba59e4463a1af746",
+    "current_data_manifest_sha256": "f7f85648377e84df9d10b02f5b2ef3717c78a9b8f79e4996b3cb013af531e989",
+    "note": "After the official evaluation the license of the 721 CARLA entries of data-manifest.json changed from CC-BY-4.0 to CC-BY, as the CARLA source declares. Only the license field changed. Every file hash is the same, so the published hash of the manifest no longer matches the current file, and this is expected."
+  },
+  "other_results": "The other values of the published summary do not use this count and stay as published."
+}

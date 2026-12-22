@@ -30,7 +30,7 @@ def add(
     source_url: Annotated[str | None, typer.Option(help="Where it was downloaded from")] = None,
     scenario: Annotated[str | None, typer.Option(help="Scenario that generated it")] = None,
     seed: Annotated[int | None, typer.Option(help="Seed of the scenario")] = None,
-    usage: Annotated[Usage | None, typer.Option(help="training, validation or evaluation")] = None,
+    usage: Annotated[Usage | None, typer.Option(help="training, validation, evaluation or showcase")] = None,
 ) -> None:
     entry = NewEntry(origin, license, source_url, scenario, seed, usage)
     try:

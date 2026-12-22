@@ -1,0 +1,120 @@
+{
+  "status": "pre-registered",
+  "note": "Written before any measurement on the validation scenarios. Changing a rule or a grid needs the approval of the author.",
+  "sample": {
+    "usage": "validation",
+    "scenarios": ["val01", "val02", "val03", "val04", "val05", "val06", "val07", "val08"],
+    "forbidden_usages": ["evaluation", "showcase"]
+  },
+  "counting_rule": {
+    "minimum_box_width_pixels": 64,
+    "minimum_visible_share": 0.5,
+    "visible_share_field": "visible_share",
+    "outside_rule": "ignored, never a false positive, reported apart"
+  },
+  "detection": {
+    "sizes": ["nano", "small", "medium"],
+    "precisions": ["fp16", "fp32"],
+    "pipeline_threshold": 0.5,
+    "average_precision_score_floor": 0.05,
+    "classes_as_vehicle": ["car", "motorcycle", "bus", "truck"],
+    "average_precision": "IoU 0.5, 101 recall points as in COCO"
+  },
+  "tracking": {
+    "trackers": ["ocsort", "bytetrack"],
+    "parameters": "library defaults of limits.provisional.json, not tuned",
+    "hota": "TrackEval definition, alpha from 0.05 to 0.95 in steps of 0.05"
+  },
+  "passage_quality": {
+    "box_to_identity": "best counted ground truth box of the same frame with IoU of at least 0.5",
+    "main_identity": "identity with most matched boxes of the passage",
+    "mixed_below_purity": 0.8,
+    "bad_passage": "mixed, or its main identity has another passage",
+    "rate": "bad passages over passages with a main identity",
+    "without_main_identity": "reported apart"
+  },
+  "characteristics": {
+    "scored": ["type", "body_style", "color", "cargo"],
+    "body_style_only_for": "car",
+    "cargo_average": "mean of the accuracy with cargo and without cargo",
+    "reported_apart": ["car against large vehicle for cargo", "van", "day and night", "weather"]
+  },
+  "selection": {
+    "order": [
+      "detector size and precision",
+      "tracker",
+      "formation limits",
+      "crop limits",
+      "siglip phrases",
+      "confidence limits",
+      "final speed and memory"
+    ],
+    "eliminatory": {
+      "minimum_frames_per_second": 10,
+      "maximum_peak_video_memory_gigabytes": 7
+    },
+    "detector": {
+      "rank": ["average_precision_50", "hota"],
+      "tie_margin": 0.01,
+      "tie_winner": "faster, then lower peak memory"
+    },
+    "precision": {
+      "fp16_accepted_if": "average precision 50 loses at most 0.005 and the accuracy of every characteristic is not lower than in fp32",
+      "otherwise": "fp32",
+      "applies_to": ["detector", "siglip"]
+    },
+    "tracker": {
+      "rank": ["hota"],
+      "ties": ["fewer bad passages", "fewer identity switches"],
+      "tie_margin": 0.01
+    },
+    "formation_limits": {
+      "judged_by": "bad passage rate, then more passages with a main identity",
+      "grid": {
+        "track_close_delay_seconds": [0.5, 1, 2, 3],
+        "min_track_frames": [3, 5, 10]
+      }
+    },
+    "crop_limits": {
+      "judged_by": "correct readings of the four characteristics over counted passages, a passage without crops counts as wrong, confidence not applied",
+      "tie_margin": 0.01,
+      "tie_winner": "larger values",
+      "grid": {
+        "border_margin_pixels": [0, 8, 16, 32],
+        "min_crop_width_pixels": [32, 48, 64, 96],
+        "min_crop_interval_seconds": [0.2, 0.5, 1]
+      }
+    },
+    "siglip_phrases": {
+      "candidates_per_characteristic": "2 or 3, written before the first run in phrases_candidates",
+      "judged_by": "accuracy of the characteristic with the crop limits already chosen",
+      "tie_winner": "the current phrases"
+    },
+    "confidence_limits": {
+      "keys": ["type_confidence", "body_style_confidence", "color_confidence", "cargo_confidence"],
+      "grid": [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9],
+      "rule": "lowest value with accuracy when observed of at least 0.85 and not observed of at most 0.2",
+      "fallback": "highest accuracy among the values with not observed of at most 0.2, recorded as target not reached in validation",
+      "cargo_accuracy": "mean of with cargo and without cargo"
+    },
+    "final_measurement": {
+      "runs_per_combination": 1,
+      "runs_for_finalists": 3,
+      "report": "each run and the variation between runs"
+    }
+  },
+  "phrases_candidates": {
+    "body_style": [
+      ["a photo of an SUV", "a photo of a hatchback car", "a photo of a sedan car", "a photo of a coupe car", "a photo of a station wagon"],
+      ["an SUV", "a hatchback", "a sedan", "a coupe", "a station wagon"]
+    ],
+    "color": [
+      "a photo of a {color} car",
+      "a {color} car"
+    ],
+    "cargo": [
+      ["a car with a box on the roof", "a car with an empty roof"],
+      ["a car with luggage on the roof", "a car with nothing on the roof"]
+    ]
+  }
+}

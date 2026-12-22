@@ -51,6 +51,9 @@ def tags_of(metadata: RunMetadata) -> dict[str, str]:
         "data_manifest_sha256": metadata.data_manifest_sha256,
     }
     tags.update({f"library.{name}": version for name, version in metadata.libraries.items()})
+    if metadata.evaluation is not None:
+        tags["contract_version"] = metadata.evaluation.contract_version
+        tags.update({f"model.{model.name}": f"{model.version}@{model.sha256}" for model in metadata.evaluation.models})
     return {TAG_PREFIX + name: value for name, value in tags.items()}
 
 

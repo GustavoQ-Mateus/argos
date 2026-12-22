@@ -11,13 +11,20 @@ PACKAGES = [
     "argos",
     "argos/vision",
     "argos/vision/domain",
+    "argos/vision/adapters",
     "argos/matching",
     "argos/matching/domain",
     "argos/evaluation",
     "argos/evaluation/domain",
+    "argos/evaluation/domain/validation",
+    "argos/evaluation/probe",
+    "argos/evaluation/generator",
     "argos/platform",
+    "argos/platform/cloud",
     "argos/cli",
+    "argos/contract",
 ]
+VALIDATION = "argos/evaluation/domain/validation"
 RUN_LINTER = "from importlinter.cli import lint_imports_command; lint_imports_command()"
 
 FORBIDDEN_IMPORTS = [
@@ -30,14 +37,38 @@ FORBIDDEN_IMPORTS = [
     ("domain-purity", "argos/vision/domain/leak.py", "import socket"),
     ("domain-purity", "argos/vision/domain/leak.py", "import sqlite3"),
     ("domain-purity", "argos/matching/domain/leak.py", "import requests"),
+    ("domain-purity", "argos/matching/domain/leak.py", "import argos.contract"),
+    ("domain-purity", "argos/vision/domain/leak.py", "from google.protobuf import json_format"),
     ("no-evaluation", "argos/vision/leak.py", "import argos.evaluation"),
     ("no-evaluation", "argos/matching/leak.py", "from argos.evaluation import domain"),
     ("vision-not-matching", "argos/vision/leak.py", "import argos.matching"),
     ("matching-public-vision-only", "argos/matching/leak.py", "import argos.vision.domain"),
     ("matching-public-vision-only", "argos/matching/leak.py", "from argos.vision import domain"),
+    ("carla-only-in-the-simulation-adapter", "argos/evaluation/probe/leak.py", "import carla"),
+    ("carla-only-in-the-simulation-adapter", "argos/platform/leak.py", "import carla"),
+    ("carla-only-in-the-simulation-adapter", "argos/cli/leak.py", "from carla import Client"),
+    ("models-only-in-the-model-adapter", "argos/evaluation/probe/leak.py", "import torch"),
+    ("carla-only-in-the-simulation-adapter", "argos/evaluation/generator/leak.py", "import carla"),
+    ("models-only-in-the-model-adapter", "argos/evaluation/generator/leak.py", "import torch"),
+    ("models-only-in-the-model-adapter", "argos/cli/leak.py", "from transformers import AutoModel"),
+    ("models-only-in-the-model-adapter", "argos/platform/leak.py", "import torchvision"),
+    ("vision-model-libraries-only-in-adapters", "argos/vision/domain/leak.py", "import rfdetr"),
+    ("vision-model-libraries-only-in-adapters", "argos/vision/domain/leak.py", "from trackers import OCSORTTracker"),
+    ("vision-model-libraries-only-in-adapters", "argos/vision/domain/leak.py", "import supervision"),
+    ("vision-model-libraries-only-in-adapters", "argos/vision/domain/leak.py", "import transformers"),
+    ("vision-model-libraries-only-in-adapters", "argos/matching/leak.py", "import rfdetr"),
+    ("vision-model-libraries-only-in-adapters", "argos/cli/leak.py", "import trackers"),
+    ("vision-model-libraries-only-in-adapters", "argos/platform/leak.py", "import supervision"),
+    ("validation-metrics-without-vision", f"{VALIDATION}/leak.py", "import argos.vision"),
+    ("validation-metrics-without-vision", f"{VALIDATION}/leak.py", "from argos.vision import BoundingBox"),
+    ("no-opencv", "argos/vision/adapters/leak.py", "import cv2"),
+    ("no-opencv", "argos/evaluation/generator/leak.py", "from cv2 import imread"),
     ("no-cli", "argos/vision/leak.py", "import argos.cli"),
     ("no-cli", "argos/matching/leak.py", "import argos.cli"),
     ("no-cli", "argos/evaluation/leak.py", "import argos.cli"),
+    ("cloud-outside-contexts", "argos/vision/leak.py", "import argos.platform.cloud"),
+    ("cloud-outside-contexts", "argos/matching/leak.py", "from argos.platform import cloud"),
+    ("cloud-outside-contexts", "argos/evaluation/leak.py", "import argos.platform.cloud"),
 ]
 
 
@@ -62,7 +93,7 @@ def test_real_package_keeps_every_contract() -> None:
     result = run_linter(VISION_ROOT)
 
     assert result.returncode == 0, result.stdout + result.stderr
-    assert "Contracts: 5 kept, 0 broken." in result.stdout
+    assert "Contracts: 11 kept, 0 broken." in result.stdout
 
 
 @pytest.mark.parametrize(("contract", "file", "statement"), FORBIDDEN_IMPORTS)
@@ -81,6 +112,12 @@ def test_forbidden_import_breaks_its_contract(tmp_path: Path, contract: str, fil
         "vision-not-matching": "vision does not import matching",
         "matching-public-vision-only": "matching imports only the public interface",
         "no-cli": "no context imports cli",
+        "carla-only-in-the-simulation-adapter": "only the simulation adapter imports carla",
+        "cloud-outside-contexts": "no context imports the cloud tooling",
+        "models-only-in-the-model-adapter": "only adapters import the model libraries",
+        "vision-model-libraries-only-in-adapters": "only the vision adapters import",
+        "no-opencv": "no code of the project imports opencv",
+        "validation-metrics-without-vision": "validation metrics do not import vision",
     }[contract]
     assert any(expected in line for line in broken), result.stdout
 

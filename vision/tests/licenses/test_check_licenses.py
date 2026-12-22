@@ -1,3 +1,4 @@
+from importlib.metadata import distributions
 from pathlib import Path
 
 import pytest
@@ -9,11 +10,17 @@ from tools.check_licenses import (
     is_accepted,
     load_exceptions,
     main,
+    normalize_name,
 )
 
 
 def package(license_text: str, name: str = "example") -> PackageLicense:
     return PackageLicense(name, "1.0", license_text)
+
+
+def installed_packages_that_have_an_exception() -> set[str]:
+    installed = {normalize_name(distribution.metadata["Name"]) for distribution in distributions()}
+    return {normalize_name(item.package) for item in load_exceptions(DEFAULT_EXCEPTIONS)} & installed
 
 
 @pytest.mark.parametrize(
@@ -135,6 +142,7 @@ def test_installed_dependencies_fail_without_the_exceptions_and_the_package_is_n
     empty.write_text("", encoding="utf-8")
 
     assert main(["--exceptions", str(empty)]) == 1
-    reported = {line.split(":")[0] for line in capsys.readouterr().err.splitlines() if ": " in line}
-    expected = {"cffi", "huey", "matplotlib", "numpy", "pillow", "scipy", "skops"}
-    assert expected <= reported <= expected | {"waitress"}
+    lines = capsys.readouterr().err.splitlines()
+    reported = {normalize_name(line.split(":")[0]) for line in lines if ": " in line}
+    assert {"cffi", "huey", "matplotlib", "numpy", "pillow", "scipy", "skops"} <= reported
+    assert reported == installed_packages_that_have_an_exception()

@@ -1,0 +1,3 @@
+from torch import Tensor
+
+def normalize(input: Tensor, *, dim: int) -> Tensor: ...

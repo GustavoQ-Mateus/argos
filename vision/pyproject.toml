@@ -1,12 +1,14 @@
 [project]
 name = "argos"
-version = "0.1.0"
+version = "0.2.0"
 description = "Finds a reported vehicle across nearby cameras and follows its path"
 readme = "../README.md"
 license = "MIT"
 requires-python = "==3.13.*"
 dependencies = [
     "mlflow==3.18.2",
+    "numpy==2.5.5",
+    "protobuf==7.37.0",
     "pydantic==2.14.4",
     "pydantic-settings==2.16.4",
     "structlog==26.1.0",
@@ -17,7 +19,12 @@ dependencies = [
 argos = "argos.cli.main:app"
 
 [dependency-groups]
+carla = [
+    "carla==1.0",
+    "numpy==2.5.5",
+]
 dev = [
+    "grpcio-tools==1.86.1",
     "import-linter==2.18",
     "jsonschema==4.26.0",
     "pip-licenses==6.0.2",
@@ -26,6 +33,23 @@ dev = [
     "pytest-cov==7.1.0",
     "ruff==0.17.8",
 ]
+gpu = [
+    "rfdetr==1.13.0",
+    "supervision==0.29.1",
+    "torch==2.16.0",
+    "torchvision==0.29.1",
+    "trackers==2.6.1",
+    "transformers==5.27.1",
+]
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu132", marker = "sys_platform == 'win32'" }]
+torchvision = [{ index = "pytorch-cu132", marker = "sys_platform == 'win32'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu132"
+url = "https://download.pytorch.org/whl/cu132"
+explicit = true
 
 [build-system]
 requires = ["uv_build>=0.13.14,<0.14.0"]
@@ -35,12 +59,14 @@ build-backend = "uv_build"
 line-length = 120
 target-version = "py313"
 src = ["src", "tests", "tools"]
+extend-exclude = ["src/argos/contract/vision/v1/vision_pb2.py", "src/argos/contract/vision/v1/vision_pb2.pyi"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "N", "C4", "PT", "RUF"]
 
 [tool.pyright]
 include = ["src", "tests", "tools"]
+exclude = ["**/__pycache__", "**/vision_pb2.py", "**/vision_pb2.pyi"]
 typeCheckingMode = "strict"
 pythonVersion = "3.13"
 
@@ -49,7 +75,7 @@ testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "--strict-markers --import-mode=importlib"
 markers = [
-    "integration: uses MLflow with a real SQLite file",
+    "integration: uses a real dependency, such as MLflow with a SQLite file or a model on the GPU",
     "e2e: end to end flow",
 ]
 

@@ -1,0 +1,8 @@
+{
+  "id": "val07",
+  "usage": "validation",
+  "seed": 1007,
+  "weather": "rainy",
+  "duration_seconds": 60,
+  "frames_per_second": 10
+}
