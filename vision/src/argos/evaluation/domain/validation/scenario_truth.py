@@ -45,8 +45,12 @@ def is_counted(box: Box, visible_share: float) -> bool:
     return box.width >= MINIMUM_WIDTH_PIXELS and visible_share >= MINIMUM_VISIBLE_SHARE
 
 
-def check_alignment(truth: ScenarioTruth, video_width: int, video_height: int, decoded_frames: int) -> None:
+def check_alignment(
+    truth: ScenarioTruth, video_width: int, video_height: int, decoded_frames: int, video_frames_per_second: float
+) -> None:
     if decoded_frames != len(truth.frames):
         raise AlignmentError("frame_count")
     if (video_width, video_height) != (truth.width, truth.height):
         raise AlignmentError("frame_size")
+    if video_frames_per_second != truth.frames_per_second:
+        raise AlignmentError("frame_rate")

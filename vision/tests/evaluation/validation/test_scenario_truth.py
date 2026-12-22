@@ -12,6 +12,7 @@ from argos.evaluation.domain.validation.scenario_truth import (
 FRAMES = 5
 WIDTH = 1920
 HEIGHT = 1080
+FRAME_RATE = 10.0
 
 
 def truth(frames: int = FRAMES) -> ScenarioTruth:
@@ -31,19 +32,26 @@ def test_a_vehicle_slightly_less_than_half_visible_does_not_count() -> None:
 
 
 def test_a_video_with_the_same_frames_and_size_lines_up() -> None:
-    check_alignment(truth(), WIDTH, HEIGHT, FRAMES)
+    check_alignment(truth(), WIDTH, HEIGHT, FRAMES, FRAME_RATE)
 
 
 @pytest.mark.parametrize("decoded", [FRAMES - 1, FRAMES + 1])
 def test_a_different_frame_count_is_refused(decoded: int) -> None:
     with pytest.raises(AlignmentError) as caught:
-        check_alignment(truth(), WIDTH, HEIGHT, decoded)
+        check_alignment(truth(), WIDTH, HEIGHT, decoded, FRAME_RATE)
 
     assert caught.value.code == "frame_count"
 
 
 def test_a_different_frame_size_is_refused() -> None:
     with pytest.raises(AlignmentError) as caught:
-        check_alignment(truth(), 1280, 720, FRAMES)
+        check_alignment(truth(), 1280, 720, FRAMES, FRAME_RATE)
 
     assert caught.value.code == "frame_size"
+
+
+def test_a_different_frame_rate_is_refused() -> None:
+    with pytest.raises(AlignmentError) as caught:
+        check_alignment(truth(), WIDTH, HEIGHT, FRAMES, 30.0)
+
+    assert caught.value.code == "frame_rate"
