@@ -139,11 +139,11 @@ Cobre os 10 itens de `docs/handoff-0.2.0-parte3-revisao.md`, o item 11 (alerta d
 ### Commits
 | Item | Commit | O que mudou |
 |---|---|---|
-| 1 | 94336c5, 3787f6c | Placa com espaço ou hífen, e depois de "placa" ou "plate" com `:`, `=`, `#` ou `-`, é mascarada |
+| 1 | 94336c5, 3787f6c, 44778dd | Placa com espaço ou hífen, com ou sem espaços em volta, e depois de "placa" ou "plate" com `:`, `=`, `#` ou `-`, é mascarada |
 | 2 | 04bc846 | Vale a primeira cor, carroceria e tipo da frase, e as outras saem como não reconhecidas |
 | 3 | daeb83a | `stop` só espera a leitura que começou |
 | 4 | 7fc7150 | A busca recusa a mesma câmera em dois índices e manda escolher com `--index` |
-| 5 | c1cbe81 | Cópia por pasta temporária (`data/scenarios.partial`), e só pula o cenário copiado por inteiro e registrado |
+| 5 | c1cbe81, f0f6551 | Cópia por pasta temporária (`data/scenarios.partial`), e só pula o cenário copiado por inteiro com o manifesto de acordo pelo hash |
 | 6 | e4ff434 | `fetch` avisa sessão com falha ou sem `done.json`, e o `down` só segue pela confirmação do modo forçado |
 | 7 | 7cd7cab | O limite de 900 segundos conta só o tempo de leitura |
 | 8 | 147f20e | O JSON leva todos os candidatos, e `--limit` vale só para a lista do terminal |
@@ -154,7 +154,7 @@ Cobre os 10 itens de `docs/handoff-0.2.0-parte3-revisao.md`, o item 11 (alerta d
 | 12.2 | b14091b | O teste lê a ajuda sem os códigos de cor |
 | 12.3 | a09ae27 | Defeito do produto: a mensagem de tempo esgotado descartava a saída normal quando havia saída de erro |
 
-### Verificação, no estado de 3787f6c
+### Verificação, no estado de 44778dd
 | Comando | Resultado |
 |---|---|
 | `uv sync --locked --group gpu` | sem mudança no ambiente |
@@ -162,16 +162,17 @@ Cobre os 10 itens de `docs/handoff-0.2.0-parte3-revisao.md`, o item 11 (alerta d
 | `uv run ruff check .` | All checks passed |
 | `uv run pyright` | 0 erros, 6 avisos (o `carla` não está no ambiente) |
 | `uv run python tools/check_licenses.py` | all dependency licenses are accepted |
-| `uv run pytest --cov` | 2187 passaram, 2 pulados, 0 falhas, cobertura 84% |
+| `uv run pytest --cov` | 2197 passaram, 3 pulados, 0 falhas, cobertura 83% |
 
-Os dois pulados são os mesmos de antes: a avaliação real, sem `ARGOS_REAL_EVALUATION_TEST`, e o que precisa criar links.
+Dois pulados são os de sempre: a avaliação real, sem `ARGOS_REAL_EVALUATION_TEST`, e o que precisa criar links. O terceiro foi a falha intermitente do Tk (`Can't find a usable tk.tcl`) em `test_player_never_records.py`. O arquivo, rodado sozinho em seguida, teve os 3 testes aprovados.
 
 As duas buscas do `showcase01`, com `--index showcase01`, saíram iguais às de `data/showcase01-search-*.json`: o documento JSON inteiro é igual nos dois idiomas, com 19 candidatos e `showcase01-7-473` em primeiro (0,4941). Os dois arquivos originais não foram sobrescritos. `argos evaluate` não foi rodado, e modelos, frases, limites, catálogo, gabarito e resumo publicado não mudaram. As frases da avaliação e as duas do showcase01 agora estão fixadas em `tests/matching/test_published_phrases.py`, escrito antes da primeira correção.
 
 ### Escolhas feitas, para conferir
 - Item 1: para "SUV 2020" não virar placa, uma lista de palavras de três letras (`suv`, `car`, `van`, `ano`, `rua` e outras) não conta como letras de placa quando vem seguida de espaço e quatro dígitos. Sobra uma brecha: uma placa antiga, só com dígitos, cujas letras são uma dessas palavras, escrita com espaço e sem "placa" antes, não é mascarada. No sentido contrário, nomes de três letras seguidos de ano, como "gol 2015", são mascarados.
-- Item 1: depois de "placa", vírgula e ponto não contam, para "sem placa, 4 portas" não virar placa.
+- Item 1: depois de "placa", vírgula e ponto não contam, e "placa" ou "plate" logo depois de "sem", "no" ou "missing" não pede placa, para "sem placa - 4 portas" continuar sendo falta de placa. Uma placa completa nesses casos segue mascarada pelo segundo padrão.
 - Item 2: "pickup truck" é uma expressão só.
+- Item 5: o `showcase01` tem relatório reprovado e está registrado no manifesto. Cenário reprovado é pulado quando nenhum registro dele difere dos arquivos, e assim esses registros ficam. Conferido nos dados reais, só de leitura: nenhum dos 29 cenários seria copiado de novo.
 - Item 6: sessão sem `done.json` exige `--delete-unfetched` mesmo sem nada a perder, o que inclui o `up` recusado por falta de capacidade. Por isso mudei também o conselho na mensagem de erro do `up`. A confirmação continua dizendo "These would be lost", e a ajuda de `--delete-unfetched` fala só em perder arquivos.
 - Item 7: os 900 segundos são a soma das leituras de um vídeo, e não um limite por leitura.
 - Item 8: o campo `candidates` do registro `search_finished` passa a contar todos os candidatos, e não só os listados.
@@ -182,6 +183,8 @@ Em `docs/operacao/carla-na-aws.md`:
 - A linha do `fetch`: ele agora avisa e sai com erro nesses casos.
 - "Falta de capacidade" e "Se o `up` falhar ou for cortado" mandam rodar `down`, que nesses casos precisa de `--delete-unfetched`.
 
+Fora da lista e sem mudança: `platform/cloud/terraform.py` usa o mesmo "erro ou saída normal" quando um comando falha, então um aviso na saída de erro esconderia a saída normal. No tempo esgotado, que era o caso do item 12.3, isso está corrigido.
+
 No README e na spec 0.2.0 não achei texto que tenha ficado errado. O cabeçalho do handoff ainda diz que está à espera da decisão do autor.
 
 ### O que não foi verificado
@@ -189,5 +192,5 @@ No README e na spec 0.2.0 não achei texto que tenha ficado errado. O cabeçalho
 - O CodeQL não foi rodado aqui.
 - `cloud fetch`, `down` e `up` só foram testados com a nuvem falsa.
 - O player não foi aberto na tela. A mensagem de janela grande demais foi testada com uma tela falsa.
-- O limite de leitura foi testado com um vídeo de 2 segundos e consumidor lento, não com um vídeo longo.
+- O limite de leitura foi testado com um vídeo de 2 segundos e consumidor lento, não com um vídeo longo. Ele agora cria um temporizador por quadro, e esse custo não foi medido.
 - Item 10: um índice com SQLite válido e valor inválido dentro, como uma característica desconhecida, ainda termina em erro bruto, porque o pedido cobre `sqlite3.Error`.
