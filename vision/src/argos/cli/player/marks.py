@@ -40,18 +40,19 @@ class MarksPainter:
     def paint(self, marks: tuple[BoxMark, ...]) -> None:
         self._canvas.delete(MARKS)
         suspect = next((mark for mark in marks if mark.suspect), None)
-        blocked: list[Area] = []
+        others = [mark for mark in marks if not mark.suspect]
+        for mark in others:
+            self.draw_frame(mark.box, OTHER_BOX, OTHER_LINE, OTHER_CORNER)
         if suspect is not None:
-            blocked.append(suspect_area(suspect.box, self._scale))
-        for mark in marks:
-            if not mark.suspect:
-                self.draw_other(mark, blocked)
+            self.draw_frame(suspect.box, ALERT, SUSPECT_LINE, SUSPECT_CORNER)
+        blocked: list[Area] = [] if suspect is None else [suspect_area(suspect.box, self._scale)]
+        for mark in others:
+            self.draw_other_label(mark, blocked)
         if suspect is not None:
-            self.draw_suspect(suspect)
+            self.draw_suspect_label(suspect)
         self._canvas.tag_lower(MARKS, TOP_BAR)
 
-    def draw_other(self, mark: BoxMark, blocked: list[Area]) -> None:
-        self.draw_frame(mark.box, OTHER_BOX, OTHER_LINE, OTHER_CORNER)
+    def draw_other_label(self, mark: BoxMark, blocked: list[Area]) -> None:
         if not mark.label:
             return
         size = self.label_size(mark.label, False)
@@ -61,8 +62,7 @@ class MarksPainter:
         blocked.append((origin[0], origin[1], origin[0] + size[0], origin[1] + size[1]))
         self.draw_label(mark.label, origin, size, False)
 
-    def draw_suspect(self, mark: BoxMark) -> None:
-        self.draw_frame(mark.box, ALERT, SUSPECT_LINE, SUSPECT_CORNER)
+    def draw_suspect_label(self, mark: BoxMark) -> None:
         if not mark.label:
             return
         size = self.label_size(mark.label, True)

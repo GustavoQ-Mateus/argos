@@ -3,10 +3,12 @@ import tkinter
 import pytest
 
 from argos.cli.player.geometry import Geometry
-from argos.cli.player.overlay import Alert, Decor, FeatureRow, LiveEntry, Scene
+from argos.cli.player.overlay import Alert, BoxMark, Decor, FeatureRow, LiveEntry, Scene
 from argos.cli.player.painter import Painter, make_painter
-from argos.cli.player.toolbox import ALERT_TAG, LIVE_TAG
+from argos.cli.player.style import ALERT, hex_of
+from argos.cli.player.toolbox import ALERT_TAG, LIVE_TAG, MARKS
 from argos.matching.domain.comparison import Outcome
+from argos.vision import BoundingBox
 
 WINDOWS = [(1920, 1080), (1600, 900)]
 FRAME = (1920, 1080)
@@ -175,3 +177,32 @@ def test_warming_up_does_not_reveal_the_timeline_or_the_legend(
 
     assert hidden_items(canvas) == hidden_before
     assert hidden_before
+
+
+def kinds_of(canvas: tkinter.Canvas, tag: str) -> list[tuple[str, str]]:
+    name = str(canvas)
+    return [
+        (str(canvas.tk.call(name, "type", item)), str(canvas.tk.call(name, "itemcget", item, "-fill")))
+        for item in canvas.find_withtag(tag)
+    ]
+
+
+@pytest.mark.integration
+def test_every_box_is_drawn_before_every_label_and_the_label_of_the_suspect_is_the_last_thing(
+    painter: tuple[Painter, tkinter.Canvas, tuple[int, int]],
+) -> None:
+    drawn, canvas, _ = painter
+    marks = (
+        BoxMark(BoundingBox(100, 300, 300, 200), "Car", False),
+        BoxMark(BoundingBox(450, 300, 300, 200), "Truck", False),
+        BoxMark(BoundingBox(800, 300, 300, 200), "SUV", True),
+    )
+
+    drawn.paint(Scene(marks, (), None, 1.0, "00:05", 5.0))
+
+    items = kinds_of(canvas, MARKS)
+    first_label = next(index for index, (kind, fill) in enumerate(items) if kind == "rectangle" and fill)
+    assert all(kind == "line" or not fill for kind, fill in items[:first_label])
+    assert sum(1 for kind, _ in items[:first_label] if kind == "rectangle") == 6
+    assert items[-2] == ("rectangle", hex_of(ALERT))
+    assert items[-1][0] == "text"
