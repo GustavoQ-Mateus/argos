@@ -1,0 +1,166 @@
+{
+  "schema_version": "1.0.0",
+  "session": "session-20261221T235820Z",
+  "scenarios": {
+    "eval01": {
+      "scenarios/eval01/ground-truth.json": "177aa9eea6e9214fe34a168eb67d790ecd35f57ae9fd3183e3afd823bb13fd45",
+      "scenarios/eval01/report.json": "e1c73f3e37d27dc70170b4f2693cb61f4d8c945f82b3b73e8a9bfcc85997c253",
+      "scenarios/eval01/sensors/frame-0150.npz": "33e0cbe278eb536e2e836ff92f2e6a8a0fdaf3e5524386c12a031b3280ff83b3",
+      "scenarios/eval01/sensors/frame-0300.npz": "4298d7eca154e7e409f34f9e84def0667435b509311af92ea796e9e24e64ca65",
+      "scenarios/eval01/sensors/frame-0450.npz": "25301486c3ee8e5ae777890311615280edfd20146a3e508b5e81452f0c1fba70",
+      "scenarios/eval01/video.webm": "a260da03015a76e77e0c062aee3dbdeb1417f03046a97d6b610609fa849fd4e3"
+    },
+    "eval02": {
+      "scenarios/eval02/ground-truth.json": "816102b1e5122d1a6e4ead7e95d133d1ecc1aa3fb8a1edb30dac8417871e6331",
+      "scenarios/eval02/report.json": "4a74a8f4c8f8ff65f847ed1a25a32dd0cf5d0c81b87ae4b209b72cb51682bcd4",
+      "scenarios/eval02/sensors/frame-0150.npz": "d434187e92d95ae8fd9c3dae9bca9d82c890d3df8a2607dad31159ef209446a3",
+      "scenarios/eval02/sensors/frame-0300.npz": "42050b9b51d60308c325b70a47ce9f030d08a5d595a8eaeb785427a22c321bac",
+      "scenarios/eval02/sensors/frame-0450.npz": "c2f1ce683ed36e44bd6b1be48ba6ef02e379145e543af30cfc1900537b0d9dc3",
+      "scenarios/eval02/video.webm": "482e7b162d402908a026a16bb147902bd81c5deaf9bb68e11f2629afa7089b2e"
+    },
+    "eval03": {
+      "scenarios/eval03/ground-truth.json": "1f0a102a2aad9520c34dda9c59dfacfae8eb8b46b88705e79ed10318aeb5dcfe",
+      "scenarios/eval03/report.json": "e3171ac6c3d3ab3760f4c0a6432844895649f494a32a929078030fd6b63bfdae",
+      "scenarios/eval03/sensors/frame-0150.npz": "60304cfda4271b0269830d2ecb7d6fdb5fca8e0cd2014a66239f572a988531b4",
+      "scenarios/eval03/sensors/frame-0300.npz": "fac70ab2f04cfe6815c4ff41f39829eb3d08b9500c515b2c650a4390ffd9a53a",
+      "scenarios/eval03/sensors/frame-0450.npz": "9784cbddafc5d977bb15d40a9e14e69304169891438c7cd15568b01c44ac9a59",
+      "scenarios/eval03/video.webm": "0d46d44938402fb884fb60699bd60811c1027ee45cfae1c3142f6248f2021cfd"
+    },
+    "eval04": {
+      "scenarios/eval04/ground-truth.json": "27a51d7bef75beac33360fa004377004d01542e3948e6db0bebf03c3881a1e71",
+      "scenarios/eval04/report.json": "587569697910da5ce30640b6daa98d67766afee74eebaec337f2cc5ed27e942e",
+      "scenarios/eval04/sensors/frame-0150.npz": "5b37f992b9f87d1cc60e0b237ab7d8fed416b5c3b95aa93abe98f5f766a861ce",
+      "scenarios/eval04/sensors/frame-0300.npz": "d683ab3e55edabc857517037ed9f284dd159f32eed70b07c9d951794aa613b5b",
+      "scenarios/eval04/sensors/frame-0450.npz": "96690bef758053c322dcce84333355dbf4e4ab811c12916b37806e900700a508",
+      "scenarios/eval04/video.webm": "39e0a1f30a970ae46d4212f89c21a50a82b337ebd309a29586c2e364f991b5da"
+    },
+    "eval05": {
+      "scenarios/eval05/ground-truth.json": "f5b48340f68fe1ec03523b7d7e0d106a671cb4c42027d1ef8fe78f98c41d1879",
+      "scenarios/eval05/report.json": "660025c2d8f5accfba8ab7c37beef318d917c8919102c00fdd12882458c34b11",
+      "scenarios/eval05/sensors/frame-0150.npz": "71baf25fab3c90e327fc5f8a21f6e7c5cf1dce0208329653d56f16a8caff5b33",
+      "scenarios/eval05/sensors/frame-0300.npz": "1ccf88ca7418eb88e61af5a8da85d8f0ec4f4ab58b0c1cb05d4422b3c7eaaaac",
+      "scenarios/eval05/sensors/frame-0450.npz": "ef2310b575a000cff497fb5148c719bb27f145398428096553367a84e8ad47f2",
+      "scenarios/eval05/video.webm": "94dd9915b3cd0af0bfd0e08187e27f67fee3941a261ca1ccb5cb4f9efdffce7d"
+    },
+    "eval06": {
+      "scenarios/eval06/ground-truth.json": "7029e7e7928563a2e858855f7e10d05ba91499584482db401054a3061c4e846e",
+      "scenarios/eval06/report.json": "9b0a48103fed4630f2996e68973a9045863d2c48da9d6c71a38f09525de623dd",
+      "scenarios/eval06/sensors/frame-0150.npz": "496c07c4bebb25729cdca1e72ab45e3e77be9b63a36cb4b061f68381b712b463",
+      "scenarios/eval06/sensors/frame-0300.npz": "a2223897e1914eda004eb621ce12079d20d476db9d3cd12160a3c289cb15c98b",
+      "scenarios/eval06/sensors/frame-0450.npz": "02178ff6225ae2f2695b9e92141ce96dff6bc4b19fa097fb6f8abd3de86a725f",
+      "scenarios/eval06/video.webm": "0517bc98ea2b7277f7abc6126a4254a582f8bbdcb8a3c395ab85f346b3a25055"
+    },
+    "eval07": {
+      "scenarios/eval07/ground-truth.json": "2bea6f8256d6c6ae3a14773c38294be8db4bd292d231fb8b4805491fc5df1399",
+      "scenarios/eval07/report.json": "c9c8683a3375bd3a488ba025bebc3b6722734099f31e0b2b3bb98fe3f535077b",
+      "scenarios/eval07/sensors/frame-0150.npz": "e696ebc58aa188648aac75cacd07a2d8bab8c3426ebc783697e76f36710694ab",
+      "scenarios/eval07/sensors/frame-0300.npz": "cc0571800ebbaed0f6da7165519f8db248882d0358e328fa148b5be5745eee45",
+      "scenarios/eval07/sensors/frame-0450.npz": "ec24c8b4a46701676d17a3f8abfa1bb04f1338e6b97d87dfdcfe1f0444c6151c",
+      "scenarios/eval07/video.webm": "48ba23bb1ccbd880e2c1313df019785732312aa5bda1f49dd6c7221e8e2a93bb"
+    },
+    "eval08": {
+      "scenarios/eval08/ground-truth.json": "e3900a7b3f02b50d2b746c7dd0470adca1ff67b6ad5ed291ecb88de165560d1d",
+      "scenarios/eval08/report.json": "866a45b9c46bb5b984b9710f74e3b4a2e71b88eaf1e67d97fe9f034f8988dda2",
+      "scenarios/eval08/sensors/frame-0150.npz": "8b91eb5694ea5c0e54c94aa6f41b033cd3db5c4744bb9b2a390ce8f0db51c6ea",
+      "scenarios/eval08/sensors/frame-0300.npz": "db3d1fb54181d0a090ad5aa06756ae4d3b0664fb17ff428c679cba374b4d2e67",
+      "scenarios/eval08/sensors/frame-0450.npz": "fe424e96a38e73f6ab83b0aa4324f52c767266e7f024b7a663e2bf988654eda2",
+      "scenarios/eval08/video.webm": "07f6801926e8d76268b6133fa954751983e8e4d78689269623651ffb1903b730"
+    },
+    "eval09": {
+      "scenarios/eval09/ground-truth.json": "0ff5604d4c0956de22f24e6301c9f1a23bc8049880bfc08d5aefd1964b206d9a",
+      "scenarios/eval09/report.json": "ada28dc2f0178f0f2f57201565305f18010126631d8647e3bfda51b30652a8b5",
+      "scenarios/eval09/sensors/frame-0150.npz": "f65ce8e2f91b73112e3ad5e8d2a5e8d6f4670f66ea7fcaba1f95c2bb412f731b",
+      "scenarios/eval09/sensors/frame-0300.npz": "1fff5efc1bfc891a261c3e726d46f16f0037084f344e16582d9eb416d8ec8cbd",
+      "scenarios/eval09/sensors/frame-0450.npz": "050ec97eecc8f283abdd4016ddae33e3808c38fdec61f27408973a0f45da1a86",
+      "scenarios/eval09/video.webm": "e7b4b1ea21e15e2b64bf4431863520cb57a95e4511f8e320f7398a42886ba77f"
+    },
+    "eval10": {
+      "scenarios/eval10/ground-truth.json": "88733b7861a42a7eb183e6f9cee96f03f6c5461b33810c63c21504a7704bb3dc",
+      "scenarios/eval10/report.json": "d494ed2a13958607f27b47d4d0b25136f44aaed10e8fbb25ffed7bc76cd8e352",
+      "scenarios/eval10/sensors/frame-0150.npz": "b1c1c9d3f1a614b6371f331ab24f5c8da1dbe71b1f566c924b9917cbf72d97e2",
+      "scenarios/eval10/sensors/frame-0300.npz": "033ed1f8ae8bdec35935fac9e9be12a3d7c5a2ca498a2eff102f62a6fc2a8718",
+      "scenarios/eval10/sensors/frame-0450.npz": "87d01326b7de76225aded299b0d792e9d2301713fdabba318d3d36d17427a98f",
+      "scenarios/eval10/video.webm": "84f07c311eb0349c636a8d354d8ad3132236e06320b8038acd7a97396ebc58f2"
+    },
+    "eval11": {
+      "scenarios/eval11/ground-truth.json": "0453e5f2b56881586111e8392020844dc4238087e422a98c0f4e2ae5ba8929d1",
+      "scenarios/eval11/report.json": "556c0f75c48d1cf36004ced720b92f8184df77e0bc7ed504ea78b697ede27361",
+      "scenarios/eval11/sensors/frame-0150.npz": "f8a8e208d6bf79e16004b1460c695eccbed42a637d883f8a3cbef6d90898b5b9",
+      "scenarios/eval11/sensors/frame-0300.npz": "4a718a4acd7a8f429c8f08e13ed6f4263958586b9829a95c5109f1e7d593da42",
+      "scenarios/eval11/sensors/frame-0450.npz": "455e464326c060425e55a7ff6630618b7599386a1cd26de96a1029b4bfa41fa0",
+      "scenarios/eval11/video.webm": "4d0af515deeca66dc193fee4aa572be6c9084203696f74f2c24ca805d412a89a"
+    },
+    "eval12": {
+      "scenarios/eval12/ground-truth.json": "9705dc5690a872a5c66cbc8893ef35a056999cb1c20154c416dd0e38239f1522",
+      "scenarios/eval12/report.json": "8dce930d06645604d56db5ac6af9440b6f13c94be3947b4fdc8ed966d489ce37",
+      "scenarios/eval12/sensors/frame-0150.npz": "cf5743ec67c298fa4fbf77299557a5cff708318ec58edf776a0f10284f58c889",
+      "scenarios/eval12/sensors/frame-0300.npz": "22cb242a49a84a28fa215d7adc9c9418767d91250ceaa434ed21bee961348898",
+      "scenarios/eval12/sensors/frame-0450.npz": "938a1b27d3a45e44c7b96a36d7715db75a9e99f5dcdcd5ee4bc56b3bd346e228",
+      "scenarios/eval12/video.webm": "eff0a17adb2cd8647889e62ec4311b6b1ba5e18cea5249f4a8ccbfbedce42a95"
+    },
+    "eval13": {
+      "scenarios/eval13/ground-truth.json": "1ab957f93465aed97832a3f836e6b6f18d981a3b81d0b2ea55c7b01e3e68a17a",
+      "scenarios/eval13/report.json": "268445d3da90b1ad6e6748c201878c96165b71981056853d7ced0f551e5fc922",
+      "scenarios/eval13/sensors/frame-0150.npz": "c0b52ad9341af79a93c3a3836b5699c38008a09e8861935a9d16d3bbcc252fa1",
+      "scenarios/eval13/sensors/frame-0300.npz": "19581615402fd52dcb7f7fc91d9d165fbf7c6712c958ce97cafc1e9a02809289",
+      "scenarios/eval13/sensors/frame-0450.npz": "3a8959cc62721d38bcac49d11427d1c1c9e1e8c62846fb35e78db2bf0dae4a45",
+      "scenarios/eval13/video.webm": "d7de527c48af3b2255e7980b1892dc29ae54de499d992fc1793310f14956b792"
+    },
+    "eval14": {
+      "scenarios/eval14/ground-truth.json": "7cba6ef542279ae2fea96c2063d773085f5f6e0f22359e0eb932b364569afbff",
+      "scenarios/eval14/report.json": "21b52c9940a20123df73b27ec45cc0a3b9aa311a0c7ca146b8f159a9a01f902d",
+      "scenarios/eval14/sensors/frame-0150.npz": "8683da9067cc1013a77e4cb08a5bdda3e198aabdfd28ec710f52645eed2acdf1",
+      "scenarios/eval14/sensors/frame-0300.npz": "decb2c34725453e38d45c08ce4eec2d2e1fe90e92ac4cc782c61b672895eaf9f",
+      "scenarios/eval14/sensors/frame-0450.npz": "9e7f8b9d886f817c33d9e02937e6e7d57d67d21ab898420c54bb64b64aceb4b6",
+      "scenarios/eval14/video.webm": "7ad8a00fc562f7c417382f161141bf7053f789c45fde26599edbb8ddac68c12d"
+    },
+    "eval15": {
+      "scenarios/eval15/ground-truth.json": "355898de84e508d80d7278fa76de2736904d5e8f637164ec6d9ce3f54e41d08c",
+      "scenarios/eval15/report.json": "b82719f41611ab9a34f109477a1fc156c3159671066313c57586fc1538f4a42c",
+      "scenarios/eval15/sensors/frame-0150.npz": "fc3de64db622985673cbf896a5fb7dddce12c95b49d655a959040f458c5019e9",
+      "scenarios/eval15/sensors/frame-0300.npz": "83cff0a49a7d7624624a144c84ee90225659e9adf04ae1264f1d76f1845c7f05",
+      "scenarios/eval15/sensors/frame-0450.npz": "a40196fae41b6c1178264c2429fdc781f9b852aeb4ed589ea1326ed7094b6213",
+      "scenarios/eval15/video.webm": "b9a00afdcb7ec36e10da3adb3272f6049b7cdc6e9996b72f12f21f6b5048f2da"
+    },
+    "eval16": {
+      "scenarios/eval16/ground-truth.json": "dda4b5171de416552eb111d5db0dc7a8e1faee0c49f38136db0796840ade5c60",
+      "scenarios/eval16/report.json": "3ae2895cdd30a577df3662e355a44c7c0be2887e85c5a3c35ca9f93b12752ff9",
+      "scenarios/eval16/sensors/frame-0150.npz": "95000226f16159beeea53c74fdcac4b87b02c648e90d6af5e3f41bb6205ad963",
+      "scenarios/eval16/sensors/frame-0300.npz": "dadc72e2bdd4d3485a5d3774b93ddbee1efd24ab60f98fcbd20075bffa3588b1",
+      "scenarios/eval16/sensors/frame-0450.npz": "634256c8a67f4b96cac9deb4657ff2846af08c306b0defbc39c98a114aabdff2",
+      "scenarios/eval16/video.webm": "676f8046de43b66e01d43b41cc0bbb3e4f3648b74d4d63dbeb9a19e5583e6943"
+    },
+    "eval17": {
+      "scenarios/eval17/ground-truth.json": "c2bcf1d1c09c99447628dc9463f0698d48414a7c4353adcef9f806fe5d5823f9",
+      "scenarios/eval17/report.json": "8d766950e85431f7a90d583f5d59d321c9c23c6c849118237de1170e5ffb6c16",
+      "scenarios/eval17/sensors/frame-0150.npz": "e2efc513e4f768d775730505c9becfa26c1d0ab97ee12665833fa7bad02873a4",
+      "scenarios/eval17/sensors/frame-0300.npz": "5d81e658a5795b8a113a4b42e7de6ee4056f6ec9f08cabc6c2c84262a451a6c1",
+      "scenarios/eval17/sensors/frame-0450.npz": "e18ecf87e732fe90ae1b7e8da03efd40363117139099108377c0a31fd2fef13e",
+      "scenarios/eval17/video.webm": "e02cdb4daefe0b00a1bcda1d3624ea1988e47e86cb54fc9f5c84c7804ccc75a8"
+    },
+    "eval18": {
+      "scenarios/eval18/ground-truth.json": "541563bc3e3e14ed38cbd1efaf4f482d5f286416f9b62f22df84190a5f4216b8",
+      "scenarios/eval18/report.json": "7932f49ba14f08b7db92de0b13144cc0de67fa692ebcab201b9fdce8c7fb06fd",
+      "scenarios/eval18/sensors/frame-0150.npz": "f0a609cde398e99e32ed58faa3ecddb2f9100262f89ce040d2e6e04aed438d15",
+      "scenarios/eval18/sensors/frame-0300.npz": "fdad5dabcc6b9a636167f6aa8773b46f0d0af68c463be08f8a546e0cb48f76bd",
+      "scenarios/eval18/sensors/frame-0450.npz": "58add387fc4f591b7f925bf457557dc28fcf726e6fae135af07a6fa5457f5415",
+      "scenarios/eval18/video.webm": "af2a89859718b64982f00487dd253ac65f12e6ca288afd198a879846542e8f3c"
+    },
+    "eval19": {
+      "scenarios/eval19/ground-truth.json": "230b4deb30f96732148660eb5bda0f249ebc5b163ab14a54f30fea8102f3d3a3",
+      "scenarios/eval19/report.json": "286b21b76cf4cb68f0dcc18422f75638985a983fb25cf240efd10217db65ec37",
+      "scenarios/eval19/sensors/frame-0150.npz": "6d7e327b2e7209d871edd0f20f6a11305e528e370e9c4f0bccc627b199470e79",
+      "scenarios/eval19/sensors/frame-0300.npz": "a77090f224b3712c8cb219fa0b93f74b190841df12ba4d027c1b99af6827b7d4",
+      "scenarios/eval19/sensors/frame-0450.npz": "f3423090cd2ec255830702fe96f8a45578b7289552eb69c898eda9f7ea861d12",
+      "scenarios/eval19/video.webm": "131efd8b696d28689ac0b4a0109b233741b7415908b176825f7bb1439b1d755d"
+    },
+    "eval20": {
+      "scenarios/eval20/ground-truth.json": "6d6d2646fd7116c2c1d253bbc8f68d018f0ebb35ccb608860bece0dcd2b42344",
+      "scenarios/eval20/report.json": "742a0524b128e74b0a151f52e7d94086f60ffee347651858d2b19d9e9dff4a55",
+      "scenarios/eval20/sensors/frame-0150.npz": "2aa458ea865d05b7094f45a36f1a9176cbab83464ca97503c94f3a73bc6718ef",
+      "scenarios/eval20/sensors/frame-0300.npz": "01fddaec1b1572f6bdeff3d83fc9b75f530bb404239fea023b7e1396807591f7",
+      "scenarios/eval20/sensors/frame-0450.npz": "6b92d9c72d2c1d224bdd19262c8b977a20f47a2f72933849013d69df37e16a9b",
+      "scenarios/eval20/video.webm": "fb2608d2dcefd77d0f06d546ebcc10bb0919dd2ad6f03284eee0ce76fe4fddea"
+    }
+  }
+}
