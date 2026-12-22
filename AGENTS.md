@@ -55,7 +55,7 @@ Regras:
 - ADR aceita trava a decisão. Mudar exige ADR nova que substitua a anterior.
 - Toda spec marca, no cabeçalho, a classificação de divulgação: `Post` quando entrega algo visível, `Agrupa` quando vira post junto com a próxima e `Interno` quando não vira post.
 - Spec só fecha como `Entregue` com a documentação pública em dia:
-  - `README.md` em inglês e `README.pt-BR.md` em português, com a mesma estrutura, atualizados com o que a spec mudou.
+  - `README.md` em português, que é o que o GitHub abre, e `README.en.md` em inglês, com a mesma estrutura e o seletor de idioma no topo, atualizados com o que a spec mudou.
   - `docs/vitrine.md` atualizado.
   - Mídias novas salvas em `docs/midia/`, nunca soltas na raiz.
 - README e vitrine só afirmam o que existe no código. Número só entra se foi medido em teste, benchmark ou documento do repositório.
