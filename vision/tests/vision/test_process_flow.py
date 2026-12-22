@@ -11,11 +11,13 @@ from argos.platform.config import REPOSITORY_ROOT
 pytest.importorskip("rfdetr")
 
 from argos.cli.main import app
+from argos.vision.adapters import rfdetr_detector
 from argos.vision.adapters.sqlite_index import SqliteIndex
 from argos.vision.domain.features import Feature, NotObservedReason
 
 DATA = REPOSITORY_ROOT / "data"
 DEBUG_VIDEO = DATA / "carla-probe" / "session-20261221T222441Z" / "results" / "scenarios" / "val01" / "video.webm"
+RESIZED_INPUT_SIDE = 640
 INDEX_ID = "test-process-flow"
 CHOICES = [
     "track_close_delay_seconds=1.0",
@@ -67,6 +69,11 @@ def test_a_whole_video_goes_through_the_pipeline_into_the_index_with_no_ground_t
     [indexed] = SqliteIndex(cleaned_index).load()
     assert indexed.video.camera_id == "cam"
     assert indexed.passages
+    boxes = [tracked.box for entry in indexed.passages for tracked in entry.passage.boxes]
+    assert all(box.left >= 0 and box.top >= 0 for box in boxes)
+    assert all(box.left + box.width <= indexed.video.width for box in boxes)
+    assert all(box.top + box.height <= indexed.video.height for box in boxes)
+    assert max(box.left + box.width for box in boxes) > RESIZED_INPUT_SIDE
     for entry in indexed.passages:
         assert len(entry.passage.features) == len(Feature)
         assert all(feature.regions == () for feature in entry.passage.features)
@@ -79,3 +86,21 @@ def test_a_whole_video_goes_through_the_pipeline_into_the_index_with_no_ground_t
     assert set(report["seconds_by_stage"]) == {"read", "detect", "track", "crops", "observe"}
     assert report["peak_video_memory_bytes"] > 0
     assert "plate" not in json.dumps(report).lower()
+
+
+def test_a_video_that_does_not_exist_is_refused_before_any_model_is_loaded(
+    tmp_path: Path, cleaned_index: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def load_nothing(*_: object, **__: object) -> None:
+        raise AssertionError("a model was loaded for a video that is not there")
+
+    monkeypatch.setenv("ARGOS_DATA_DIR", str(DATA))
+    monkeypatch.setattr(rfdetr_detector.RfdetrDetector, "load", load_nothing)
+    arguments = ["process", str(tmp_path / "missing.webm"), "--camera", "cam", "--detector", "nano"]
+    arguments += ["--tracker", "ocsort", "--precision", "fp16", "--index-id", INDEX_ID]
+    arguments += [item for choice in CHOICES for item in ("--set", choice)]
+
+    result = runner.invoke(app, arguments)
+
+    assert result.exit_code == 1
+    assert not cleaned_index.exists()

@@ -83,7 +83,9 @@ class SiglipObserver:
         return ModelVersion(SIGLIP2_BASE_256.name, SIGLIP2_BASE_256.version, weights, self._precision)
 
     def observe(self, crops: Sequence[Frame]) -> CropReadings:
-        inputs = self._processor(images=list(crops), return_tensors="pt").to(self._device)
+        inputs = self._processor(images=list(crops), input_data_format="channels_last", return_tensors="pt").to(
+            self._device
+        )
         with torch.inference_mode():
             pixels = inputs["pixel_values"].to(PRECISIONS[self._precision])
             features = self._model.get_image_features(pixel_values=pixels).pooler_output.float()

@@ -35,6 +35,7 @@ class ProcessorMixin:
         padding: str = "longest",
         max_length: int | None = None,
         truncation: bool = False,
+        input_data_format: str | None = None,
         return_tensors: str,
     ) -> BatchFeature: ...
 
