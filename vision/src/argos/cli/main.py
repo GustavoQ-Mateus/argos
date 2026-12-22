@@ -8,6 +8,7 @@ from argos.cli import (
     model_commands,
     process_command,
     scenario_commands,
+    search_command,
     tool_commands,
 )
 from argos.cli.context import settings_of
@@ -25,6 +26,7 @@ app.add_typer(tool_commands.app, name="tools")
 app.add_typer(model_commands.app, name="models")
 app.add_typer(scenario_commands.app, name="scenarios")
 app.command("process")(process_command.process)
+app.command("search")(search_command.find)
 
 
 @app.callback()
