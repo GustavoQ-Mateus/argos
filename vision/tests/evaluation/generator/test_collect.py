@@ -7,6 +7,7 @@ import pytest
 from argos.cli import scenario_registry
 from argos.cli.scenario_registry import register_scenarios
 from argos.platform.manifest.model import Manifest
+from argos.platform.manifest.service import NewEntry, add_file, verify_manifest
 from argos.platform.manifest.store import read_manifest, write_manifest
 
 
@@ -155,3 +156,39 @@ def test_a_complete_copy_that_was_not_fully_registered_is_registered_on_the_next
     register_scenarios(data, manifest, [])
 
     assert registered_paths(manifest) == EVERY_FILE
+
+
+@pytest.mark.parametrize("passed", [True, False])
+def test_a_new_attempt_interrupted_before_the_manifest_changed_fixes_the_manifest_on_the_next_fetch(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, passed: bool
+) -> None:
+    manifest, data = empty_manifest(tmp_path), tmp_path / "data"
+    write_attempt(data, SESSION_NAME, "val01", 1001)
+    register_scenarios(data, manifest, [])
+    write_attempt(data, "session-20260102T000000Z", "val01", 2001, passed=passed)
+
+    def interrupted(*arguments: object) -> None:
+        raise KeyboardInterrupt
+
+    with monkeypatch.context() as patched:
+        patched.setattr(scenario_registry, "forget_folder", interrupted)
+        with pytest.raises(KeyboardInterrupt):
+            register_scenarios(data, manifest, [])
+
+    register_scenarios(data, manifest, [])
+
+    assert registered_paths(manifest) == (EVERY_FILE if passed else [])
+    assert verify_manifest(read_manifest(manifest), data) == []
+    assert {entry.seed for entry in read_manifest(manifest).files} == ({2001} if passed else set())
+
+
+def test_a_rejected_scenario_registered_by_hand_keeps_its_entries_on_the_next_fetch(tmp_path: Path) -> None:
+    manifest, data = empty_manifest(tmp_path), tmp_path / "data"
+    write_attempt(data, SESSION_NAME, "val01", 1001, passed=False)
+    register_scenarios(data, manifest, [])
+    for name in EVERY_FILE:
+        add_file(manifest, data, data / name, NewEntry("made by hand", "CC-BY"))
+    before = manifest.read_bytes()
+
+    assert register_scenarios(data, manifest, []) == []
+    assert manifest.read_bytes() == before

@@ -61,7 +61,7 @@ def collect_scenarios(
     sessions: Path,
     scenarios: Path,
     problem_keys: Collection[str],
-    is_registered: Callable[[Sequence[Path]], bool],
+    manifest_is_current: Callable[[Path, Sequence[Path], bool], bool],
 ) -> list[CollectedScenario]:
     collected: list[CollectedScenario] = []
     for scenario, source in sorted(latest_attempts(sessions, damaged_scenarios(problem_keys)).items()):
@@ -69,7 +69,7 @@ def collect_scenarios(
         report = json.loads((source / REPORT_NAME).read_text(encoding="utf-8"))
         passed = report["passed"] is True
         files = copied_files(source, destination)
-        if files is not None and (not passed or is_registered(files)):
+        if files is not None and manifest_is_current(destination, files, passed):
             continue
         replace_folder(source, destination)
         collected.append(CollectedScenario(scenario, report["seed"], Usage(report["usage"]), passed, destination))
