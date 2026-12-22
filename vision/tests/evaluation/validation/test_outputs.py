@@ -15,6 +15,7 @@ VISION = Path(__file__).resolve().parents[3]
 COMMIT = "c" * 40
 VEHICLES = 28
 WITH_CARGO = 0
+PASS_LABEL = "refit on the chosen detector"
 
 
 @pytest.fixture(scope="module")
@@ -27,7 +28,7 @@ def written(outcome: Outcome, tmp_path: Path) -> tuple[Path, Path]:
     folder.mkdir()
     shutil.copy(VISION / PROVISIONAL_FILE, folder / PROVISIONAL_FILE)
     results = folder / "validation-results"
-    write_outputs(outcome, PLAN, folder, results, COMMIT, VEHICLES, WITH_CARGO)
+    write_outputs(outcome, PLAN, folder, results, COMMIT, VEHICLES, WITH_CARGO, PASS_LABEL)
     return folder / LIMITS_FILE, results / SUMMARY_FILE
 
 
@@ -62,3 +63,24 @@ def test_the_summary_carries_aggregates_and_nothing_per_frame_or_per_plate(outco
     assert len(summary["crops"]) == 48
     assert "plate" not in text.lower()
     assert len(text) < 200_000
+
+
+def test_the_summary_has_the_groups_the_truth_counts_and_the_pass(outcome: Outcome, tmp_path: Path) -> None:
+    _, summary_path = written(outcome, tmp_path)
+
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+
+    assert summary["pass"] == PASS_LABEL
+    assert set(summary["by_group"]["color"]) >= {"all", "day", "sunny", "car"}
+    assert (
+        summary["by_group"]["cargo"]["all"]["count"] == summary["by_group_without_confidence"]["cargo"]["all"]["count"]
+    )
+    assert "silver" in summary["by_truth"]["color"]
+
+
+def test_the_origin_of_every_limit_names_the_pass(outcome: Outcome, tmp_path: Path) -> None:
+    limits_path, _ = written(outcome, tmp_path)
+
+    limits = json.loads(limits_path.read_text(encoding="utf-8"))["limits"]
+
+    assert all(PASS_LABEL in entry["origin"] for entry in limits.values())

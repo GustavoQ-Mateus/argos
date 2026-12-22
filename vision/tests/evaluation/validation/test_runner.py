@@ -11,6 +11,7 @@ from argos.evaluation.domain.validation.scenario_truth import (
     ScenarioTruth,
     VehicleTruth,
 )
+from argos.evaluation.domain.validation.selection import DetectorResult
 from argos.evaluation.validation.plan import load_plan
 from argos.evaluation.validation.runner import FINAL_REPEATS, Ports, Probes, run_validation
 from argos.vision.domain.detection import Detection, TrackedDetection
@@ -185,3 +186,20 @@ def test_a_video_that_does_not_match_the_ground_truth_is_refused(tmp_path: Path)
         run_validation([short], {"val01": "a" * 64}, PLAN, ports_of(Clock(), []), tmp_path)
 
     assert caught.value.code == "frame_count"
+
+
+def test_a_fixed_detector_skips_the_choice_of_the_detector_and_keeps_the_rest_of_the_chain(tmp_path: Path) -> None:
+    fixed = DetectorResult("small", "fp32", 0.95, 0.83, 61.0, 1.8)
+    recorded: list[str] = []
+    detectors: list[str] = []
+
+    outcome = run_validation(
+        TRUTHS, HASHES, PLAN, ports_of(Clock(), recorded, detectors=detectors), tmp_path, fixed_detector=fixed
+    )
+
+    assert outcome.detector == fixed
+    assert outcome.detector_reverted_to_reference is False
+    assert "detector" not in recorded
+    assert {"tracker", "crops", "phrases", "confidence", "final"} <= set(recorded)
+    assert {entry.split("-")[0] for entry in detectors} == {"small"}
+    assert outcome.limits.min_track_frames in PLAN.minimum_frames

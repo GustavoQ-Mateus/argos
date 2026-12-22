@@ -1,8 +1,10 @@
 import json
+from collections.abc import Mapping
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
+from argos.evaluation.domain.validation.group_scores import GroupScore
 from argos.evaluation.validation.plan import ValidationPlan
 from argos.evaluation.validation.readings import BODY_STYLE, CARGO, COLOR, TYPE
 from argos.evaluation.validation.runner import Outcome
@@ -20,9 +22,11 @@ CONFIDENCE_FEATURES = {
 }
 
 
-def limits_document(outcome: Outcome, plan: ValidationPlan, provisional: Path, commit: str) -> dict[str, Any]:
+def limits_document(
+    outcome: Outcome, plan: ValidationPlan, provisional: Path, commit: str, pass_label: str
+) -> dict[str, Any]:
     base = json.loads(provisional.read_text(encoding="utf-8"))
-    source = f"validation set {plan.scenarios[0]} to {plan.scenarios[-1]}, code commit {commit[:12]}"
+    source = f"validation set {plan.scenarios[0]} to {plan.scenarios[-1]}, code commit {commit[:12]}, {pass_label}"
     return {
         "status": LIMITS_STATUS,
         "note": "Chosen on the validation scenarios only, with the rules of validation-plan.json.",
@@ -71,10 +75,11 @@ def _limits(outcome: Outcome, source: str) -> dict[str, Any]:
 
 
 def summary_document(
-    outcome: Outcome, plan: ValidationPlan, commit: str, vehicles: int, with_cargo: int
+    outcome: Outcome, plan: ValidationPlan, commit: str, vehicles: int, with_cargo: int, pass_label: str
 ) -> dict[str, Any]:
     return {
         "commit": commit,
+        "pass": pass_label,
         "sample": {"scenarios": len(plan.scenarios), "vehicles": vehicles, "vehicles_with_cargo": with_cargo},
         "detectors": [asdict(result) for result in outcome.detectors],
         "chosen_detector": asdict(outcome.detector),
@@ -102,6 +107,12 @@ def summary_document(
             "passages_in_selection": outcome.final.passages_in_selection,
         },
         "limits": asdict(outcome.limits),
+        "by_group": _groups(outcome.breakdown),
+        "by_group_without_confidence": _groups(outcome.breakdown_without_confidence),
+        "by_truth": {
+            feature: {truth: list(counts) for truth, counts in values.items()}
+            for feature, values in outcome.by_truth.items()
+        },
         "note": "Aggregates over the validation scenarios only. Small sample, a guide and not a guarantee.",
     }
 
@@ -114,10 +125,15 @@ def write_outputs(
     commit: str,
     vehicles: int,
     with_cargo: int,
+    pass_label: str,
 ) -> None:
-    limits = limits_document(outcome, plan, folder / PROVISIONAL_FILE, commit)
+    limits = limits_document(outcome, plan, folder / PROVISIONAL_FILE, commit, pass_label)
     _write(folder / LIMITS_FILE, limits)
-    _write(results_dir / SUMMARY_FILE, summary_document(outcome, plan, commit, vehicles, with_cargo))
+    _write(results_dir / SUMMARY_FILE, summary_document(outcome, plan, commit, vehicles, with_cargo, pass_label))
+
+
+def _groups(scores: Mapping[str, Mapping[str, GroupScore]]) -> dict[str, dict[str, Any]]:
+    return {feature: {group: asdict(score) for group, score in groups.items()} for feature, groups in scores.items()}
 
 
 def _write(path: Path, document: dict[str, Any]) -> None:

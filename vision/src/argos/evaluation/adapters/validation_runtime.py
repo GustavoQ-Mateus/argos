@@ -46,6 +46,7 @@ def build_ports(
     defaults: Mapping[str, Mapping[str, float]],
     experiments: ExperimentTracker,
     collectors: Collectors,
+    extra_parameters: Mapping[str, Parameter] | None = None,
 ) -> Ports:
     logger = structlog.get_logger()
 
@@ -63,7 +64,9 @@ def build_ports(
 
     def record(stage: str, parameters: Mapping[str, Parameter], metrics: Mapping[str, float]) -> None:
         logger.info("validation_step", stage=stage, **parameters, **metrics)
-        metadata = build_metadata(RUN_TYPE, RUN_SEED, {STAGE_PARAMETER: stage, **parameters}, collectors)
+        metadata = build_metadata(
+            RUN_TYPE, RUN_SEED, {STAGE_PARAMETER: stage, **(extra_parameters or {}), **parameters}, collectors
+        )
         with experiments.run(metadata) as run:
             run.log_metrics(metrics)
 

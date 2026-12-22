@@ -1,10 +1,10 @@
-import gc
 import itertools
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from argos.evaluation.domain.validation.characteristic_scores import confidence_curve
+from argos.evaluation.domain.validation.characteristic_scores import Reading, confidence_curve, thresholded
+from argos.evaluation.domain.validation.group_scores import GroupScore, scores_by_group, truth_counts
 from argos.evaluation.domain.validation.scenario_truth import ScenarioTruth, check_alignment
 from argos.evaluation.domain.validation.selection import (
     ConfidenceChoice,
@@ -104,6 +104,9 @@ class Outcome:
     confidence_curves: Mapping[str, tuple[ConfidencePoint, ...]]
     limits: Limits
     final: FinalMeasurement
+    breakdown: Mapping[str, Mapping[str, GroupScore]]
+    breakdown_without_confidence: Mapping[str, Mapping[str, GroupScore]]
+    by_truth: Mapping[str, Mapping[str, tuple[int, int]]]
 
 
 def run_validation(
@@ -112,9 +115,10 @@ def run_validation(
     plan: ValidationPlan,
     ports: Ports,
     cache_dir: Path,
+    fixed_detector: DetectorResult | None = None,
 ) -> Outcome:
     session = _Session(truths, video_hashes, plan, ports, cache_dir)
-    return session.run()
+    return session.run(fixed_detector)
 
 
 class _Session:
@@ -134,9 +138,14 @@ class _Session:
         self._recordings: dict[tuple[str, str], list[Recording]] = {}
         self._tracked: dict[tuple[str, str, str], list[TrackedFrames]] = {}
 
-    def run(self) -> Outcome:
-        detectors, references = self._detector_stage()
-        detector = choose_detector(detectors, self._plan.minimum_frames_per_second, self._plan.maximum_memory_gigabytes)
+    def run(self, fixed_detector: DetectorResult | None) -> Outcome:
+        if fixed_detector is None:
+            detectors, references = self._detector_stage()
+            detector = choose_detector(
+                detectors, self._plan.minimum_frames_per_second, self._plan.maximum_memory_gigabytes
+            )
+        else:
+            detectors, references, detector = [fixed_detector], {}, fixed_detector
         trackers, formations_by_tracker = self._tracker_stage(detector)
         tracker = choose_tracker(trackers)
         formations = formations_by_tracker[tracker.name]
@@ -151,12 +160,14 @@ class _Session:
         phrases = phrases_with(self._plan, choices)
         phrased = cache.using(raw.with_phrases(phrases))
         precisions, siglip_precision = self._siglip_precision_stage(limits, tracked, phrased, phrases, detector)
-        reverted = self._detector_characteristics(detector, tracker.name, limits, phrased, references)
+        reverted = fixed_detector is None and self._detector_characteristics(
+            detector, tracker.name, limits, phrased, references
+        )
         if reverted:
             detector = references[detector.size]
             tracked = self._tracked_of(detector.size, detector.precision, tracker.name)
         observer = self._observer_with(siglip_precision, phrases, phrased)
-        curves, confidence_choices = self._confidence_stage(limits, tracked, observer)
+        curves, confidence_choices, readings = self._confidence_stage(limits, tracked, observer)
         final_limits = self._final_limits(limits, confidence_choices)
         measurement = self._final_stage(
             detector, tracker.name, siglip_precision, phrases, final_limits, tracked, observer
@@ -179,6 +190,9 @@ class _Session:
             curves,
             final_limits,
             measurement,
+            self._breakdown(thresholded_by_feature(readings, final_limits)),
+            self._breakdown(readings),
+            {name: truth_counts(readings, name) for name in CONFIDENCE_FEATURES},
         )
 
     def _detector_stage(self) -> tuple[list[DetectorResult], dict[str, DetectorResult]]:
@@ -320,7 +334,7 @@ class _Session:
 
     def _confidence_stage(
         self, limits: Limits, tracked: list[TrackedFrames], observer: FeatureObserver
-    ) -> tuple[dict[str, tuple[ConfidencePoint, ...]], dict[str, ConfidenceChoice]]:
+    ) -> tuple[dict[str, tuple[ConfidencePoint, ...]], dict[str, ConfidenceChoice], list[Reading]]:
         observed = observe_scenarios(self._truths, tracked, self._frames_of, {0: limits}, observer)[0]
         readings = readings_by_scenario(self._truths, observed)
         curves: dict[str, tuple[ConfidencePoint, ...]] = {}
@@ -343,7 +357,7 @@ class _Session:
                         "not_observed_rate": point.not_observed_rate,
                     },
                 )
-        return curves, choices
+        return curves, choices, readings
 
     def _final_stage(
         self,
@@ -425,6 +439,9 @@ class _Session:
         peak = probes.peak_memory_bytes() or 0
         del observer
         return frames / seconds, peak / BYTES_PER_GIGABYTE
+
+    def _breakdown(self, readings: Sequence[Reading]) -> dict[str, dict[str, GroupScore]]:
+        return scores_by_group(readings, balanced=[CARGO])
 
     def _warm_up(self, detector: Detector) -> None:
         first = itertools.islice(self._frames_of(self._truths[0]), FRAME_BATCH_SIZE)
@@ -513,5 +530,14 @@ class _Session:
         return CachedObserver(self._ports.observer(siglip_precision).with_phrases(phrases))
 
 
-def release_memory() -> None:
-    gc.collect()
+def thresholded_by_feature(readings: Sequence[Reading], limits: Limits) -> list[Reading]:
+    thresholds = {
+        TYPE: limits.type_confidence,
+        BODY_STYLE: limits.body_style_confidence,
+        COLOR: limits.color_confidence,
+        CARGO: limits.cargo_confidence,
+    }
+    kept: list[Reading] = []
+    for name, value in thresholds.items():
+        kept += thresholded([reading for reading in readings if reading.feature == name], value)
+    return kept
