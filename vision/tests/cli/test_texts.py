@@ -1,3 +1,6 @@
+import json
+from importlib.resources import files
+
 import pytest
 
 from argos.cli.notice import LANGUAGES
@@ -26,3 +29,13 @@ def test_the_names_are_in_the_language_asked_for() -> None:
     assert value_name("pt-BR", Color.GRAY) == "cinza"
     assert value_name("en", True) == "with cargo"
     assert reason_name("pt-BR", NotObservedReason.NOT_SUPPORTED_YET) == "ainda não suportada"
+
+
+def keys_of(language: str) -> set[str]:
+    return set(json.loads(files("argos.cli.messages").joinpath(f"{language}.json").read_text(encoding="utf-8")))
+
+
+def test_both_translation_files_have_exactly_the_same_keys() -> None:
+    portuguese, english = (keys_of(language) for language in LANGUAGES)
+
+    assert portuguese == english

@@ -269,3 +269,19 @@ def test_the_json_of_the_search_is_what_the_player_reads(project: Path, encoder:
     assert selection.frame_size == (1920, 1080)
     assert [box.frame_index for box in selection.boxes] == [0, 1]
     assert [item.feature for item in selection.comparisons] == [Feature.BODY_STYLE, Feature.COLOR]
+
+
+def test_the_logs_of_a_search_never_carry_the_text_or_the_plate(project: Path, encoder: FakeEncoder) -> None:
+    write_index(project, "cam0")
+
+    finished = run(f"SUV cinza placa {PLATE}")
+    failed = run(f"SUV cinza placa {PLATE}", "--index", "missing")
+
+    events = [
+        json.loads(line)["event"] for line in (finished.stderr + failed.stderr).splitlines() if line.startswith("{")
+    ]
+    assert "search_finished" in events
+    assert "search_failed" in events
+    for output in (finished.stderr, failed.stderr):
+        assert PLATE not in output
+        assert "SUV cinza" not in output
