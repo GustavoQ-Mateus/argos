@@ -6,6 +6,7 @@ from argos.cli import (
     experiment_commands,
     manifest_commands,
     model_commands,
+    play_command,
     process_command,
     scenario_commands,
     search_command,
@@ -27,6 +28,7 @@ app.add_typer(model_commands.app, name="models")
 app.add_typer(scenario_commands.app, name="scenarios")
 app.command("process")(process_command.process)
 app.command("search")(search_command.find)
+app.command("play")(play_command.play)
 
 
 @app.callback()

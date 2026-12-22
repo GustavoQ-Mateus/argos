@@ -4,7 +4,7 @@ from argos.cli.notice import PRODUCT_NOTICE, message
 from argos.cli.player.contrast import contrast_ratio
 from argos.cli.player.overlay import MINIMUM_FONT_PIXELS_AT_FULL_HD, build_overlay, font_pixels
 from argos.cli.player.selection import PlayerComparison, Selection
-from argos.cli.player.style import BOX_INNER, BOX_OUTER, PANEL, TEXT
+from argos.cli.player.style import BOX_INNER, BOX_OUTER, OUTCOME_TEXT, PANEL, TEXT, hex_of
 from argos.matching.domain.comparison import Outcome
 from argos.vision import BoundingBox, Feature, NotObservedReason, TrackedBox
 
@@ -96,3 +96,13 @@ def test_the_two_strokes_of_the_box_stand_out_from_any_gray_background() -> None
 def test_the_contrast_of_black_on_white_is_the_maximum() -> None:
     assert contrast_ratio((0, 0, 0), (255, 255, 255)) == pytest.approx(21.0)
     assert contrast_ratio((10, 10, 10), (10, 10, 10)) == pytest.approx(1.0)
+
+
+def test_every_color_of_a_result_reads_on_the_panel_and_the_words_still_say_the_result() -> None:
+    for color in OUTCOME_TEXT.values():
+        assert contrast_ratio(color, PANEL) >= STRONG_CONTRAST
+    assert len(set(OUTCOME_TEXT.values())) == len(OUTCOME_TEXT)
+
+
+def test_a_color_is_given_as_the_text_tk_understands() -> None:
+    assert hex_of((255, 0, 16)) == "#ff0010"

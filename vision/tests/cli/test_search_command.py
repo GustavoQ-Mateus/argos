@@ -9,6 +9,7 @@ from typer.testing import CliRunner, Result
 from argos.cli import search_command
 from argos.cli.main import app
 from argos.cli.notice import LANGUAGES, PRODUCT_NOTICE, message
+from argos.cli.player.selection import load_selection
 from argos.contract.vision.v1 import vision_pb2
 from argos.vision import (
     BodyStyle,
@@ -254,3 +255,17 @@ def test_a_limit_below_one_is_refused(project: Path, encoder: FakeEncoder) -> No
     write_index(project, "cam0")
 
     assert run("SUV cinza", "--limit", "0").exit_code == 2
+
+
+def test_the_json_of_the_search_is_what_the_player_reads(project: Path, encoder: FakeEncoder) -> None:
+    write_index(project, "cam0")
+    target = project / "result.json"
+    run("SUV cinza", "--json", str(target))
+
+    selection = load_selection(target, 1)
+
+    assert selection.passage_id == "cam0-gray"
+    assert selection.video_path == "scenarios/cam0/video.webm"
+    assert selection.frame_size == (1920, 1080)
+    assert [box.frame_index for box in selection.boxes] == [0, 1]
+    assert [item.feature for item in selection.comparisons] == [Feature.BODY_STYLE, Feature.COLOR]
