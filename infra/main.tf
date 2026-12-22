@@ -76,6 +76,8 @@ resource "aws_s3_bucket_public_access_block" "session" {
   restrict_public_buckets = true
 }
 
+# Accepted risk N-05 of the threat model: encrypted with the S3 managed key, without the cost of a customer key.
+#trivy:ignore:AWS-0132
 resource "aws_s3_bucket_server_side_encryption_configuration" "session" {
   bucket = aws_s3_bucket.session.id
 
@@ -192,6 +194,8 @@ resource "aws_security_group" "machine" {
   description = "No inbound traffic. Outbound web access to download images and reach AWS."
   vpc_id      = data.aws_vpc.default.id
 
+  # Accepted risk N-04 of the threat model: outbound only, no inbound rule, on a machine that lives for one session.
+  #trivy:ignore:AWS-0104
   egress {
     description = "HTTPS"
     from_port   = 443
@@ -200,6 +204,8 @@ resource "aws_security_group" "machine" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 
+  # Accepted risk N-04 of the threat model: outbound only, no inbound rule, on a machine that lives for one session.
+  #trivy:ignore:AWS-0104
   egress {
     description = "HTTP for operating system packages"
     from_port   = 80
