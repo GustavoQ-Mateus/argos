@@ -16,7 +16,8 @@ from argos.cli.player.credits import (
     lay_out,
 )
 from argos.cli.player.frames import EndOfVideo, FrameQueue, QueuedFrame
-from argos.cli.player.layout import panel_position
+from argos.cli.player.geometry import to_window
+from argos.cli.player.layout import panel_origin
 from argos.cli.player.overlay import Overlay, build_overlay, font_pixels
 from argos.cli.player.schedule import MILLISECONDS, delay_milliseconds, is_late
 from argos.cli.player.selection import PlayerInputError, Selection
@@ -34,6 +35,7 @@ from argos.cli.player.style import (
     hex_of,
 )
 from argos.cli.texts import text
+from argos.vision import BoundingBox
 
 WINDOW_TITLE = "Argos"
 OVERLAY_TAG = "overlay"
@@ -91,7 +93,10 @@ class PlayerWindow:
         canvas.pack()
         photo = tkinter.PhotoImage(width=width, height=height)
         canvas.create_image(0, 0, image=photo, anchor=tkinter.NW)  # pyright: ignore[reportUnknownMemberType]
-        painter = make_painter(root, canvas, self._size)
+        passage_boxes = tuple(
+            to_window(tracked.box, self._selection.frame_size, self._size) for tracked in self._selection.boxes
+        )
+        painter = make_painter(root, canvas, self._size, passage_boxes)
         self._frames.start()
         self._wait_for_the_first_frames()
         self._started = time.perf_counter()
@@ -158,8 +163,11 @@ class Painter:
         notice_font: tkfont.Font,
         pixels: int,
         family: str,
+        passage_boxes: Sequence[BoundingBox] = (),
     ) -> None:
         self._family = family
+        self._passage_boxes = passage_boxes
+        self._panel_origin: tuple[int, int] | None = None
         self._fonts: dict[tuple[int, bool], tkfont.Font] = {}
         self._canvas = canvas
         self._size = size
@@ -227,7 +235,11 @@ class Painter:
             max(self._text_font.measure(line.text) for line in overlay.lines) + 2 * self._padding,
             len(overlay.lines) * line_height + 2 * self._padding,
         )
-        left, top = panel_position(box, panel, self._size, self._gap, self._size[1] - self._footer_height)
+        if self._panel_origin is None:
+            self._panel_origin = panel_origin(
+                self._passage_boxes, panel, self._size, self._gap, self._size[1] - self._footer_height
+            )
+        left, top = self._panel_origin
         self._canvas.create_rectangle(
             left, top, left + panel[0], top + panel[1], fill=hex_of(PANEL), outline="", tags=OVERLAY_TAG
         )
@@ -258,9 +270,11 @@ class Painter:
         )
 
 
-def make_painter(root: tkinter.Tk, canvas: tkinter.Canvas, size: tuple[int, int]) -> Painter:
+def make_painter(
+    root: tkinter.Tk, canvas: tkinter.Canvas, size: tuple[int, int], passage_boxes: Sequence[BoundingBox] = ()
+) -> Painter:
     family = tkfont.nametofont("TkDefaultFont").actual("family")
     pixels = font_pixels(size[1])
     text_font = tkfont.Font(root, family=family, size=-pixels, weight="bold")
     notice_font = tkfont.Font(root, family=family, size=-round(pixels * NOTICE_FONT_FRACTION), weight="bold")
-    return Painter(canvas, size, text_font, notice_font, pixels, family)
+    return Painter(canvas, size, text_font, notice_font, pixels, family, passage_boxes)
