@@ -3,7 +3,7 @@ from typing import Any
 import numpy as np
 import pytest
 
-from argos.evaluation.assessment.measures import ScenarioMeasurement, measure
+from argos.evaluation.assessment.measures import ScenarioMeasurement, identities_of, measure
 from argos.evaluation.assessment.search_hits import MethodRanks
 from argos.evaluation.domain.validation.box import Box
 from argos.evaluation.domain.validation.scenario_truth import FrameTruth, ScenarioTruth, VehicleTruth
@@ -193,3 +193,9 @@ def test_the_vans_are_reported_apart_by_what_they_were_read_as() -> None:
     vans = measure([measured], 0.9, counts()).vans
 
     assert vans == {"truck": 1}
+
+
+def test_the_identity_of_each_passage_is_the_vehicle_of_the_ground_truth_it_follows() -> None:
+    identities = identities_of(truth(), (perfect_target(), poor_other()))
+
+    assert identities == {"p-target": "target", "p-other": "other"}

@@ -108,6 +108,12 @@ def _matches_of(scenario: ScenarioMeasurement) -> tuple[PassageMatch, ...]:
     return match_passages(traces, [frame.counted for frame in scenario.truth.frames])
 
 
+def identities_of(truth: ScenarioTruth, passages: Sequence[IndexedPassage]) -> dict[str, str | None]:
+    traces = [_trace_of(entry.passage) for entry in passages]
+    matches = match_passages(traces, [frame.counted for frame in truth.frames])
+    return {match.passage_id: match.identity for match in matches}
+
+
 def _readings(scenario: ScenarioMeasurement, matches: Sequence[PassageMatch]) -> list[Reading]:
     observed = [_observed(entry) for entry in scenario.passages]
     found = readings_of(scenario.truth, matches, observed)
