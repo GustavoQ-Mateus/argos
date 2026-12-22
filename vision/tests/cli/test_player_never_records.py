@@ -84,7 +84,7 @@ def test_the_window_shows_the_frames_of_the_video_in_order_and_closes_at_the_end
     from argos.cli.player.window import PlayerWindow
 
     reader = FfmpegReader.from_programs(programs)
-    window = PlayerWindow(selection(), "en", SIZE, FrameQueue(reader.frames(video, SIZE)))
+    window = PlayerWindow(selection(), "en", SIZE, FrameQueue(reader.frames(video, SIZE)), credits_seconds=0.1)
 
     try:
         window.run()
@@ -95,3 +95,4 @@ def test_the_window_shows_the_frames_of_the_video_in_order_and_closes_at_the_end
     assert window.shown[0] == 0
     assert len(window.shown) >= 5
     assert window.shown[-1] == 9
+    assert window.credits is not None

@@ -56,5 +56,8 @@
   "search.no_candidates": "Nenhum candidato nos índices.",
   "player.identity": "{passage} | câmera {camera}",
   "player.confidence": "Confiança {percent}%",
-  "player.comparison": "{feature}: {outcome}{detail}"
+  "player.comparison": "{feature}: {outcome}{detail}",
+  "credits.heading": "Créditos",
+  "credits.carla.title": "CARLA",
+  "credits.carla.text": "Vídeos gerados com o simulador CARLA (carla.org). Os recursos do CARLA são distribuídos sob a licença CC-BY. Dosovitskiy et al., CARLA: An Open Urban Driving Simulator, CoRL 2017."
 }

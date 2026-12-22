@@ -3,12 +3,22 @@ import queue
 import sys
 import time
 import tkinter
+from collections.abc import Sequence
 from tkinter import font as tkfont
 
+from argos.cli.notice import PRODUCT_NOTICE
+from argos.cli.player.credits import (
+    CREDITS_SECONDS,
+    HEADING_KEY,
+    CreditBlock,
+    CreditLayout,
+    credit_blocks,
+    lay_out,
+)
 from argos.cli.player.frames import EndOfVideo, FrameQueue, QueuedFrame
 from argos.cli.player.layout import panel_position
 from argos.cli.player.overlay import Overlay, build_overlay, font_pixels
-from argos.cli.player.schedule import delay_milliseconds, is_late
+from argos.cli.player.schedule import MILLISECONDS, delay_milliseconds, is_late
 from argos.cli.player.selection import PlayerInputError, Selection
 from argos.cli.player.style import (
     BOX_INNER,
@@ -23,6 +33,7 @@ from argos.cli.player.style import (
     TEXT,
     hex_of,
 )
+from argos.cli.texts import text
 
 WINDOW_TITLE = "Argos"
 OVERLAY_TAG = "overlay"
@@ -40,13 +51,22 @@ def enable_dpi_awareness() -> None:
 
 
 class PlayerWindow:
-    def __init__(self, selection: Selection, language: str, size: tuple[int, int], frames: FrameQueue) -> None:
+    def __init__(
+        self,
+        selection: Selection,
+        language: str,
+        size: tuple[int, int],
+        frames: FrameQueue,
+        credits_seconds: float = CREDITS_SECONDS,
+    ) -> None:
         self._selection = selection
+        self._credits_seconds = credits_seconds
         self._language = language
         self._size = size
         self._frames = frames
         self._started = 0.0
         self.shown: list[int] = []
+        self.credits: CreditLayout | None = None
 
     def run(self) -> None:
         enable_dpi_awareness()
@@ -71,11 +91,7 @@ class PlayerWindow:
         canvas.pack()
         photo = tkinter.PhotoImage(width=width, height=height)
         canvas.create_image(0, 0, image=photo, anchor=tkinter.NW)  # pyright: ignore[reportUnknownMemberType]
-        family = tkfont.nametofont("TkDefaultFont").actual("family")
-        pixels = font_pixels(height)
-        text_font = tkfont.Font(root, family=family, size=-pixels, weight="bold")
-        notice_font = tkfont.Font(root, family=family, size=-round(pixels * NOTICE_FONT_FRACTION), weight="bold")
-        painter = Painter(canvas, self._size, text_font, notice_font, pixels)
+        painter = make_painter(root, canvas, self._size)
         self._frames.start()
         self._wait_for_the_first_frames()
         self._started = time.perf_counter()
@@ -92,7 +108,7 @@ class PlayerWindow:
             root.after(RETRY_MILLISECONDS, lambda: self._show(root, photo, painter))
             return
         if isinstance(item, EndOfVideo):
-            root.destroy()
+            self._end(root, painter)
             return
         root.tk.call(photo.name, "put", item.ppm, "-format", "ppm")
         painter.paint(build_overlay(self._selection, item.index, self._language, self._size))
@@ -101,6 +117,15 @@ class PlayerWindow:
         elapsed = time.perf_counter() - self._started
         delay = delay_milliseconds(item.index + 1, elapsed, self._selection.frames_per_second)
         root.after(delay, lambda: self._show(root, photo, painter))
+
+    def _end(self, root: tkinter.Tk, painter: "Painter") -> None:
+        if self._frames.error is not None:
+            root.destroy()
+            return
+        self.credits = painter.credits_layout(credit_blocks(self._language), text(self._language, HEADING_KEY))
+        painter.paint_credits(self.credits, text(self._language, PRODUCT_NOTICE))
+        root.update_idletasks()
+        root.after(round(self._credits_seconds * MILLISECONDS), root.destroy)
 
     def _next_frame(self) -> QueuedFrame | EndOfVideo | None:
         try:
@@ -132,7 +157,10 @@ class Painter:
         text_font: tkfont.Font,
         notice_font: tkfont.Font,
         pixels: int,
+        family: str,
     ) -> None:
+        self._family = family
+        self._fonts: dict[tuple[int, bool], tkfont.Font] = {}
         self._canvas = canvas
         self._size = size
         self._text_font = text_font
@@ -147,6 +175,37 @@ class Painter:
             self._paint_box(overlay)
             self._paint_panel(overlay)
         self._paint_notice(overlay.notice)
+
+    def credits_layout(self, blocks: Sequence[CreditBlock], heading: str) -> CreditLayout:
+        return lay_out(blocks, self._size, self._footer_height, self._measure, heading)
+
+    def paint_credits(self, layout: CreditLayout, notice: str) -> None:
+        width, height = self._size
+        self._canvas.delete(OVERLAY_TAG)
+        self._canvas.create_rectangle(0, 0, width, height, fill=hex_of(PANEL), outline="", tags=OVERLAY_TAG)
+        top = (height - self._footer_height - layout.height) / 2
+        for row, line in enumerate(layout.lines):
+            self._canvas.create_text(
+                layout.margin,
+                top + row * layout.line_height,
+                text=line.text,
+                anchor="nw",
+                fill=hex_of(TEXT),
+                font=self._font(layout.font_pixels, line.bold),
+                tags=OVERLAY_TAG,
+            )
+        self._paint_notice(notice)
+
+    def _measure(self, content: str, pixels: int, bold: bool) -> int:
+        return self._font(pixels, bold).measure(content)
+
+    def _font(self, pixels: int, bold: bool) -> tkfont.Font:
+        key = (pixels, bold)
+        if key not in self._fonts:
+            self._fonts[key] = tkfont.Font(
+                self._canvas, family=self._family, size=-pixels, weight="bold" if bold else "normal"
+            )
+        return self._fonts[key]
 
     def _paint_box(self, overlay: Overlay) -> None:
         box = overlay.box
@@ -197,3 +256,11 @@ class Painter:
             font=self._notice_font,
             tags=OVERLAY_TAG,
         )
+
+
+def make_painter(root: tkinter.Tk, canvas: tkinter.Canvas, size: tuple[int, int]) -> Painter:
+    family = tkfont.nametofont("TkDefaultFont").actual("family")
+    pixels = font_pixels(size[1])
+    text_font = tkfont.Font(root, family=family, size=-pixels, weight="bold")
+    notice_font = tkfont.Font(root, family=family, size=-round(pixels * NOTICE_FONT_FRACTION), weight="bold")
+    return Painter(canvas, size, text_font, notice_font, pixels, family)
