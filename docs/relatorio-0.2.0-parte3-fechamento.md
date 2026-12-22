@@ -77,19 +77,17 @@ A partir de `vision/`, com `uv sync --locked --group gpu` e a GPU livre.
 | `uv run python tools/check_licenses.py` | all dependency licenses are accepted |
 | `uv run pytest --cov` | 1993 passaram, 2 pulados, 0 falhas, cobertura 82%, 3 min 55 s |
 
-Sem exclusões, com os testes de GPU incluídos, e com `ARGOS_REAL_EVALUATION_TEST` sem definir, então `test_evaluate_real` fica pulado. Não listei o outro teste pulado.
+Sem exclusões, com os testes de GPU incluídos, e com `ARGOS_REAL_EVALUATION_TEST` sem definir. Os dois pulados, conferidos com `-rs` nos arquivos que têm `skip` (não repeti a suíte inteira para listar), são `tests/evaluation/assessment/test_evaluate_real.py`, pulado por falta de `ARGOS_REAL_EVALUATION_TEST=1`, e `tests/evaluation/test_validation_scenarios.py:272`, pulado porque esta máquina não permite criar links. Outros testes com `skip` condicional passaram nessa conferência: tela para abrir janela, leitura de vídeo e pastas de dados presentes.
 
 Antes, os seis arquivos de teste que usam a GPU passaram um por vez (`test_model_adapters` 12, `test_siglip_text` 8, `test_models_offline` 4, `test_siglip_scorer` 1, `test_live_against_recording` 1 e `test_process_flow` 2).
 
-`tests/cli/test_player_frames.py::test_the_window_can_wait_until_a_few_frames_are_ready_or_the_video_is_over` falhou uma vez em cinco rodadas de `tests/cli`, e passou em todas as outras, sozinho e na suíte inteira. Ele espera `has_buffered(3)` e logo confere `has_buffered(50)`, o que supõe que o fim do vídeo já esteja na fila, e isso pode não ter acontecido ainda. Não mexi nele, porque está fora do escopo. É teste instável e, pela regra do projeto, precisa de correção antes do PR.
+`tests/cli/test_player_frames.py::test_the_window_can_wait_until_a_few_frames_are_ready_or_the_video_is_over` falhou uma vez em cinco rodadas de `tests/cli`. Ele esperava `has_buffered(3)` num laço sem prazo (o `Event` nunca era acionado) e logo conferia `has_buffered(50)`, que só fica verdadeiro quando a thread de leitura termina. O defeito era só do teste, e o código do player não mudou. Corrigido num commit próprio: cada condição é esperada separadamente por até 5 s, com `wait_until`. Nenhum outro teste do arquivo tinha a mesma suposição (os outros esperam com prazo ou conferem uma fila já terminada). Prova: o arquivo rodou 50 vezes seguidas, um processo por vez, sem nenhuma falha, e `tests/cli` inteiro 5 vezes sem falha (175 passaram em três, 174 passaram e 1 foi pulado em duas, por causa de um teste de janela que depende de haver tela).
 
 ## O que não foi verificado
 - A medida do player com o gravador real do autor e o DPI no monitor dele. A máquina desta sessão tem tela de 2560x1600.
 - A conferência a olho do player foi minha, em capturas de poucos instantes. O autor revê o vídeo quadro a quadro (CA-18).
 - O encadeamento `process`, `search` e `play` foi rodado de verdade só no showcase01.
-- Quais foram os dois testes pulados da suíte.
 
 ## Para o autor decidir
 - O que publicar do showcase01: o procurado ficou em primeiro nos dois idiomas, com a carga no teto não observada, e a caixa mostrada no vídeo não inclui a mala.
 - Se o `README` ganha o resultado do showcase01 e quando entram o vídeo e o GIF.
-- Se o teste instável do player é corrigido nesta spec.
