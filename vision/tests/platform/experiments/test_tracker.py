@@ -7,7 +7,7 @@ import pytest
 from mlflow import MlflowClient
 from mlflow.exceptions import MlflowException
 
-from argos.platform.experiments.metadata import build_metadata
+from argos.platform.experiments.metadata import EvaluationFields, ModelFingerprint, build_metadata
 from argos.platform.experiments.tracker import ExperimentDeletedError, ExperimentTracker, tracking_uri
 
 from .support import COMMIT, MANIFEST_HASH, complete_collectors
@@ -170,3 +170,16 @@ def test_database_is_a_real_sqlite_file(tmp_path: Path) -> None:
     with closing(sqlite3.connect(tmp_path / "mlflow" / "mlflow.db")) as connection:
         [(count,)] = connection.execute("select count(*) from runs").fetchall()
     assert count == 1
+
+
+def test_an_evaluation_run_records_each_model_with_its_hash_and_the_contract_version(tmp_path: Path) -> None:
+    fields = EvaluationFields((ModelFingerprint("rf-detr", "medium", "b" * 64),), "argos.vision.v1")
+    evaluation = build_metadata("evaluation", 7, {"scenarios": 20}, complete_collectors(), fields)
+
+    with ExperimentTracker(tmp_path).run(evaluation):
+        pass
+
+    recorded = only_run(tmp_path)
+    assert recorded.data.tags["argos.run_type"] == "evaluation"
+    assert recorded.data.tags["argos.model.rf-detr"] == "medium@" + "b" * 64
+    assert recorded.data.tags["argos.contract_version"] == "argos.vision.v1"

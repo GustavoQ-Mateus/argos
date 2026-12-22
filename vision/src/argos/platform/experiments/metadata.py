@@ -4,7 +4,8 @@ from typing import Final
 
 from argos.platform.experiments.collectors import GIT_COMMIT_PATTERN, SHA256_PATTERN, Collectors
 
-RUN_TYPES: Final = ("smoke", "validation")
+EVALUATION_RUN_TYPE: Final = "evaluation"
+RUN_TYPES: Final = ("smoke", "validation", EVALUATION_RUN_TYPE)
 Parameter = str | int | float | bool
 
 
@@ -12,6 +13,19 @@ class MissingRequiredFieldsError(Exception):
     def __init__(self, fields: tuple[str, ...]) -> None:
         self.fields = fields
         super().__init__(f"missing or invalid required fields: {', '.join(fields)}")
+
+
+@dataclass(frozen=True, slots=True)
+class ModelFingerprint:
+    name: str
+    version: str
+    sha256: str
+
+
+@dataclass(frozen=True, slots=True)
+class EvaluationFields:
+    models: tuple[ModelFingerprint, ...]
+    contract_version: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -26,6 +40,7 @@ class RunMetadata:
     gpu_driver: str
     data_manifest_sha256: str
     parameters: Mapping[str, Parameter]
+    evaluation: EvaluationFields | None = None
 
     @property
     def publishable(self) -> bool:
@@ -41,6 +56,7 @@ def build_metadata(
     seed: int | None,
     parameters: Mapping[str, Parameter] | None,
     collectors: Collectors,
+    evaluation: EvaluationFields | None = None,
 ) -> RunMetadata:
     git_commit = collectors.git_commit()
     git_dirty = collectors.git_dirty()
@@ -61,6 +77,8 @@ def build_metadata(
         "gpu_driver": is_filled(gpu_driver),
         "data_manifest_sha256": manifest_sha256 is not None and SHA256_PATTERN.fullmatch(manifest_sha256) is not None,
     }
+    if run_type == EVALUATION_RUN_TYPE:
+        checks.update(evaluation_checks(evaluation))
     missing = tuple(field for field, filled in checks.items() if not filled)
     if missing:
         raise MissingRequiredFieldsError(missing)
@@ -75,4 +93,17 @@ def build_metadata(
         gpu_driver=str(gpu_driver),
         data_manifest_sha256=str(manifest_sha256),
         parameters=dict(parameters or {}),
+        evaluation=evaluation if run_type == EVALUATION_RUN_TYPE else None,
     )
+
+
+def evaluation_checks(evaluation: EvaluationFields | None) -> dict[str, bool]:
+    models = evaluation.models if evaluation is not None else ()
+    return {
+        "models": bool(models)
+        and all(
+            is_filled(model.name) and is_filled(model.version) and SHA256_PATTERN.fullmatch(model.sha256) is not None
+            for model in models
+        ),
+        "contract_version": evaluation is not None and is_filled(evaluation.contract_version),
+    }
