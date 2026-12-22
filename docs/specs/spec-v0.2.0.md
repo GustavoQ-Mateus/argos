@@ -238,7 +238,7 @@ O fluxo real: buscar "SUV cinza com caixa no teto" num cenário de avaliação, 
 4. Conferir quadro a quadro o vídeo antes de publicar.
 
 ## Changelog
-O restante é preenchido na entrega.
+Entrega preparada em 2026-12-22. O fechamento, com o resultado de cada critério, está no fim desta seção.
 
 ### 2026-12-21, decisão do autor depois da parte 1
 A parte 2 segue com a carga no teto, sem o plano B. O detalhe de cada teste está em `docs/relatorio-0.2.0-parte1-carla.md`.
@@ -286,3 +286,67 @@ Gasto estimado da parte 1: cerca de US$ 4,62. O valor real entra quando o consol
 - A característica não observada aparece na tela como "Não confirmada". O resultado da busca, o contrato e os JSONs não mudam.
 - As letras da coluna ficam menores que as do painel anterior. O autor aceita que elas sejam difíceis de ler no celular em pé. A fonte legível no celular, pedida na seção 5 e no CA-18, passa a ser conferida com o celular deitado.
 - A mudança é só de apresentação e não toca em busca, modelo, frase ou limite.
+
+### 2026-12-22, carga acima do teto nos vídeos
+- O autor viu que a mala do cenário de divulgação flutua um pouco acima do teto. O mesmo foi visto a olho em `val01` e `val07`. A entrada de 2026-12-21 dizia que a carga do cenário de divulgação estava correta, e esta entrada a corrige.
+- Causa: `vision/src/argos/evaluation/domain/roof.py` apoia a carga no topo da caixa que envolve o veículo, e não na lataria. A trava do gerador mede contra a mesma caixa, por isso aprovou os cenários. O mesmo gerador fez os 20 cenários de avaliação.
+- O recorte que o SigLIP 2 lê, em `vision/src/argos/vision/domain/crops.py`, segue a caixa do detector, que pode deixar a carga de fora. No cenário de divulgação, ela deixa.
+- O peso de cada causa no acerto da carga não foi medido. A avaliação não é repetida, e nada é ajustado nesta spec.
+- A correção entra na 0.3.0, antes de gerar o conjunto de treino, e está no roadmap: a carga é apoiada na lataria, com conferência pela imagem, e o recorte passa a incluir o espaço acima do teto.
+
+### 2026-12-22, fechamento
+O autor aprovou os dois vídeos, em português e em inglês, e pediu o encerramento da spec. Handoffs em `docs/handoff-0.2.0-parte1-carla.md` e `docs/handoff-0.2.0-parte2-produto.md`, e relatórios em `docs/relatorio-0.2.0-*.md`.
+
+**O que entrou**
+- `infra/` e `argos cloud`: máquina com GPU na AWS por sessão, com custo confirmado, encerramento automático e limpeza conferida.
+- Contexto `evaluation`: gerador de cenários do CARLA, 8 cenários de validação, 20 de avaliação e 1 de divulgação, escolha dos limites na validação e `argos evaluate`.
+- Contexto `vision`: leitura do vídeo pelo FFmpeg LGPL, RF-DETR Small, ByteTrack, passagens, recortes, SigLIP 2 e índice em SQLite.
+- Contexto `matching`: vocabulário em português e inglês, comparação por característica e `argos search`.
+- `argos play`: tela de monitoramento em `tkinter`, com alerta, foto, comparações, linha do tempo e créditos.
+- `docs/contratos/vision/v1/`, conferido pelo Buf no CI, ADRs 0013 e 0014, modelo de ameaças, runbook, READMEs, vitrine e referências.
+- `docs/midia/`: vídeo e GIF do player nos dois idiomas. O vídeo do repositório é a gravação de tela inteira, recomprimida a 30 quadros por segundo para ficar menor. O GIF é um trecho contínuo de 9 segundos.
+
+**Resultado no cenário de divulgação.** Com os mesmos modelos e limites da avaliação, o procurado ficou em primeiro entre 19 candidatos nos dois idiomas, com 0,49 de confiança. Carroceria e cor bateram, e a carga no teto saiu como não observada. O autor decidiu publicar assim.
+
+**Gasto na AWS, estimado pelos horários a US$ 1,00 por hora**
+
+| Sessões | Estimado |
+|---|---|
+| Parte 1, cinco sessões | US$ 4,62 |
+| Parte 2, sessão 6 | US$ 0,53 |
+| Parte 2, sessão de conferência | US$ 0,70 |
+| Parte 2, sessão curta | de US$ 0,80 a US$ 0,95 |
+| Parte 2, sessão 7 | US$ 1,96 |
+| Total | cerca de US$ 8,70, de um teto de US$ 15 |
+
+O valor real ainda não foi consultado no console de custos.
+
+**Verificação dos critérios**
+
+| Id | Resultado | Evidência |
+|---|---|---|
+| CA-01 | Passou | T-01 a T-06 respondidas em `docs/relatorio-0.2.0-parte1-carla.md`, com a decisão do autor de 2026-12-21 neste changelog |
+| CA-02 | Passou | `tests/cli/test_cloud_commands.py` e execução real registrada no relatório da parte 1 |
+| CA-03 | Passou | Duas sessões reais: `shutdown.json` com `idle` na primeira e `max_time` na segunda |
+| CA-04 | Passou | `tests/platform/cloud/test_fetch_and_down.py`. Na sessão 7, o `down` recusou de verdade até os dois últimos logs serem baixados |
+| CA-05 | Passou | `argos cloud leftovers` depois do `down` da sessão 7, a última, em 2026-12-21 às 23h26: só o bucket de estado, o papel, a política mínima e o orçamento |
+| CA-06 | Pendente do valor real | Estimado em cerca de US$ 8,70, abaixo do teto. Falta o autor consultar o console de custos |
+| CA-07 | Passou com ressalva | `tests/evaluation/generator/test_definitions.py` e `test_evaluation_set.py`, e conferência dos 28 cenários na sessão 7. Ressalva: a carga pode aparecer um pouco acima do teto |
+| CA-08 | Passou | `test_no_scenario_appears_in_more_than_one_group`. Conjunto fixado em `67082d8`, às 0h46 de 2026-12-22, antes da avaliação oficial, publicada em `5f6b0b2`, às 9h37 |
+| CA-09 | Passou | `tests/architecture/test_import_rules.py` e `tests/vision/test_without_ground_truth.py` |
+| CA-10 | Passou | `tests/platform/test_models.py`, com arquivo trocado no download e no disco |
+| CA-11 | Passou | `tests/matching/test_vocabulary.py`, com 26 pares de frases em português e inglês e casos de trecho não reconhecido |
+| CA-12 | Passou | `tests/matching/test_search_contract.py`, com placa e com dano |
+| CA-13 | **Falhou**, aceito por exceção | Cinco metas não atingidas: primeiro lugar em português, carroceria, cor, carga no teto e cor não observada. `vision/evaluation-results/evaluation-36d759294c14.json` |
+| CA-14 | **Falhou**, aceito por exceção | Contra a referência só pelo texto, empate em inglês, 16 a 16, e derrota em português, 15 a 16 |
+| CA-15 | Passou | Duas execuções com a mesma ordem de candidatos e as mesmas métricas de acerto |
+| CA-16 | Passou localmente | `tests/contract/test_search_result_json.py`, `tests/repository/test_generated_contract.py` e `buf lint`. A execução no CI sai com o PR |
+| CA-17 | Passou | `tests/evaluation/assessment/test_evaluate.py` e `tests/cli/test_search_command.py`, com placa de exemplo, porque a T-03 não permitiu placa própria |
+| CA-18 | Passou | Vídeos aprovados pelo autor em 2026-12-22, com a leitura no celular deitado, e `tests/cli/test_player_never_records.py` |
+| CA-19 | Passou, falta a revisão no PR | Os quatro avisos, os números com o tamanho da amostra e o caminho do resumo estão nos dois READMEs |
+| CA-20 | Local passou, PR pendente | No Windows, com o grupo `gpu`: `ruff format` e `ruff check` limpos, `pyright` sem erros, 2101 testes passando e 2 pulados conhecidos, com os de integração incluídos, 84% de cobertura, licenças aceitas, Buf e Terraform limpos. O `argos evaluate` não foi rodado de novo, pela regra da avaliação única. Faltam os checks do PR |
+| CA-21 | Passou com ressalva | `tests/evaluation/generator/test_acceptance.py`, amostras aprovadas pelo autor em 2026-12-21 e mesmos modelos e limites da avaliação. Ressalva: a tabela da seção 3 pede a carga apoiada no teto, e ela flutua um pouco |
+
+**Fluxo real.** "SUV cinza com caixa no teto" e "gray SUV with a box on the roof" foram buscadas pela linha de comando no `eval09`, o cenário de avaliação em que o procurado é cinza, sobre o índice gravado pela avaliação oficial, sem processar de novo. O procurado, `vehicle-04`, ficou em primeiro nos dois idiomas, com 0,85 de confiança e as três características confirmadas. O player foi conferido só no cenário de divulgação.
+
+**O que falta para a entrega.** O status passa a `Entregue` quando o PR estiver com todos os checks verdes. Antes do PR, faltam o `/code-review` da branch, o valor real do CA-06 e o aceite do autor para as ressalvas do CA-07 e do CA-21.
