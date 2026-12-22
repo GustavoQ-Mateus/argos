@@ -319,7 +319,7 @@ O autor aprovou os dois vídeos, em português e em inglês, e pediu o encerrame
 | Parte 2, sessão 7 | US$ 1,96 |
 | Total | cerca de US$ 8,70, de um teto de US$ 15 |
 
-O valor real ainda não foi consultado no console de custos.
+O valor real, informado pelo autor em 2026-12-22, foi de cerca de US$ 9.
 
 **Verificação dos critérios**
 
@@ -330,7 +330,7 @@ O valor real ainda não foi consultado no console de custos.
 | CA-03 | Passou | Duas sessões reais: `shutdown.json` com `idle` na primeira e `max_time` na segunda |
 | CA-04 | Passou | `tests/platform/cloud/test_fetch_and_down.py`. Na sessão 7, o `down` recusou de verdade até os dois últimos logs serem baixados |
 | CA-05 | Passou | `argos cloud leftovers` depois do `down` da sessão 7, a última, em 2026-12-21 às 23h26: só o bucket de estado, o papel, a política mínima e o orçamento |
-| CA-06 | Pendente do valor real | Estimado em cerca de US$ 8,70, abaixo do teto. Falta o autor consultar o console de custos |
+| CA-06 | Passou | Estimado em cerca de US$ 8,70 e real em cerca de US$ 9, informado pelo autor em 2026-12-22. Teto de US$ 15 |
 | CA-07 | Passou com ressalva | `tests/evaluation/generator/test_definitions.py` e `test_evaluation_set.py`, e conferência dos 28 cenários na sessão 7. Ressalva: a carga pode aparecer um pouco acima do teto |
 | CA-08 | Passou | `test_no_scenario_appears_in_more_than_one_group`. Conjunto fixado em `67082d8`, às 0h46 de 2026-12-22, antes da avaliação oficial, publicada em `5f6b0b2`, às 9h37 |
 | CA-09 | Passou | `tests/architecture/test_import_rules.py` e `tests/vision/test_without_ground_truth.py` |
@@ -342,11 +342,11 @@ O valor real ainda não foi consultado no console de custos.
 | CA-15 | Passou | Duas execuções com a mesma ordem de candidatos e as mesmas métricas de acerto |
 | CA-16 | Passou localmente | `tests/contract/test_search_result_json.py`, `tests/repository/test_generated_contract.py` e `buf lint`. A execução no CI sai com o PR |
 | CA-17 | Passou | `tests/evaluation/assessment/test_evaluate.py` e `tests/cli/test_search_command.py`, com placa de exemplo, porque a T-03 não permitiu placa própria |
-| CA-18 | Passou, com um registro pendente | Os dois vídeos aprovados pelo autor em 2026-12-22, e `tests/cli/test_player_never_records.py`. Falta o autor confirmar que a revisão foi quadro a quadro e a leitura no celular deitado |
+| CA-18 | Passou | Os dois vídeos revistos por completo e aprovados pelo autor em 2026-12-22, e `tests/cli/test_player_never_records.py` |
 | CA-19 | Passou, falta a revisão no PR | Os quatro avisos, os números com o tamanho da amostra e o caminho do resumo estão nos dois READMEs |
 | CA-20 | Local passou, PR pendente | No Windows, com o grupo `gpu`: `ruff format` e `ruff check` limpos, `pyright` sem erros, 2101 testes passando e 2 pulados conhecidos, com os de integração incluídos, 84% de cobertura, licenças aceitas, Buf e Terraform limpos. O `argos evaluate` não foi rodado de novo, pela regra da avaliação única. Faltam os checks do PR |
 | CA-21 | Passou com ressalva | `tests/evaluation/generator/test_acceptance.py`, amostras aprovadas pelo autor em 2026-12-21 e mesmos modelos e limites da avaliação. Ressalva: a tabela da seção 3 pede a carga apoiada no teto, e ela flutua um pouco |
 
 **Fluxo real.** "SUV cinza com caixa no teto" e "gray SUV with a box on the roof" foram buscadas pela linha de comando no `eval09`, o cenário de avaliação em que o procurado é cinza, sobre o índice gravado pela avaliação oficial, sem processar de novo. O procurado, `vehicle-04`, ficou em primeiro nos dois idiomas, com 0,85 de confiança e as três características confirmadas. O player foi conferido só no cenário de divulgação.
 
-**O que falta para a entrega.** O status passa a `Entregue` quando o PR estiver com todos os checks verdes. Antes do PR, faltam o `/code-review` da branch, o valor real do CA-06, a confirmação do CA-18 e o aceite do autor para as ressalvas do CA-07 e do CA-21.
+**O que falta para a entrega.** O status passa a `Entregue` quando o PR estiver com todos os checks verdes. O autor autorizou seguir para o PR em 2026-12-22, com as ressalvas do CA-07 e do CA-21 à vista. As metas não atingidas voltam a ser perseguidas nas próximas specs.
