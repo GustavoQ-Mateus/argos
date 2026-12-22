@@ -1,6 +1,7 @@
 import queue
 import threading
-from collections.abc import Iterator
+import time
+from collections.abc import Callable, Iterator
 
 import numpy as np
 import pytest
@@ -9,10 +10,20 @@ from argos.cli.player.frames import END, FrameQueue, QueuedFrame
 from argos.vision.domain.video import Frame
 
 WAIT = 5.0
+POLL = 0.005
 
 
 def frame(value: int) -> Frame:
     return np.full((2, 3, 3), value, dtype=np.uint8)
+
+
+def wait_until(condition: Callable[[], bool]) -> bool:
+    deadline = time.monotonic() + WAIT
+    while time.monotonic() < deadline:
+        if condition():
+            return True
+        time.sleep(POLL)
+    return condition()
 
 
 def next_frame(frames: FrameQueue) -> QueuedFrame:
@@ -87,9 +98,5 @@ def test_the_window_can_wait_until_a_few_frames_are_ready_or_the_video_is_over()
     frames = FrameQueue([frame(1), frame(2), frame(3)], depth=8)
     frames.start()
 
-    deadline = threading.Event()
-    while not frames.has_buffered(3) and not deadline.wait(0.01):
-        pass
-
-    assert frames.has_buffered(3)
-    assert frames.has_buffered(50)
+    assert wait_until(lambda: frames.has_buffered(3))
+    assert wait_until(lambda: frames.has_buffered(50))
