@@ -43,7 +43,8 @@ class OpenedSearch:
 @dataclass(frozen=True, slots=True)
 class Ports:
     pipeline: Pipeline
-    open_search: Callable[[Sequence[IndexedVideo]], OpenedSearch]
+    store: Callable[[Sequence[IndexedVideo]], None]
+    open_search: Callable[[], OpenedSearch]
     probes: Probes
 
 
@@ -80,8 +81,9 @@ def run_execution(
     results, frames_per_second, peak_gigabytes = _timed_flow(names, ports)
     videos = [result.indexed for result in results]
     ap50, tracking = _detection_and_tracking(names, ordered, ports.pipeline, settings.detection_threshold)
+    ports.store(videos)
     started = ports.probes.clock()
-    opened = ports.open_search(videos)
+    opened = ports.open_search()
     opening_seconds = ports.probes.clock() - started
     measurements, orders = _searches(ordered, opened, settings)
     timing = _timed_searches(measurements, opened, settings, ports.probes.clock)

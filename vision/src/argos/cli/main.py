@@ -3,6 +3,7 @@ import typer
 
 from argos.cli import (
     cloud_commands,
+    evaluate_command,
     experiment_commands,
     manifest_commands,
     model_commands,
@@ -31,6 +32,7 @@ app.command("process")(process_command.process)
 app.command("search")(search_command.find)
 app.command("play")(play_command.play)
 app.command("validate-models")(validate_command.validate_models)
+app.command("evaluate")(evaluate_command.evaluate)
 
 
 @app.callback()

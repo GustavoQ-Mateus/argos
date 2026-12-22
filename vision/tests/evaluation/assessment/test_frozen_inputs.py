@@ -3,6 +3,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from tests.evaluation.assessment.synthetic import limits_document
 
 from argos.evaluation.assessment.frozen_inputs import (
     FrozenInputsError,
@@ -14,34 +15,6 @@ from argos.vision import ModelVersion
 
 HASH = "a" * 64
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
-
-
-def limits_document(**changes: Any) -> dict[str, Any]:
-    document: dict[str, Any] = {
-        "status": "validated",
-        "models": {
-            "detector_size": "small",
-            "detector_precision": "fp32",
-            "tracker": "bytetrack",
-            "siglip_precision": "fp16",
-            "phrases": {"body_style": ["an SUV", "a sedan"], "color": ["a gray car"], "cargo": ["a box", "empty"]},
-        },
-        "detector": {"detection_threshold": {"value": 0.5, "origin": "plan"}},
-        "tracker": {"bytetrack": {"lost_track_buffer": {"value": 30, "origin": "default"}}},
-        "limits": {
-            "track_close_delay_seconds": {"value": 1.0, "origin": "x"},
-            "min_track_frames": {"value": 3, "origin": "x"},
-            "border_margin_pixels": {"value": 32, "origin": "x"},
-            "min_crop_width_pixels": {"value": 96, "origin": "x"},
-            "min_crop_interval_seconds": {"value": 0.5, "origin": "x"},
-            "type_confidence": {"value": 0.4, "origin": "x"},
-            "body_style_confidence": {"value": 0.5, "origin": "x"},
-            "color_confidence": {"value": 0.5, "origin": "x"},
-            "cargo_confidence": {"value": 0.6, "origin": "x"},
-        },
-    }
-    document.update(changes)
-    return document
 
 
 def write(tmp_path: Path, document: dict[str, Any]) -> Path:

@@ -42,9 +42,11 @@ class TargetRow:
         return self.measured >= self.target if self.at_least else self.measured <= self.target
 
 
-def target_rows(measures: Measures, performance: Performance | None) -> tuple[TargetRow, ...]:
-    if measures.scenarios != EVALUATION_SCENARIOS:
-        raise ValueError(f"the targets of the spec are for {EVALUATION_SCENARIOS} scenarios")
+def target_rows(
+    measures: Measures, performance: Performance | None, expected_scenarios: int = EVALUATION_SCENARIOS
+) -> tuple[TargetRow, ...]:
+    if measures.scenarios != expected_scenarios:
+        raise ValueError(f"the targets of the spec are for {expected_scenarios} scenarios")
     rows = [
         *_search_rows(measures),
         TargetRow("detection_ap50", AP50_MINIMUM, True, measures.detection_ap50),
