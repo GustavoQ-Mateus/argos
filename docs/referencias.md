@@ -19,7 +19,7 @@ Origem de cada tecnologia, técnica, algoritmo, modelo, dataset e mídia de terc
 | Go | `docs/adr/0002-linguagens.md`, ingestão | https://go.dev/doc/effective_go#concurrency | BSD-3-Clause | 2026-12-17 |
 | Licença MIT | `docs/adr/0003-licenca.md`, licença do projeto | https://opensource.org/license/mit | Só consulta | 2026-12-17 |
 | Definição de código aberto da OSI | `docs/adr/0003-licenca.md` | https://opensource.org/osd | Só consulta | 2026-12-17 |
-| CC-BY 4.0 | `docs/adr/0003-licenca.md`, mídia gerada no CARLA | https://creativecommons.org/licenses/by/4.0/ | Só consulta | 2026-12-17 |
+| CC-BY, licença dos recursos do CARLA | `docs/adr/0003-licenca.md`, mídia gerada no CARLA. O CARLA não declara a versão | https://github.com/carla-simulator/carla | Só consulta | 2026-12-22 |
 | `trackers` | `docs/adr/0004-detector-e-rastreador.md`, biblioteca de rastreamento | https://github.com/roboflow/trackers | Apache-2.0 | 2026-12-17 |
 | OC-SORT | `docs/adr/0004-detector-e-rastreador.md`, rastreador | https://arxiv.org/abs/2203.14360 e https://github.com/noahcao/OC_SORT | MIT no código dos autores | 2026-12-17 |
 | ByteTrack | `docs/adr/0004-detector-e-rastreador.md`, comparação | https://arxiv.org/abs/2110.06864 e https://github.com/FoundationVision/ByteTrack | MIT no código dos autores | 2026-12-17 |

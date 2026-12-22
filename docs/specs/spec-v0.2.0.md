@@ -3,7 +3,7 @@
 Status: Aprovada
 Classificação: Post, idealização
 Data: 2026-12-17
-Revisada em: 2026-12-18, pela ADR 0012, 2026-12-19, pelo papel de acesso à AWS e pela política mínima da máquina, 2026-12-20, pelas ADRs 0013 e 0014, e 2026-12-21, pelo cenário de divulgação e pelas decisões do plano da parte 2, todas sem código escrito na parte afetada. Também em 2026-12-21, com o gerador já escrito, pelo semáforo no cenário de divulgação, pelos tons de cinza e prata e pelo marrom no lugar do amarelo e pela gravação aceita do cenário de divulgação. Em 2026-12-22, pelos dois cenários noturnos mantidos e pela cópia da sessão 7 para o Drive
+Revisada em: 2026-12-18, pela ADR 0012, 2026-12-19, pelo papel de acesso à AWS e pela política mínima da máquina, 2026-12-20, pelas ADRs 0013 e 0014, e 2026-12-21, pelo cenário de divulgação e pelas decisões do plano da parte 2, todas sem código escrito na parte afetada. Também em 2026-12-21, com o gerador já escrito, pelo semáforo no cenário de divulgação, pelos tons de cinza e prata e pelo marrom no lugar do amarelo e pela gravação aceita do cenário de divulgação. Em 2026-12-22, pelos dois cenários noturnos mantidos e pela cópia da sessão 7 para o Drive, e pela licença do CARLA escrita como CC-BY, sem versão
 Branch: `feature/primeiro-veiculo`
 Depende de: spec 0.1.0 entregue e cota de GPU liberada na AWS
 
@@ -123,7 +123,7 @@ O Buf confere estilo e compatibilidade no CI, e o CI falha se os tipos gerados e
 
 **Avisos que entram no README nesta spec:**
 1. Medir em simulação não prova que o sistema funcionaria numa rua de verdade.
-2. Os vídeos são gerados no CARLA, com crédito e licença CC-BY 4.0.
+2. Os vídeos são gerados no CARLA, com crédito e licença CC-BY, como o CARLA declara, sem versão.
 3. O aviso de uso e de direitos do Unreal Engine, com o texto da seção 7(a) do contrato da Epic. Ele também aparece nos créditos do vídeo.
 4. A aceleração pela placa de vídeo usa software proprietário da NVIDIA, opcional e não redistribuído pelo projeto, com o link da licença, pela ADR 0013.
 
@@ -264,3 +264,6 @@ Gasto estimado da parte 1: cerca de US$ 4,62. O valor real entra quando o consol
 ### 2026-12-22, decisão do autor antes de fixar o conjunto de avaliação
 - Os noturnos `val04` e `eval20` ficam como estão. Eles saíram bem mais escuros que os outros noturnos, mas os dados ainda marcam o procurado como visível em 39 e 24 quadros. Esse é o caso difícil que a avaliação deve medir.
 - A sessão 7 inteira foi copiada para o Drive privado do autor antes da primeira medição. O conjunto de avaliação, de `eval01` a `eval20`, é fixado em commit logo depois.
+
+### 2026-12-22, decisão do autor sobre a licença do CARLA
+- O README e o LICENSE do CARLA dizem só "CC-BY", sem versão. A spec, a ADR 0003 e as referências diziam "CC-BY 4.0" sem fonte para a versão. Passa a valer "CC-BY", como a fonte declara, na spec, na ADR 0003, nas referências, na tela de créditos e no manifesto de dados.
