@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -9,6 +10,7 @@ from argos.cli import evaluate_command
 from argos.cli.main import app
 
 runner = CliRunner()
+TERMINAL_COLORS = re.compile(r"\x1b\[[0-9;]*m")
 
 
 def test_the_command_is_listed_with_the_other_tools() -> None:
@@ -19,7 +21,7 @@ def test_the_command_does_not_load_the_model_libraries_just_to_show_its_help() -
     result = runner.invoke(app, ["evaluate", "--help"])
 
     assert result.exit_code == 0
-    assert "--new-spec-version" in result.output
+    assert "--new-spec-version" in TERMINAL_COLORS.sub("", result.output)
 
 
 def test_provisional_limits_stop_the_command_before_anything_is_opened(tmp_path: Path) -> None:
