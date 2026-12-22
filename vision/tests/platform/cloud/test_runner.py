@@ -38,6 +38,12 @@ print("working in the first zone", flush=True)
 while True:
     time.sleep(0.1)
 """
+NOISY = """
+import sys, time
+print("working in the first zone", flush=True)
+print("a warning about the provider", file=sys.stderr, flush=True)
+time.sleep(60)
+"""
 
 
 def parent_command(tmp_path: Path, behaviour: str) -> tuple[list[str], Path, Path]:
@@ -69,6 +75,14 @@ def test_a_program_over_its_time_is_stopped_together_with_everything_it_started(
     assert "working in the first zone" in error.message
     assert beats.stat().st_size > 0
     assert not still_beating(beats)
+
+
+def test_a_program_over_its_time_reports_what_it_printed_even_when_it_also_wrote_errors() -> None:
+    with pytest.raises(CloudError) as error:
+        SubprocessRunner(stop_grace_seconds=2.0).run([sys.executable, "-c", NOISY], 3)
+
+    assert "working in the first zone" in error.value.message
+    assert "a warning about the provider" in error.value.message
 
 
 def test_a_program_over_its_time_is_asked_to_stop_before_being_killed(tmp_path: Path) -> None:

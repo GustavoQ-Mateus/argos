@@ -48,7 +48,7 @@ def stop(process: subprocess.Popen[str], tree: ProcessTree, grace_seconds: float
     output = output or wait_for(process, DRAIN_SECONDS)
     if output is None:
         return ""
-    return (output[1] or output[0]).strip()[-OUTPUT_TAIL_CHARACTERS:]
+    return "\n".join(tail for text in output if (tail := text.strip()[-OUTPUT_TAIL_CHARACTERS:]))
 
 
 class SubprocessRunner:
