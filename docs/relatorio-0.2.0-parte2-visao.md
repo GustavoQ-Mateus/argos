@@ -11,6 +11,7 @@ Escopo: detecção, rastreamento, passagens, características e índice. Não to
 | `83fb25c` | Índice SQLite, arquivo de limites e JSON de depuração |
 | `6f01cb1` | Adaptadores do RF-DETR, dos rastreadores e do SigLIP 2, com os stubs de tipos |
 | `b190afc` | Comando `argos process` |
+| `5782493` | Recusa vídeo inválido antes de carregar os modelos e confere as caixas no quadro original |
 
 ## O que foi feito
 - **Domínio** em `vision/domain`, sem biblioteca de modelo: `ports.py` (FrameSource, Detector, Tracker com `reset`, FeatureObserver, PassageIndex), `tracks.py` (rastros por identidade, fechados depois de um atraso), `crops.py` (até 5 recortes por passagem), `observation.py`, `process.py` (`process_video`, que devolve quadros, passagens e segundos por etapa) e `limits.py`.
@@ -34,17 +35,18 @@ Escopo: detecção, rastreamento, passagens, características e índice. Não to
 ## Verificação
 | Comando, a partir de `vision/` | Resultado |
 |---|---|
-| `uv run ruff format --check .` | 251 arquivos já formatados |
+| `uv run ruff format --check .` | todos os arquivos já formatados |
 | `uv run ruff check .` | sem avisos |
 | `uv run pyright` | 0 erros, 6 avisos, todos do `carla` |
-| `uv run pytest --cov` | 1460 passed, antes do último arquivo de teste de `Limits`. Cobertura dos arquivos novos: domínio 100%, exceto `limits.py`, que ficou em 79% e ganhou depois `test_limits.py` com 10 casos passando |
+| `uv run pytest --cov`, no estado final da branch | 1471 passed. Domínio da visão com 100% de cobertura de linha e de ramo nos arquivos novos, e adaptadores entre 88% e 100% (o resto é o caminho de erro de bibliotecas de modelo) |
 | `uv run python tools/check_licenses.py` | todas as licenças aceitas |
-| Ambiente sem o grupo `gpu`, como o CI, em um ambiente à parte | `pytest tests/vision tests/cli/test_process_command.py tests/architecture`: 159 passed, 4 skipped, e `pyright` com 0 erros |
+| Ambiente sem o grupo `gpu`, como o CI, em uma pasta à parte | `pytest tests/vision tests/cli tests/architecture`: 200 passed, 4 skipped (os módulos de adaptador, que pedem as bibliotecas de modelo), e `pyright` com 0 erros |
 
 Critérios desta parte:
 - **CA-09**: o contrato `no-evaluation` passa, e `test_without_ground_truth.py` roda o caso de uso num processo em que `argos.evaluation` não pode ser importado.
 - **CA-10**: `test_models_offline.py` carrega o RF-DETR Medium e o SigLIP 2 e detecta com `socket.connect`, `connect_ex`, `create_connection` e `getaddrinfo` bloqueados, e nenhuma tentativa de rede foi feita. Peso com hash trocado, inclusive um peso real com um byte mudado, é recusado antes de abrir (o construtor do modelo não é chamado).
-- **Fluxo completo**: `test_process_flow.py`, marcador `integration`, na RTX 4060, com o vídeo de depuração copiado para uma pasta sem gabarito. Passou, e confere o índice lido de volta e o JSON de depuração, com os cinco tempos e o pico de memória de vídeo maior que zero.
+- **Fluxo completo**: `test_process_flow.py`, marcador `integration`, na RTX 4060, com o vídeo de depuração copiado para uma pasta sem gabarito. Passou, e confere o índice lido de volta, as caixas em pixels do quadro original (todas dentro de 1920x1080 e alguma passando de 640, o que separa do caso de caixas na escala da entrada do modelo) e o JSON de depuração, com os cinco tempos e o pico de memória de vídeo maior que zero.
+- **Vídeo inexistente**: o comando recusa antes de carregar qualquer modelo (teste com o carregamento do detector proibido).
 
 Nenhum número de acerto ou de velocidade dos vídeos de depuração entra neste relatório, e nenhum limite foi escolhido neles.
 
