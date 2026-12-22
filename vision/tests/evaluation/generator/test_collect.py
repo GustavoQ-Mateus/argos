@@ -1,6 +1,10 @@
 import json
+import shutil
 from pathlib import Path
 
+import pytest
+
+from argos.cli import scenario_registry
 from argos.cli.scenario_registry import register_scenarios
 from argos.platform.manifest.model import Manifest
 from argos.platform.manifest.store import read_manifest, write_manifest
@@ -81,3 +85,73 @@ def test_a_scenario_with_a_damaged_download_or_without_report_is_left_out(tmp_pa
 
     assert collected == []
     assert not (data / "scenarios").exists()
+
+
+SESSION_NAME = "session-20260101T000000Z"
+EVERY_FILE = ["scenarios/val01/report.json", "scenarios/val01/sensors/frame-0150.npz", "scenarios/val01/video.webm"]
+
+
+def registered_paths(manifest: Path) -> list[str]:
+    return sorted(entry.path for entry in read_manifest(manifest).files)
+
+
+def interrupted_copy(source: Path, destination: Path) -> None:
+    destination.mkdir(parents=True)
+    shutil.copyfile(source / "report.json", destination / "report.json")
+    raise KeyboardInterrupt
+
+
+def test_an_interrupted_copy_leaves_nothing_behind_that_looks_complete(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    manifest, data = empty_manifest(tmp_path), tmp_path / "data"
+    write_attempt(data, SESSION_NAME, "val01", 1001)
+    with monkeypatch.context() as patched:
+        patched.setattr(shutil, "copytree", interrupted_copy)
+        with pytest.raises(KeyboardInterrupt):
+            register_scenarios(data, manifest, [])
+    assert not (data / "scenarios" / "val01").exists()
+
+    register_scenarios(data, manifest, [])
+
+    assert (data / "scenarios" / "val01" / "video.webm").read_bytes() == b"video of seed 1001"
+    assert registered_paths(manifest) == EVERY_FILE
+    assert [folder.name for folder in data.iterdir() if folder.name.startswith("scenarios")] == ["scenarios"]
+
+
+@pytest.mark.parametrize("passed", [True, False])
+def test_an_incomplete_copy_already_there_is_copied_again(tmp_path: Path, passed: bool) -> None:
+    manifest, data = empty_manifest(tmp_path), tmp_path / "data"
+    write_attempt(data, SESSION_NAME, "val01", 1001, passed=passed)
+    source = data / "carla-probe" / SESSION_NAME / "results" / "scenarios" / "val01"
+    (data / "scenarios" / "val01").mkdir(parents=True)
+    shutil.copyfile(source / "report.json", data / "scenarios" / "val01" / "report.json")
+
+    register_scenarios(data, manifest, [])
+
+    assert (data / "scenarios" / "val01" / "video.webm").is_file()
+    assert registered_paths(manifest) == (EVERY_FILE if passed else [])
+
+
+def test_a_complete_copy_that_was_not_fully_registered_is_registered_on_the_next_fetch(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    manifest, data = empty_manifest(tmp_path), tmp_path / "data"
+    write_attempt(data, SESSION_NAME, "val01", 1001)
+    add_file = scenario_registry.add_file
+    calls: list[Path] = []
+
+    def interrupted_registration(*arguments: object) -> object:
+        calls.append(Path(str(arguments[2])))
+        if len(calls) > 1:
+            raise KeyboardInterrupt
+        return add_file(*arguments)  # pyright: ignore[reportArgumentType]
+
+    with monkeypatch.context() as patched:
+        patched.setattr(scenario_registry, "add_file", interrupted_registration)
+        with pytest.raises(KeyboardInterrupt):
+            register_scenarios(data, manifest, [])
+
+    register_scenarios(data, manifest, [])
+
+    assert registered_paths(manifest) == EVERY_FILE

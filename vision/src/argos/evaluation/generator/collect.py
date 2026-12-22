@@ -1,6 +1,6 @@
 import json
 import shutil
-from collections.abc import Collection
+from collections.abc import Callable, Collection, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -9,6 +9,7 @@ from argos.evaluation.generator.records import REPORT_NAME
 
 SCENARIOS_KEY_PREFIX = "results/scenarios/"
 SESSIONS_PATTERN = "session-*/results/scenarios/*"
+PARTIAL_SUFFIX = ".partial"
 
 
 @dataclass(frozen=True, slots=True)
@@ -36,16 +37,40 @@ def same_report(first: Path, second: Path) -> bool:
     return first.is_file() and first.read_bytes() == second.read_bytes()
 
 
-def collect_scenarios(sessions: Path, scenarios: Path, problem_keys: Collection[str]) -> list[CollectedScenario]:
+def copied_files(source: Path, destination: Path) -> list[Path] | None:
+    if not same_report(destination / REPORT_NAME, source / REPORT_NAME):
+        return None
+    pairs = [(file, destination / file.relative_to(source)) for file in source.rglob("*") if file.is_file()]
+    if not all(copy.is_file() and copy.stat().st_size == file.stat().st_size for file, copy in pairs):
+        return None
+    return [copy for _, copy in pairs]
+
+
+def replace_folder(source: Path, destination: Path) -> None:
+    holding = destination.parent.with_name(f"{destination.parent.name}{PARTIAL_SUFFIX}")
+    partial = holding / destination.name
+    shutil.rmtree(partial, ignore_errors=True)
+    shutil.copytree(source, partial)
+    shutil.rmtree(destination, ignore_errors=True)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    partial.rename(destination)
+    shutil.rmtree(holding, ignore_errors=True)
+
+
+def collect_scenarios(
+    sessions: Path,
+    scenarios: Path,
+    problem_keys: Collection[str],
+    is_registered: Callable[[Sequence[Path]], bool],
+) -> list[CollectedScenario]:
     collected: list[CollectedScenario] = []
     for scenario, source in sorted(latest_attempts(sessions, damaged_scenarios(problem_keys)).items()):
         destination = scenarios / scenario
-        if same_report(destination / REPORT_NAME, source / REPORT_NAME):
-            continue
-        shutil.rmtree(destination, ignore_errors=True)
-        shutil.copytree(source, destination)
         report = json.loads((source / REPORT_NAME).read_text(encoding="utf-8"))
-        collected.append(
-            CollectedScenario(scenario, report["seed"], Usage(report["usage"]), report["passed"] is True, destination)
-        )
+        passed = report["passed"] is True
+        files = copied_files(source, destination)
+        if files is not None and (not passed or is_registered(files)):
+            continue
+        replace_folder(source, destination)
+        collected.append(CollectedScenario(scenario, report["seed"], Usage(report["usage"]), passed, destination))
     return collected
