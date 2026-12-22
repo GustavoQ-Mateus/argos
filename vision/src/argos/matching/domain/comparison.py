@@ -4,6 +4,8 @@ from enum import StrEnum
 from argos.matching.domain.query import RequestedFeatures
 from argos.vision import Feature, FeatureValue, NotObservedReason, Passage, VehicleType
 
+TYPES_NOT_SEPARATED_YET = frozenset({VehicleType.VAN, VehicleType.UTILITY})
+
 
 class Outcome(StrEnum):
     MATCHED = "matched"
@@ -36,6 +38,8 @@ def compare(requested: RequestedFeatures, passage: Passage) -> tuple[Comparison,
 
 
 def compare_value(feature: Feature, wanted: FeatureValue, passage: Passage) -> Comparison:
+    if wanted in TYPES_NOT_SEPARATED_YET:
+        return not_supported(feature)
     if feature == Feature.BODY_STYLE:
         other_type = type_without_body_style(passage)
         if other_type is not None:

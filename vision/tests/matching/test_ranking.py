@@ -104,6 +104,26 @@ def test_a_vehicle_seen_as_a_truck_does_not_have_the_requested_body_style() -> N
     assert comparison.confidence == pytest.approx(0.8)
 
 
+@pytest.mark.parametrize("wanted", [VehicleType.VAN, VehicleType.UTILITY])
+def test_a_type_the_detector_does_not_separate_yet_is_not_observed_and_never_a_mismatch(wanted: VehicleType) -> None:
+    requested = RequestedFeatures(vehicle_type=wanted)
+
+    (comparison,) = compare(requested, car("p", BodyStyle.SUV, Color.GRAY, True))
+
+    assert comparison.feature == Feature.VEHICLE_TYPE
+    assert comparison.outcome == Outcome.NOT_OBSERVED
+    assert comparison.not_observed_reason == NotObservedReason.NOT_SUPPORTED_YET
+
+
+@pytest.mark.parametrize(
+    ("wanted", "outcome"), [(VehicleType.CAR, Outcome.MATCHED), (VehicleType.TRUCK, Outcome.MISMATCHED)]
+)
+def test_a_type_the_detector_separates_is_still_compared(wanted: VehicleType, outcome: Outcome) -> None:
+    requested = RequestedFeatures(vehicle_type=wanted)
+
+    assert outcomes(requested, car("p", BodyStyle.SUV, Color.GRAY, True)) == {Feature.VEHICLE_TYPE: outcome}
+
+
 def test_the_vehicle_with_all_three_features_comes_first() -> None:
     lookalikes = [
         car("same color no cargo", BodyStyle.SUV, Color.GRAY, False),
