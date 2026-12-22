@@ -3,7 +3,7 @@
 Status: Aprovada
 Classificação: Post, idealização
 Data: 2026-12-17
-Revisada em: 2026-12-18, pela ADR 0012, 2026-12-19, pelo papel de acesso à AWS e pela política mínima da máquina, 2026-12-20, pelas ADRs 0013 e 0014, e 2026-12-21, pelo cenário de divulgação e pelas decisões do plano da parte 2, todas sem código escrito na parte afetada. Também em 2026-12-21, com o gerador já escrito, pelo semáforo no cenário de divulgação, pelos tons de cinza e prata e pelo marrom no lugar do amarelo e pela gravação aceita do cenário de divulgação. Em 2026-12-22, pelos dois cenários noturnos mantidos e pela cópia da sessão 7 para o Drive, e pela licença do CARLA escrita como CC-BY, sem versão, e pelas seções do contrato da Epic na atualização 23
+Revisada em: 2026-12-18, pela ADR 0012, 2026-12-19, pelo papel de acesso à AWS e pela política mínima da máquina, 2026-12-20, pelas ADRs 0013 e 0014, e 2026-12-21, pelo cenário de divulgação e pelas decisões do plano da parte 2, todas sem código escrito na parte afetada. Também em 2026-12-21, com o gerador já escrito, pelo semáforo no cenário de divulgação, pelos tons de cinza e prata e pelo marrom no lugar do amarelo e pela gravação aceita do cenário de divulgação. Em 2026-12-22, pelos dois cenários noturnos mantidos e pela cópia da sessão 7 para o Drive, e pela licença do CARLA escrita como CC-BY, sem versão, e pelas seções do contrato da Epic na atualização 23, e pela exceção para abrir o PR com o CA-13 e o CA-14 registrados como falha
 Branch: `feature/primeiro-veiculo`
 Depende de: spec 0.1.0 entregue e cota de GPU liberada na AWS
 
@@ -271,3 +271,10 @@ Gasto estimado da parte 1: cerca de US$ 4,62. O valor real entra quando o consol
 ### 2026-12-22, decisão do autor sobre o contrato da Epic
 - O texto dos dois avisos foi conferido na atualização 22, seção 7(a), e na 23, a atual, seção 9(a). É o mesmo nas duas. Nenhuma exige logo nem autoriza o uso dos logos da Epic, então os créditos levam só texto.
 - A ADR 0007 e as referências passam a citar as seções da atualização 23. A decisão da ADR não muda.
+
+### 2026-12-22, decisão do autor depois da avaliação oficial
+- A avaliação oficial rodou uma vez, no commit `36d7592`, com o resumo em `vision/evaluation-results/evaluation-36d759294c14.json`. As duas execuções deram a mesma ordem e as mesmas métricas de acerto. As metas não mudam, e nada é ajustado para rodar de novo, porque o conjunto de avaliação já foi visto.
+- O CA-13 falha em cinco metas: carroceria com 81,2%, cor com 62,8% e carga no teto com 72,9%, todas com meta de 85%, cor não observada em 24,1%, com máximo de 20%, e veículo certo em primeiro lugar em português em 15 de 20, com meta de 16.
+- O CA-14 falha: a busca acerta o primeiro lugar em 15 cenários em português e 16 em inglês, e a referência que usa só a semelhança do texto acerta 16 em cada idioma.
+- A taxa de passagens partidas ou misturadas saiu como 100% no resumo por erro de cálculo. A conta juntou os 20 cenários, e os nomes dos veículos se repetem entre eles. Contada por cenário, como na validação, sobre os índices gravados pela própria avaliação, são 17 passagens em 281, ou 6,0%, dentro da meta de 10%. O código é corrigido com um teste que reproduz o erro. O resumo original fica como saiu, e o valor certo entra num arquivo de correção à parte, sem repetir a avaliação.
+- O autor aceita entregar a 0.2.0 com o CA-13 e o CA-14 registrados como falha. É uma exceção, só desta spec, à regra da seção 15 do `AGENTS.md` de não abrir PR com critério que falhou. O README e a vitrine mostram as falhas junto com os acertos. O treino próprio das características é o escopo da 0.3.0.
