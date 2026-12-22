@@ -133,3 +133,25 @@ O `argos play` tem um risco de desempenho descrito abaixo. Faça o teste dele ce
 - Custo estimado e real de cada sessão.
 - Versões e dependências novas, com a página consultada.
 - Desvios, o que não foi verificado e o que o autor precisa decidir.
+
+## Lista de fechamento, conferida contra a spec em 2026-12-21
+Itens que a spec exige e que ainda não estavam prontos nessa data.
+
+| Item | Onde a spec pede | Dono |
+|---|---|---|
+| Imagens de exemplo da parte 1 em `docs/midia/`, citadas no changelog | Seção 1 | Implementadora 2 |
+| Conferência do cenário de divulgação contra a tabela da seção 3, feita sobre o vídeo e o gabarito baixados, porque o gerador não a rodou nessa gravação | CA-21 | Implementadora 2 |
+| Cópia da avaliação para o Google Drive do autor, antes da primeira medição | Seção 3 e CA-08 | Autor |
+| Conjunto de avaliação fixado em commit antes da primeira medição | CA-08 | Implementadora 2 |
+| Aviso de que o projeto não é para uso real na saída de todos os comandos, vindo de arquivo de tradução | Impacto em segurança, P-04 | Terminal 3 |
+| Modelo de ameaças com as linhas P-03, P-04, P-07, C-02, C-04, L-04 e N-01 a N-05 | Impacto em segurança | Terminal 3 |
+| Precisão numérica e tamanhos do RF-DETR, rastreador, limites e frases do SigLIP 2 escolhidos só na validação | Seção 4 e parada C | Terminal 3 |
+| `argos search`, `argos play` e `argos evaluate`, com o MLflow e o resumo em `vision/evaluation-results/` | Seções 5 e 7 | A definir |
+| Relatório da avaliação com vans à parte, veículos com menos de 64 px, acerto por clima e luz, abertura do `search`, p95 de 100 buscas e comparação com os 80 quadros por segundo | Metas e O que observar | A definir |
+| Duas execuções da avaliação com a mesma ordem e as mesmas métricas | CA-15 | A definir |
+| Divulgação processada e buscada com os mesmos modelos e limites da avaliação, sem ajuste depois da primeira busca | Seção 3 e CA-21 | A definir |
+| Créditos do CARLA, em CC-BY 4.0, e aviso da seção 7(a) do Unreal Engine também no vídeo | Seção 8 | A definir |
+| Vídeo curto e GIF da tela do `argos play` em `docs/midia/`, revistos pelo autor quadro a quadro | Seção 8 e CA-18 | Autor e a definir |
+| README em inglês e em português com os quatro avisos, vitrine, referências e runbook | Seção 8 e CA-19 | A definir |
+| Custo real de cada sessão, pelo console de custos, no changelog | CA-06 | Autor |
+| Changelog com o resultado de cada critério, status `Entregue`, PR com checks verdes, tag e release | CA-20 e AGENTS.md | Orquestradora |
