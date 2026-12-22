@@ -23,7 +23,7 @@ DETECTOR_SIZES = ("nano", "small", "medium")
 TRACKERS = ("ocsort", "bytetrack")
 PRECISIONS = ("fp32", "fp16")
 INDEX_FOLDER = "index"
-DEFAULT_LIMITS_FILE = REPOSITORY_ROOT / "vision" / "limits.provisional.json"
+DEFAULT_LIMITS_FILE = REPOSITORY_ROOT / "vision" / "limits.json"
 FAILURE_EXIT_CODE = 1
 IDENTITY = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 

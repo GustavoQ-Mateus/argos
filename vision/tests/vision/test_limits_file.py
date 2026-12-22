@@ -90,3 +90,25 @@ def test_a_value_that_is_not_a_number_in_the_file_is_refused(tmp_path: Path) -> 
 
     with pytest.raises(LimitsError, match="number"):
         resolve_limits(broken, "ocsort", [])
+
+
+def test_the_process_command_reads_the_validated_limits_by_default() -> None:
+    from argos.cli.process_command import DEFAULT_LIMITS_FILE
+
+    resolved = resolve_limits(DEFAULT_LIMITS_FILE, "bytetrack", [])
+
+    assert DEFAULT_LIMITS_FILE.name == "limits.json"
+    assert resolved.provisional is False
+    assert resolved.detection_threshold == 0.5
+    assert all(
+        "validation set" in origin
+        for name, origin in resolved.origins.items()
+        if "." not in name and name != "detection_threshold"
+    )
+
+
+def test_the_validated_file_keeps_the_tracker_defaults_of_the_provisional_file() -> None:
+    validated = resolve_limits(REPOSITORY_ROOT / "vision" / "limits.json", "ocsort", [])
+    provisional = json.loads(PROVISIONAL.read_text(encoding="utf-8"))["tracker"]["ocsort"]
+
+    assert validated.tracker_parameters == {name: entry["value"] for name, entry in provisional.items()}

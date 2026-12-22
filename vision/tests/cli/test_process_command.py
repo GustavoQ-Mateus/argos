@@ -4,8 +4,10 @@ import pytest
 from typer.testing import CliRunner
 
 from argos.cli.main import app
+from argos.platform.config import REPOSITORY_ROOT
 
 runner = CliRunner()
+PROVISIONAL = REPOSITORY_ROOT / "vision" / "limits.provisional.json"
 BASE = [
     "process",
     "video.webm",
@@ -36,7 +38,7 @@ def with_choices(*arguments: str) -> list[str]:
 
 
 def test_a_limit_without_a_value_stops_the_command_and_names_the_limits(project: Path) -> None:
-    result = runner.invoke(app, BASE)
+    result = runner.invoke(app, [*BASE, "--limits-file", str(PROVISIONAL)])
 
     assert result.exit_code == 1
     assert "min_track_frames" in result.stderr + result.stdout

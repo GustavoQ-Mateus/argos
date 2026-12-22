@@ -81,7 +81,7 @@ def test_a_whole_video_goes_through_the_pipeline_into_the_index_with_no_ground_t
         reasons = {feature.not_observed_reason for feature in entry.passage.features if not feature.is_observed}
         assert reasons <= set(NotObservedReason)
     report = json.loads(cleaned_index.with_name(f"{INDEX_ID}.debug.json").read_text(encoding="utf-8"))
-    assert report["provisional"] is True
+    assert report["provisional"] is False
     assert report["frames"] == 600
     assert set(report["seconds_by_stage"]) == {"read", "detect", "track", "crops", "observe"}
     assert report["peak_video_memory_bytes"] > 0
