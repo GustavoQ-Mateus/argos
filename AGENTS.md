@@ -23,7 +23,9 @@ Fontes da verdade, nesta ordem:
 - Interface só é dada como pronta depois de vista no navegador, nos temas claro e escuro, e no aparelho real quando for mobile.
 - Não leia, não imprima e não copie segredos, `.env`, chaves ou tokens.
 - Não altere contrato, schema, pipeline de CI nem este arquivo sem pedido explícito. O README e a vitrine só mudam no fechamento de spec, conforme a seção 2, ou com pedido explícito. Encontrou algo desatualizado, avise.
-- Em projeto com mais de um serviço, a sessão na raiz é a orquestradora. Ela escreve specs, handoffs em `docs/handoff-*.md` e revisa diffs, sem implementar. Cada sessão implementadora mexe só no seu escopo e fecha o trabalho em `docs/relatorio-*.md`.
+- Em projeto com mais de uma sessão, a orquestradora abre na raiz, no checkout principal, onde só lê e revisa. O que ela escreve, como spec, ADR e handoff em `docs/handoff-*.md`, vai para uma worktree dela em `.worktrees/`. Ela não implementa. Cada sessão implementadora abre dentro da própria worktree, mexe só no seu escopo e fecha o trabalho em `docs/relatorio-*.md`. O ciclo completo está na seção 12.
+- Grafo de código, como CodeGraph ou graphify, não entra no alicerce. A orquestradora propõe quando as sessões passam a gastar mais tempo achando código do que mudando, ou quando uma mudança quebra algo que ninguém sabia que dependia dela. Ele é gerado por comando, fica fora do git e nunca vale mais que o código, a spec e as ADRs.
+- Obsidian é opcional e de uso do autor, abrindo a pasta `docs/`. Nenhuma regra ou decisão existe só nele.
 
 ## 2. Spec-Driven Development
 Estrutura de `docs/`:
@@ -38,11 +40,13 @@ Estrutura de `docs/`:
 | `docs/seguranca/` | Modelo de ameaças STRIDE e checklist do OWASP ASVS |
 | `docs/operacao/` | Runbook, SLOs e procedimento de subir e derrubar a nuvem |
 | `docs/vitrine.md` | Ficha de divulgação do projeto, atualizada a cada spec entregue, base dos posts e do currículo |
-| `docs/midia/` | Prints, GIFs e vídeos curtos usados no README e nos posts |
+| `docs/midia/` | Prints, GIFs e vídeos curtos usados no README e nos posts, cada um com no máximo 10 MB. Material bruto fica em `docs/midia/bruto/`, fora do git |
+| `docs/modelos/` | Modelos de spec, ADR, handoff e relatório |
 | `docs/referencias.md` | Origem pública de cada tecnologia, técnica, modelo, dataset e mídia de terceiros, conforme a seção 17 |
 
 Regras:
-- Fluxo da spec: `Status: Draft`, o autor aprova e passa para `Aprovada`, vem o código, e ela fecha como `Entregue` com changelog e o resultado da verificação de cada critério.
+- Fluxo da spec: `Status: Draft`, o autor aprova e passa para `Aprovada`, vem o código, e ela fecha como `Entregue` com o changelog e o resultado da verificação de cada critério. O changelog é a seção `Changelog` da própria spec, e o projeto não tem `CHANGELOG.md` separado.
+- Spec, ADR, handoff e relatório seguem os modelos de `docs/modelos/`. Seção que não se aplica sai, em vez de ficar vazia.
 - A spec 0.1.0 é sempre o alicerce, classificada como `Interno`: estrutura, ambiente que sobe com um comando, configuração, logs, testes de exemplo e de arquitetura, CI completo e a documentação de base. Funcionalidade de produto começa na 0.2.0.
 - SemVer: MAJOR quebra contrato ou arquitetura, MINOR adiciona escopo compatível, PATCH corrige detalhe. Cada versão é um arquivo novo. Spec entregue nunca é reescrita.
 - Critérios de aceite são dominantes. Código que diverge da spec é corrigido, ou a spec ganha versão nova antes. Nunca o contrário em silêncio.
@@ -120,7 +124,7 @@ Regras:
 - CI autentica na nuvem só por OIDC. A permissão `id-token: write` fica só no job de deploy, e a confiança do papel prende o `sub` ao repositório e a um environment protegido. Nunca `pull_request_target` com segredo, nunca `aws configure set` com segredo do GitHub e nunca chave da AWS cadastrada como segredo do repositório.
 - Actions de terceiros fixadas por SHA, com a versão em comentário, e checkout com `persist-credentials: false`.
 - Documentação pública, README, vitrine, prints e vídeos sem ID de conta, ARN com conta, nome de bucket que revele a conta, URL interna, IP ou endpoint de recurso.
-- Barreiras contra vazamento, em camadas: os hooks do agente, o pre-commit e o pre-push com gitleaks em `.githooks/`, o `.gitignore`, a push protection do GitHub e o gitleaks do CI. Nenhuma camada é desligada para destravar trabalho.
+- Barreiras contra vazamento, em camadas: os hooks do agente, o pre-commit e o pre-push com gitleaks em `.githooks/`, o `.gitignore` do modelo, a push protection do GitHub e o gitleaks do CI. Nenhuma camada é desligada para destravar trabalho. `--no-verify` e troca do `core.hooksPath` são proibidos.
 - Credencial vazada, mesmo por um minuto, é revogada primeiro na nuvem. Só depois o histórico é limpo, porque o que foi enviado ao GitHub deve ser tratado como público.
 - Upload com tipo e tamanho validados, guardado fora do servidor de aplicação e servido por URL assinada com prazo.
 - Log sem segredo e sem dado pessoal.
@@ -169,20 +173,32 @@ Regras:
 - Alerta de orçamento da conta inteira e alerta por projeto, além do monitor de anomalia de custo. Gasto fora do esperado é tratado como possível vazamento de credencial.
 - Desenvolvimento local sobe com um comando, por Docker Compose, com emuladores da nuvem como LocalStack e Azurite.
 - Imagens Docker multi-stage, usuário não root e imagem base com versão fixada.
-- Imagens publicadas com SBOM e assinatura.
+- Quando o projeto tiver `Dockerfile`, a imagem é construída e verificada pelo Trivy em todo PR, pelo `imagem.yml` do padrão, e na tag da versão o `publicar-imagem.yml` publica com SBOM e assinatura.
 
 ## 12. Git e entrega
 O mesmo rigor vale para projeto público e privado.
 
-- `main` é a linha estável e protegida. Cada spec tem sua branch `feature/<nome-curto>` criada a partir de `origin/main`, com PR para `main`. Correção urgente usa `fix/<nome-curto>`. Nunca commit direto na `main` e nunca force push.
+- `main` é a linha estável e protegida. O trabalho sai de `origin/main` numa branch com PR de volta para a `main`: `feature/<nome-curto>` para spec, `fix/<nome-curto>` para correção, `docs/<nome-curto>` para documentação e `chore/<nome-curto>` para manutenção. Nunca commit direto na `main` e nunca force push.
+- Quem escreve trabalha na própria worktree e na própria branch, seja orquestradora, implementadora ou o autor. Nunca no checkout principal e nunca na pasta de outra sessão. Na raiz do repositório, `git worktree add .worktrees/<nome-curto> -b feature/<nome-curto> origin/main` cria as duas.
+- O checkout principal fica na `main`, limpo, e serve para ler, revisar, rodar `git pull --ff-only` e criar worktrees. Ninguém edita nem troca de branch nele.
+- Uma branch fica numa worktree só, e duas sessões nunca dividem a mesma worktree. O Git já recusa a mesma branch em duas worktrees, e essa trava não é contornada com `--force`.
+- Ciclo de uma spec com várias sessões:
+  1. A orquestradora cria a worktree `.worktrees/docs-<nome-curto>` do repositório, na branch `docs/<nome-curto>`, e escreve nela a spec, as ADRs e os handoffs. Aprovados pelo autor, eles entram na `main` por PR antes de qualquer código, porque é da `main` que as implementadoras partem.
+  2. Com a spec na `main`, ela roda `git fetch` e cria uma worktree por implementadora, a partir de `origin/main`. O handoff informa a branch e a pasta, e o autor abre a sessão dentro dessa pasta.
+  3. A implementadora faz commits na branch dela e escreve o relatório com a branch e a pasta. A orquestradora revisa sem trocar de branch, com `git diff origin/main...feature/<nome-curto>`. Cada implementadora tem o próprio PR.
+  4. Com todos os PRs na `main` e os critérios de aceite verificados, a orquestradora fecha a spec como `Entregue` num último PR de documentação.
+- Em projeto de uma sessão só, a spec aprovada e o código podem ir na mesma worktree e no mesmo PR.
+- Quando uma implementadora depende da mudança de outra, a mudança chega pela `main`, com merge do PR e `git merge origin/main` na worktree. Nunca por arquivo copiado de uma pasta para outra.
+- Worktrees rodando ao mesmo tempo usam portas e `COMPOSE_PROJECT_NAME` próprios, para os containers de uma não derrubarem os da outra. Arquivo fora do Git, como o `.env`, não vai para a worktree nova, e quem copia é o autor, porque a IA não lê segredo.
+- Depois do merge do PR, a worktree sai com `git worktree remove .worktrees/<nome-curto>` e `git worktree prune`. Ao copiar o projeto para outra máquina, rode `git worktree repair`.
 - Todo trabalho entra por PR, mesmo com uma pessoa só no projeto. O PR é o registro do que mudou, por que mudou e como foi verificado.
 - Merge só por squash, com o título do PR em Conventional Commits. A branch é apagada depois do merge.
 - CI obrigatório no PR: build, lint, formatação, testes de unidade e de integração, teste de arquitetura, CodeQL, gitleaks e Trivy. Falhou um, não faz merge.
 - Proteção da `main` configurada com `scripts/configurar-repo.sh <dono>/<repositorio>`, que exige PR, checks verdes, conversas resolvidas e histórico linear, e proíbe force push e apagar a branch.
 - O corpo do PR segue `.github/pull_request_template.md`, com a spec, a descrição, o que foi feito e a verificação de cada critério de aceite.
-- Dependências atualizadas pelo Renovate, com `renovate.json` na raiz. Atualização menor vem agrupada toda segunda, major vem em PR próprio e alerta de vulnerabilidade vem na hora. PR do Renovate passa pelo mesmo CI e é revisado como qualquer outro.
-- Spec entregue gera tag `vX.Y.Z` no merge, changelog e release no GitHub.
-- Conta do GitHub: `GustavoQ-Mateus`. Confira com `gh auth status` antes de push ou PR, porque a máquina tem uma segunda conta logada.
+- Dependências atualizadas pelo Renovate, com `renovate.json` na raiz. Atualização menor vem agrupada toda segunda, major vem em PR próprio e alerta de vulnerabilidade vem na hora. PR do Renovate passa pelo mesmo CI e é revisado como qualquer outro. O PR automático do Dependabot fica desligado, para não duplicar o do Renovate.
+- Spec entregue gera tag e release. Depois do merge do PR de fechamento, o autor cria a tag no commit da `main`, ou autoriza a orquestradora a criar, com `git tag -a vX.Y.Z -m "vX.Y.Z" origin/main` e `git push origin vX.Y.Z`. O `release.yml` cria a release no GitHub com a seção `Changelog` da spec, e falha se ela não estiver como `Entregue`.
+- Conta do GitHub: `GustavoQ-Mateus`. Confira com `gh auth status` antes de push ou PR, porque a máquina tem uma segunda conta logada. O hook de início de sessão lê a conta desta linha.
 
 ## 13. Commits
 - Conventional Commits em uma linha: `tipo(escopo): descrição`.
@@ -255,6 +271,6 @@ Vale para projeto com aprendizado de máquina, simulação ou pipeline de dados.
 - Dataset versionado, por DVC ou por manifesto com hash. O conjunto de avaliação é fixo e nunca entra no treino.
 - Modelo só é promovido com a métrica comparada à versão anterior e a um baseline simples, registrada na spec.
 - Modelo publicado com ficha, contendo dados de treino, métricas, limitações e licença.
-- Artefato pesado, como dataset, checkpoint e modelo exportado, fica fora do git, com script que baixa ou gera.
+- Artefato pesado, como dataset, checkpoint, modelo exportado e vídeo bruto, fica fora do git, com script que baixa ou gera quando fizer parte do projeto. O pre-commit recusa arquivo acima de 10 MB.
 - Treino longo salva checkpoint e retoma depois de interrupção, para rodar em máquina gratuita ou de tempo limitado.
 - Resultado de modelo ou simulação só é divulgado junto com a métrica e o método que o produziram.

@@ -24,14 +24,14 @@ Configurados em `.claude/settings.json`, com os scripts em `.claude/hooks/`. Ele
 
 | Evento | Script | O que faz |
 |---|---|---|
-| `PreToolUse` em `Bash` e `PowerShell` | `guard_bash.py` | Bloqueia commit e push na `main`, commit com `--no-verify`, commit com `Co-Authored-By` ou linha de IA, force push, `git add`, leitura e cópia de arquivo sensível, como `.env`, chave, certificado, `~/.aws`, tfstate, tfvars e tfplan, comandos que mostram, criam ou gravam credencial, como `aws configure get`, `export-credentials`, `create-access-key`, `terraform state pull` e `env`, e credencial escrita no comando |
-| `PreToolUse` em `Edit` e `Write` | `guard_write.py` | Bloqueia escrita em arquivo sensível, conteúdo com chave da AWS, token do GitHub ou chave privada, e conteúdo com travessão |
+| `PreToolUse` em `Bash` e `PowerShell` | `guard_bash.py` | Bloqueia commit e push na `main`, troca e criação de branch no checkout principal, worktree criada fora de `.worktrees/` ou com `--force`, commit e push com `--no-verify`, troca do `core.hooksPath`, commit, PR e release com `Co-Authored-By` ou linha de IA, force push, `git add`, leitura e cópia de arquivo sensível, como `.env`, chave, certificado, `~/.aws`, tfstate, tfvars e tfplan, comandos que mostram, criam ou gravam credencial, como `aws configure get`, `export-credentials`, `create-access-key`, `terraform state pull` e `env`, e credencial escrita no comando |
+| `PreToolUse` em `Edit` e `Write` | `guard_write.py` | Bloqueia escrita em arquivo sensível, conteúdo com chave da AWS, de provedor de LLM, token do GitHub ou chave privada, e conteúdo com travessão |
 | `PostToolUse` em `Edit` e `Write` | `format_file.py` | Roda o formatador do arquivo alterado, como `ruff format`, `dotnet format whitespace`, `gofmt` ou o `prettier` do projeto. Ferramenta ausente é ignorada |
-| `Stop` | `quick_check.py` | Roda lint e testes de unidade dos projetos com arquivo alterado e devolve a falha ao agente, no máximo três vezes seguidas por sessão. `QUICK_CHECK=0` desliga |
-| `SessionStart` | `active_spec.py` | Mostra a branch de cada repositório, a última spec e o status dela, avisa se a sessão começou na `main` e se a conta ativa do `gh` é a errada |
+| `Stop` | `quick_check.py` | Roda lint e testes de unidade dos projetos .NET, Python, Node, Go e Kotlin com arquivo alterado, e `fmt` e `validate` no Terraform, e devolve a falha ao agente, no máximo três vezes seguidas por sessão. `QUICK_CHECK=0` desliga |
+| `SessionStart` | `active_spec.py` | Mostra a branch de cada repositório, a última spec e o status dela, se a sessão está no checkout principal ou numa worktree, as outras worktrees ativas, worktree fora de `.worktrees/` e se a conta ativa do `gh` é a errada |
 
 Os testes de integração e ponta a ponta ficam fora do `Stop` e rodam no CI. Em .NET eles levam o trait `Category` com `Integration` ou `E2E`, e em Python os marcadores `integration` ou `e2e`.
 
 Os scripts leem o JSON do evento pela entrada padrão e saem com código 2 para bloquear, explicando o motivo na saída de erro.
 
-Os hooks do agente valem só para o Claude Code. Para o Codex, para outras ferramentas e para commit feito à mão, a barreira é o `pre-commit` e o `pre-push` de `.githooks/`, com gitleaks, ligados por `git config core.hooksPath .githooks`.
+Os hooks do agente valem só para o Claude Code. Para o Codex, para outras ferramentas e para commit feito à mão, a barreira são os hooks de git em `.githooks/`, ligados por `git config core.hooksPath .githooks`. O `pre-commit` recusa commit na `main`, arquivo sensível, arquivo acima de 10 MB e credencial. O `commit-msg` recusa crédito a ferramenta de IA. O `pre-push` recusa push na `main` e credencial. O uso de worktree não tem como ser barrado por hook de git, então nessas ferramentas ele depende do handoff, que traz a pasta e o comando de conferência.
