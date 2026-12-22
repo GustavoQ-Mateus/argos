@@ -11,6 +11,7 @@ PACKAGES = [
     "argos",
     "argos/vision",
     "argos/vision/domain",
+    "argos/vision/adapters",
     "argos/matching",
     "argos/matching/domain",
     "argos/evaluation",
@@ -49,6 +50,15 @@ FORBIDDEN_IMPORTS = [
     ("models-only-in-the-model-adapter", "argos/evaluation/generator/leak.py", "import torch"),
     ("models-only-in-the-model-adapter", "argos/cli/leak.py", "from transformers import AutoModel"),
     ("models-only-in-the-model-adapter", "argos/platform/leak.py", "import torchvision"),
+    ("vision-model-libraries-only-in-adapters", "argos/vision/domain/leak.py", "import rfdetr"),
+    ("vision-model-libraries-only-in-adapters", "argos/vision/domain/leak.py", "from trackers import OCSORTTracker"),
+    ("vision-model-libraries-only-in-adapters", "argos/vision/domain/leak.py", "import supervision"),
+    ("vision-model-libraries-only-in-adapters", "argos/vision/domain/leak.py", "import transformers"),
+    ("vision-model-libraries-only-in-adapters", "argos/matching/leak.py", "import rfdetr"),
+    ("vision-model-libraries-only-in-adapters", "argos/cli/leak.py", "import trackers"),
+    ("vision-model-libraries-only-in-adapters", "argos/platform/leak.py", "import supervision"),
+    ("no-opencv", "argos/vision/adapters/leak.py", "import cv2"),
+    ("no-opencv", "argos/evaluation/generator/leak.py", "from cv2 import imread"),
     ("no-cli", "argos/vision/leak.py", "import argos.cli"),
     ("no-cli", "argos/matching/leak.py", "import argos.cli"),
     ("no-cli", "argos/evaluation/leak.py", "import argos.cli"),
@@ -79,7 +89,7 @@ def test_real_package_keeps_every_contract() -> None:
     result = run_linter(VISION_ROOT)
 
     assert result.returncode == 0, result.stdout + result.stderr
-    assert "Contracts: 8 kept, 0 broken." in result.stdout
+    assert "Contracts: 10 kept, 0 broken." in result.stdout
 
 
 @pytest.mark.parametrize(("contract", "file", "statement"), FORBIDDEN_IMPORTS)
@@ -101,6 +111,8 @@ def test_forbidden_import_breaks_its_contract(tmp_path: Path, contract: str, fil
         "carla-only-in-the-simulation-adapter": "only the simulation adapter imports carla",
         "cloud-outside-contexts": "no context imports the cloud tooling",
         "models-only-in-the-model-adapter": "only adapters import the model libraries",
+        "vision-model-libraries-only-in-adapters": "only the vision adapters import",
+        "no-opencv": "no code of the project imports opencv",
     }[contract]
     assert any(expected in line for line in broken), result.stdout
 

@@ -114,3 +114,29 @@ source_modules =
     argos.evaluation
 forbidden_modules =
     argos.cli
+
+[importlinter:contract:vision-model-libraries-only-in-adapters]
+name = only the vision adapters import the detection, tracking and model libraries
+type = forbidden
+source_modules =
+    argos.vision.domain
+    argos.matching
+    argos.platform
+    argos.cli
+forbidden_modules =
+    rfdetr
+    trackers
+    supervision
+    torch
+    torchvision
+    transformers
+allow_indirect_imports = True
+
+[importlinter:contract:no-opencv]
+name = no code of the project imports opencv, the video comes only through FFmpeg
+type = forbidden
+source_modules =
+    argos
+forbidden_modules =
+    cv2
+allow_indirect_imports = True
