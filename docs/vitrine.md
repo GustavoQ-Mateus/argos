@@ -61,7 +61,7 @@ A busca completa também não superou a referência que usa só a semelhança do
 - **Regras de arquitetura que falham de verdade.** Cada regra tem um teste que cria um pacote temporário com o import proibido e confere que a verificação quebra.
 - **Um erro de conta achado no resumo público.** A avaliação oficial publicou 100% de passagens partidas, porque a conta juntou os 20 cenários e os nomes dos veículos se repetem entre eles. O resumo original foi mantido como saiu, um teste reproduz o erro, e o valor certo, 6,0%, foi recalculado dos índices gravados e publicado num arquivo de correção à parte, sem rodar nenhum modelo de novo.
 - **Uma avaliação que não se deixa ajustar.** O conjunto dos 20 cenários foi fixado por hash antes da primeira medição, e o comando recusa rodar de novo, depois de um resumo publicado, com limites ou commit diferentes. Por isso o resultado ruim em cor e em carga no teto ficou registrado como falha, e não foi corrigido por ajuste.
-- **Um player que acompanha o vídeo.** O player em `tkinter` toca o vídeo original a 1920x1080 e desenha a marcação por cima, sem gravar nada. No teste de medida, com 600 quadros e um gravador de tela substituto, o tempo por quadro no percentil 95 ficou entre 29,4 e 33,3 ms, para um limite de 33,3 ms, sem quadro descartado.
+- **Um player só com a biblioteca padrão.** O player em `tkinter` toca o vídeo original a 1920x1080 e desenha a marcação por cima, sem gravar nada e sem dependência nova.
 - **A visão não lê o gabarito.** Um teste de arquitetura e uma execução sem o gabarito garantem que a visão só recebe o vídeo, e os pesos têm o hash conferido antes de serem abertos.
 
 ## Para o currículo e o LinkedIn
