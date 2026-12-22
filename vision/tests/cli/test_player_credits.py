@@ -41,16 +41,26 @@ def test_every_block_has_a_title_and_a_text_in_both_languages(language: str) -> 
         assert table[f"credits.{block}.text"].strip()
 
 
-def test_the_carla_credit_names_the_simulator_the_license_and_the_paper_without_a_version_of_the_license() -> None:
-    for language in LANGUAGES:
-        text = " ".join(f"{block.title} {block.text}" for block in credit_blocks(language))
+CARLA_CREDITS = {
+    "pt-BR": (
+        "Vídeos gerados com o simulador CARLA (carla.org). Os recursos do CARLA são distribuídos sob a "
+        "licença CC-BY. Dosovitskiy et al., CARLA: An Open Urban Driving Simulator, CoRL 2017."
+    ),
+    "en": (
+        "Videos generated with the CARLA simulator (carla.org). CARLA assets are distributed under the "
+        "CC-BY license. Dosovitskiy et al., CARLA: An Open Urban Driving Simulator, CoRL 2017."
+    ),
+}
 
-        assert "CARLA" in text
-        assert "carla.org" in text
-        assert "CC-BY" in text
-        assert "CC-BY 4.0" not in text
-        assert "Dosovitskiy" in text
-        assert "CoRL 2017" in text
+
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_the_carla_credit_names_the_simulator_the_license_and_the_paper_without_a_version_of_the_license(
+    language: str,
+) -> None:
+    blocks = credit_blocks(language)
+
+    assert CreditBlock("CARLA", CARLA_CREDITS[language]) in blocks
+    assert all("CC-BY 4.0" not in f"{block.title} {block.text}" for block in blocks)
 
 
 EPIC_NOTICES = (
