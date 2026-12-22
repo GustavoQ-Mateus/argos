@@ -46,7 +46,7 @@ Medido uma vez, em 20 cenários simulados fixados antes da primeira medição, c
 | Pico de memória da GPU | até 7 GB | 1,15 GB | sim |
 | Tempo da busca, percentil 95 de 100 buscas sobre vídeo já processado | até 2 s | 0,0145 s | sim |
 
-Fora das metas: o acerto de tipo foi 93,9%, a abertura da busca (ler os índices e carregar o modelo de texto) levou 4,31 s, e a velocidade é 66% dos 80 quadros por segundo a que o MVP mira.
+Fora das metas: o acerto de tipo foi 93,9% (as 9 vans do conjunto contam como carro, porque o detector ainda não tem a classe van), a abertura da busca (ler os índices e carregar o modelo de texto) levou 4,31 s, e a velocidade é 66% dos 80 quadros por segundo a que o MVP mira.
 
 **Taxa de passagens.** O resumo publicado mostra 100% de passagens partidas ou misturadas. Isso é um erro de conta do `argos evaluate`, não um resultado do rastreador: a conta juntou os 20 cenários, e os nomes dos veículos se repetem de um cenário para outro. Contada por cenário, como a validação faz, são 17 de 281, ou 6,0%. O resumo original foi mantido como saiu. O valor corrigido, com a causa e o método, está em [vision/evaluation-results/correction-36d759294c14.json](vision/evaluation-results/correction-36d759294c14.json), e foi calculado a partir dos índices gravados, sem rodar nenhum modelo de novo. Em palavras simples: o acompanhamento de um veículo foi interrompido e retomado 260 vezes e a identidade trocou 10 vezes, e 14 das 17 passagens ruins estão num cenário só, o eval16, que é noturno. Nenhuma meta de rastreamento falhou.
 

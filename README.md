@@ -46,7 +46,7 @@ Measured once, on 20 simulated scenarios that were fixed before the first measur
 | Peak GPU memory | at most 7 GB | 1.15 GB | yes |
 | Search time, 95th percentile of 100 searches on processed video | at most 2 s | 0.0145 s | yes |
 
-Not part of the goals: type accuracy was 93.9%, opening the search (reading the indexes and loading the text model) took 4.31 s, and the speed is 66% of the 80 frames per second that the MVP aims at.
+Not part of the goals: type accuracy was 93.9% (the 9 vans of the set are counted as cars, because the detector has no van class yet), opening the search (reading the indexes and loading the text model) took 4.31 s, and the speed is 66% of the 80 frames per second that the MVP aims at.
 
 **Passage rate.** The published summary shows 100% for passages split or mixed. That is a counting error of `argos evaluate`, not a result of the tracker: the count joined the 20 scenarios, and vehicle names repeat from one scenario to the next. Counted per scenario, as the validation does, it is 17 of 281, or 6.0%. The original summary was kept as it came out. The corrected value, with the cause and the method, is in [vision/evaluation-results/correction-36d759294c14.json](vision/evaluation-results/correction-36d759294c14.json), and it was computed from the saved indexes, without running any model again. In plain words: the tracking of a vehicle was interrupted and resumed 260 times and the identity switched 10 times, and 14 of the 17 bad passages are in a single scenario, eval16, a night one. No tracking goal failed.
 

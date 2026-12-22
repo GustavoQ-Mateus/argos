@@ -350,3 +350,7 @@ O valor real, informado pelo autor em 2026-12-22, foi de cerca de US$ 9.
 **Fluxo real.** "SUV cinza com caixa no teto" e "gray SUV with a box on the roof" foram buscadas pela linha de comando no `eval09`, o cenário de avaliação em que o procurado é cinza, sobre o índice gravado pela avaliação oficial, sem processar de novo. O procurado, `vehicle-04`, ficou em primeiro nos dois idiomas, com 0,85 de confiança e as três características confirmadas. O player foi conferido só no cenário de divulgação.
 
 **O que falta para a entrega.** O status passa a `Entregue` quando o PR estiver com todos os checks verdes. O autor autorizou seguir para o PR em 2026-12-22, com as ressalvas do CA-07 e do CA-21 à vista. As metas não atingidas voltam a ser perseguidas nas próximas specs.
+
+### 2026-12-22, revisão do código antes do PR
+- O `/code-review` da branch achou 11 problemas. Dez são corrigidos antes do PR, em `docs/handoff-0.2.0-parte3-revisao.md`. Nenhum muda modelo, limite, frase ou número da avaliação.
+- Limitação registrada: o gabarito marca a única van do catálogo, a Mercedes Sprinter, como carro. São 9 no conjunto de avaliação. Por isso o relatório à parte sobre vans, previsto em "Fora do escopo", saiu vazio no resumo, e cada uma conta como acerto quando é lida como carro. O tipo não tem meta de acerto. O gabarito não muda, porque o conjunto já foi medido, e a van ganha tipo próprio na 0.3.0.
