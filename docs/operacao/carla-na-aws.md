@@ -208,6 +208,34 @@ sudo tail -f /var/log/argos.log
 
 Os logs do preparo, de cada teste e do CARLA chegam ao bucket em `logs/`, e o `fetch` os baixa.
 
+## Depois do `fetch`: processar, buscar, tocar e avaliar
+Esta parte roda na máquina do autor, com a placa de vídeo, e não usa a AWS nem custa nada. A partir de `vision/`, com `uv sync --locked --group gpu`:
+
+```powershell
+uv run argos models fetch
+uv run argos tools fetch
+uv run argos process <vídeo> --camera <nome> --detector small --tracker bytetrack --precision fp32 --siglip-precision fp16
+uv run argos search "<texto>" --json resultado.json --language pt-BR --index <nome>
+uv run argos play resultado.json --candidate 1 --language pt-BR
+```
+
+O `process` grava o índice em `data/index/<nome>.sqlite`. Sem `--index`, o `search` olha todos os índices dessa pasta, então use `--index` para buscar só num vídeo. O `play` abre uma janela de 1920x1080, ou `--width 1600`, toca o vídeo original e mostra a tela de créditos no fim.
+
+A avaliação dos 20 cenários:
+
+```powershell
+uv run argos evaluate
+```
+
+- Os arquivos dos 20 cenários precisam estar em `data/`, como o `fetch` os deixa, e batem com o hash de `vision/evaluation-set.json`. Arquivo diferente ou a mais é recusado antes de qualquer modelo abrir.
+- Os limites vêm de `vision/limits.json`, que precisa estar com `status` `validated`.
+- Os índices dos 20 cenários ficam em `data/index-evaluation/`, separados de `data/index/`, e o registro do MLflow em `data/mlflow/`, os dois fora do git.
+- Com a árvore do git limpa, o resumo vai para `vision/evaluation-results/evaluation-<commit>.json`. Com alteração sem commit, ele vai para `data/evaluation/` com o sufixo `-not-publishable`, e nunca para a pasta pública.
+- Depois de um resumo publicado, o comando só roda de novo com os mesmos limites e o mesmo commit, ou com `--new-spec-version`. Não rode de novo para ajustar um resultado.
+- Se uma conta do próprio `evaluate` sair errada, o resumo publicado não é editado. O valor certo vai para um arquivo à parte na mesma pasta, com nome que não começa por `evaluation-`, dizendo qual resumo corrige, o valor publicado, o valor certo, a causa e o método. É o caso de `vision/evaluation-results/correction-36d759294c14.json`, que recalcula a taxa de passagens partidas a partir de cópias dos índices, sem rodar modelo.
+
+Antes de gravar a tela do `play` para um vídeo de divulgação, confira que o cenário foi processado com os mesmos modelos e limites da avaliação, e que nenhum limite foi ajustado depois da primeira busca.
+
 ## Encerramento automático
 O desligamento apaga a máquina e o disco.
 
