@@ -41,7 +41,7 @@ COLORS: tuple[tuple[Color, re.Pattern[str]], ...] = tuple(
     (color, words(alternatives)) for color, alternatives in COLOR_WORDS.items()
 )
 
-PLATE_TOKEN = r"(?P<plate>[a-z]{3} [0-9][a-z0-9]{3}|(?=[a-z?*-]*[0-9?*])[a-z0-9?*]+(?:-[a-z0-9?*]+)?)"
+PLATE_TOKEN = r"(?P<plate>[a-z]{3}(?: | ?- ?)[0-9][a-z0-9]{3}|(?=[a-z?*-]*[0-9?*])[a-z0-9?*]+(?:-[a-z0-9?*]+)?)"
 PLATE_SEPARATOR = r"(?:\s*[:=#-]\s*|\s+)"
 WORDS_BEFORE_A_NUMBER = (
     "and|ano|ate|bus|car|com|das|dia|dos|for|has|its|mes|nas|new|nos|old|one|por|que|red|rua|sem|suv|tan|the|two|"
@@ -49,13 +49,13 @@ WORDS_BEFORE_A_NUMBER = (
 )
 PLATE_NUMBERS: tuple[re.Pattern[str], ...] = (
     re.compile(
-        rf"\b(?:placa|plate){PLATE_SEPARATOR}"
+        rf"(?<!\bsem )(?<!\bno )(?<!\bmissing )\b(?:placa|plate){PLATE_SEPARATOR}"
         rf"(?:(?:de\s+)?(?:numero|number|final|terminada em|ending in|ends with){PLATE_SEPARATOR})?"
         rf"(?:(?:e|is){PLATE_SEPARATOR})?{PLATE_TOKEN}(?![a-z0-9?*-])"
     ),
     re.compile(
-        rf"(?<![a-z0-9-])(?P<plate>(?!(?:{WORDS_BEFORE_A_NUMBER})\s+[0-9]{{4}})[a-z]{{3}}(?:-|\s+)?[0-9][a-z0-9][0-9]{{2}})"
-        r"(?![a-z0-9-])"
+        rf"(?<![a-z0-9-])(?P<plate>(?!(?:{WORDS_BEFORE_A_NUMBER})(?:\s+(?:-\s*)?|-\s+)[0-9]{{4}})"
+        r"[a-z]{3}(?:\s*-\s*|\s+)?[0-9][a-z0-9][0-9]{2})(?![a-z0-9-])"
     ),
 )
 

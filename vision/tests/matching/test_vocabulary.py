@@ -158,6 +158,9 @@ def test_a_plate_is_requested_as_a_plate_and_never_repeated_in_the_text_kept(tex
         ("carro cinza SIM 0A00", "0A00"),
         ("carro cinza SIM  0A00", "0A00"),
         ("carro cinza SEM 1A23", "1A23"),
+        ("carro cinza SIM - 0A00", "0A00"),
+        ("carro cinza placa SIM - 0A00", "0A00"),
+        ("gray car ABC - 1234", "1234"),
         ("gray car BUS 4C56", "4C56"),
         ("gray car ABC 1234 downtown", "1234"),
         ("carro cinza placa: SIM 0A00", "0A00"),
@@ -179,6 +182,7 @@ def test_a_plate_written_with_a_space_or_punctuation_is_hidden(text: str, secret
     "text",
     [
         "SUV 2020",
+        "SUV - 2020",
         "gray car 2019",
         "van 2015",
         "bus 1200",
@@ -224,6 +228,23 @@ def test_the_first_value_of_the_phrase_wins_and_the_others_are_not_recognized(
     requested = parsed.requested
     assert (requested.vehicle_type, requested.body_style, requested.color) == expected
     assert parsed.unrecognized == leftover
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "carro sem placa - 4 portas",
+        "carro sem placa 4 portas",
+        "gray car with no plate - 4 doors",
+        "gray car with a missing plate: 4 doors",
+    ],
+)
+def test_a_missing_plate_followed_by_a_number_is_still_a_part_anomaly(text: str) -> None:
+    parsed = parse_query(text)
+
+    assert parsed.requested.license_plate is None
+    assert Feature.PART_ANOMALY in parsed.requested.unsupported
+    assert parsed.masked_text == text
 
 
 def test_a_black_plate_is_not_read_as_a_plate_number() -> None:
