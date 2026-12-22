@@ -18,11 +18,11 @@ from argos.vision.domain.video import Frame
 TEXT_LENGTH = 64
 PRECISIONS = {"fp32": torch.float32, "fp16": torch.float16}
 BODY_STYLE_PHRASES = {
-    BodyStyle.SUV: "a photo of an SUV",
-    BodyStyle.HATCHBACK: "a photo of a hatchback car",
-    BodyStyle.SEDAN: "a photo of a sedan car",
-    BodyStyle.COUPE: "a photo of a coupe car",
-    BodyStyle.WAGON: "a photo of a station wagon",
+    BodyStyle.SUV: "an SUV",
+    BodyStyle.HATCHBACK: "a hatchback",
+    BodyStyle.SEDAN: "a sedan",
+    BodyStyle.COUPE: "a coupe",
+    BodyStyle.WAGON: "a station wagon",
 }
 CARGO_PHRASES = {True: "a car with a box on the roof", False: "a car with an empty roof"}
 

@@ -68,7 +68,7 @@ def test_every_phrase_is_lowercased_before_it_is_encoded() -> None:
 
     sent = processor.texts[0]
     assert sent == [phrase.lower() for group in PHRASES.values() for phrase in group]
-    assert "a photo of an suv" in sent
+    assert "an suv" in sent
     assert all(text == text.lower() for text in sent)
 
 

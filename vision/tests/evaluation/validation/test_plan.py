@@ -7,6 +7,7 @@ from argos.evaluation.validation.plan import PLAN_FILE, PlanError, load_plan
 from argos.vision.domain.features import Feature
 
 PIPELINE_THRESHOLD = 0.5
+LIMITS_FILE = PLAN_FILE.with_name("limits.json")
 
 
 def test_the_plan_of_the_repository_is_read_with_its_grids() -> None:
@@ -25,14 +26,15 @@ def test_the_plan_of_the_repository_is_read_with_its_grids() -> None:
     assert plan.maximum_memory_gigabytes == 7
 
 
-def test_the_first_phrases_of_each_feature_are_the_ones_the_observer_uses() -> None:
+def test_the_phrases_of_the_observer_are_the_candidates_chosen_in_the_limits_file() -> None:
     pytest.importorskip("transformers")
     from argos.vision.adapters.siglip_observer import PHRASES
 
+    chosen = json.loads(LIMITS_FILE.read_text(encoding="utf-8"))["models"]["phrase_candidates"]
     candidates = load_plan().phrases
 
     for feature in (Feature.BODY_STYLE, Feature.COLOR, Feature.CARGO):
-        assert candidates.phrases(feature, 0) == PHRASES[feature]
+        assert candidates.phrases(feature, chosen[feature.value]) == PHRASES[feature]
 
 
 def test_the_colour_template_is_filled_with_every_colour_in_order() -> None:
