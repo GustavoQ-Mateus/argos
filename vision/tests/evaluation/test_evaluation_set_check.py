@@ -39,7 +39,7 @@ def manifest_of(hashes: Mapping[str, str]) -> Manifest:
             path=path,
             sha256=sha256,
             origin="test",
-            license="CC-BY-4.0",
+            license="CC-BY",
             recorded_at="2026-12-22T00:00:00Z",
             scenario=path.split("/")[1],
             seed=1,

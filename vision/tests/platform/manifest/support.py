@@ -25,7 +25,7 @@ def valid_file(**changes: Any) -> dict[str, Any]:
         "path": "videos/a.mp4",
         "sha256": HASH_A,
         "origin": "generated here",
-        "license": "CC-BY-4.0",
+        "license": "CC-BY",
         "recorded_at": "2026-12-18T10:00:00Z",
     }
     entry.update(changes)

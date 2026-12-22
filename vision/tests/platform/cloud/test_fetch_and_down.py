@@ -42,7 +42,7 @@ def test_fetch_downloads_results_and_logs_and_registers_only_results(cloud: Fake
         f"carla-probe/{SESSION_FOLDER}/results/done.json",
         f"carla-probe/{SESSION_FOLDER}/results/smoke/frame.png",
     ]
-    assert {entry.license for entry in entries} == {"CC-BY-4.0"}
+    assert {entry.license for entry in entries} == {"CC-BY"}
 
 
 def test_the_local_folder_is_named_by_the_creation_time_and_not_by_the_bucket_name(

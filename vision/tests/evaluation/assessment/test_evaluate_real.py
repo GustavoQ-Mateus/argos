@@ -67,7 +67,7 @@ def register(root: Path, names: list[str]) -> tuple[Path, Path]:
                 "path": path,
                 "sha256": digest,
                 "origin": "copy of a validation scenario for the test of the real path",
-                "license": "CC-BY-4.0",
+                "license": "CC-BY",
                 "recorded_at": "2026-12-22T00:00:00Z",
                 "scenario": name,
                 "seed": 0,

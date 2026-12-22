@@ -85,7 +85,7 @@ def build(
             path=f"scenarios/{name}/{file}",
             sha256=sha256_of(folder / file),
             origin="test",
-            license="CC-BY-4.0",
+            license="CC-BY",
             recorded_at="2026-12-22T00:00:00Z",
             scenario=name,
             seed=1,

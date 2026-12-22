@@ -23,7 +23,7 @@ CONTENT_HASH = "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824
 
 
 def entry(**changes: object) -> NewEntry:
-    return replace(NewEntry("generated here", "CC-BY-4.0"), **changes)
+    return replace(NewEntry("generated here", "CC-BY"), **changes)
 
 
 @pytest.fixture
@@ -52,7 +52,7 @@ def test_add_records_every_required_field_and_passes_the_contract(manifest_path:
     assert recorded.path == "videos/a.bin"
     assert recorded.sha256 == CONTENT_HASH
     assert recorded.origin == "generated here"
-    assert recorded.license == "CC-BY-4.0"
+    assert recorded.license == "CC-BY"
     assert recorded.recorded_at == "2026-12-18T10:30:15Z"
     document = manifest_path.read_text(encoding="utf-8")
     assert not contract_errors(json.loads(document))
