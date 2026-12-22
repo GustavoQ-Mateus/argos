@@ -1,0 +1,35 @@
+{
+  "status": "provisional",
+  "note": "Values for debugging runs only. Library defaults carry their origin, everything else is empty and must be passed with --set until the choice of stop C.",
+  "detector": {
+    "detection_threshold": {"value": 0.5, "origin": "rfdetr 1.13.0, default of RFDETR.predict"}
+  },
+  "tracker": {
+    "ocsort": {
+      "lost_track_buffer": {"value": 30, "origin": "trackers 2.6.1, default of OCSORTTracker"},
+      "minimum_consecutive_frames": {"value": 3, "origin": "trackers 2.6.1, default of OCSORTTracker"},
+      "minimum_iou_threshold": {"value": 0.3, "origin": "trackers 2.6.1, default of OCSORTTracker"},
+      "direction_consistency_weight": {"value": 0.2, "origin": "trackers 2.6.1, default of OCSORTTracker"},
+      "high_conf_det_threshold": {"value": 0.6, "origin": "trackers 2.6.1, default of OCSORTTracker"},
+      "delta_t": {"value": 3, "origin": "trackers 2.6.1, default of OCSORTTracker"}
+    },
+    "bytetrack": {
+      "lost_track_buffer": {"value": 30, "origin": "trackers 2.6.1, default of ByteTrackTracker"},
+      "track_activation_threshold": {"value": 0.7, "origin": "trackers 2.6.1, default of ByteTrackTracker"},
+      "minimum_consecutive_frames": {"value": 2, "origin": "trackers 2.6.1, default of ByteTrackTracker"},
+      "minimum_iou_threshold": {"value": 0.1, "origin": "trackers 2.6.1, default of ByteTrackTracker"},
+      "high_conf_det_threshold": {"value": 0.6, "origin": "trackers 2.6.1, default of ByteTrackTracker"}
+    }
+  },
+  "limits": {
+    "track_close_delay_seconds": {"value": null, "origin": "none, chosen at stop C"},
+    "min_track_frames": {"value": null, "origin": "none, chosen at stop C"},
+    "border_margin_pixels": {"value": null, "origin": "none, chosen at stop C"},
+    "min_crop_width_pixels": {"value": null, "origin": "none, chosen at stop C"},
+    "min_crop_interval_seconds": {"value": null, "origin": "none, chosen at stop C"},
+    "type_confidence": {"value": null, "origin": "none, chosen at stop C"},
+    "body_style_confidence": {"value": null, "origin": "none, chosen at stop C"},
+    "color_confidence": {"value": null, "origin": "none, chosen at stop C"},
+    "cargo_confidence": {"value": null, "origin": "none, chosen at stop C"}
+  }
+}
