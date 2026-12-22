@@ -47,9 +47,9 @@ O CARLA 1.0 roda sobre o Unreal Engine 5, e o autor leu a atualização 22 do co
 | Produto com créditos leva o aviso do Unreal Engine, seção 7(a) | O aviso entra no README e nos créditos dos vídeos |
 | Conteúdo da loja Fab segue outro contrato, seção 1 | Item marcado como "NoAI" não é usado nos cenários |
 
-A versão atual é a 23, de 10 de dezembro de 2026. Segundo o registro de mudanças, ela trata de royalties e do uso por agentes de IA, e não altera a seção 6(e). O projeto usa o pacote oficial do CARLA, sem modificar nem redistribuir o motor.
+A versão atual é a 23, de 10 de dezembro de 2026, lida por inteiro em 22 de dezembro de 2026. Ela reorganizou o contrato, e as seções da tabela, que são as da 22, mudaram de número: as restrições gerais ficam na seção 6, sem limite ao uso para treinar IA, o vídeo renderizado sem royalties fica na 17(a) e o aviso nos créditos fica na 9(a), com o mesmo texto da 7(a). Pela seção 8(a) da 23, cada versão do motor segue o contrato que a Epic forneceu com ela. O projeto usa o pacote oficial do CARLA, sem modificar nem redistribuir o motor.
 
-**Antes do primeiro treino, na etapa 1**, o autor confere a seção 6(e) da versão em vigor, e a lista de conteúdo do CARLA usado nos cenários é conferida contra itens de terceiros. O resultado fica na spec.
+**Antes do primeiro treino, na etapa 1**, o autor confere as restrições gerais da versão em vigor, e a lista de conteúdo do CARLA usado nos cenários é conferida contra itens de terceiros. O resultado fica na spec.
 
 ### 4. Separação entre treino e avaliação
 - A separação é por cenário inteiro, nunca por quadro, porque quadros vizinhos são quase iguais.

@@ -3,7 +3,7 @@
 Status: Aprovada
 Classificação: Post, idealização
 Data: 2026-12-17
-Revisada em: 2026-12-18, pela ADR 0012, 2026-12-19, pelo papel de acesso à AWS e pela política mínima da máquina, 2026-12-20, pelas ADRs 0013 e 0014, e 2026-12-21, pelo cenário de divulgação e pelas decisões do plano da parte 2, todas sem código escrito na parte afetada. Também em 2026-12-21, com o gerador já escrito, pelo semáforo no cenário de divulgação, pelos tons de cinza e prata e pelo marrom no lugar do amarelo e pela gravação aceita do cenário de divulgação. Em 2026-12-22, pelos dois cenários noturnos mantidos e pela cópia da sessão 7 para o Drive, e pela licença do CARLA escrita como CC-BY, sem versão
+Revisada em: 2026-12-18, pela ADR 0012, 2026-12-19, pelo papel de acesso à AWS e pela política mínima da máquina, 2026-12-20, pelas ADRs 0013 e 0014, e 2026-12-21, pelo cenário de divulgação e pelas decisões do plano da parte 2, todas sem código escrito na parte afetada. Também em 2026-12-21, com o gerador já escrito, pelo semáforo no cenário de divulgação, pelos tons de cinza e prata e pelo marrom no lugar do amarelo e pela gravação aceita do cenário de divulgação. Em 2026-12-22, pelos dois cenários noturnos mantidos e pela cópia da sessão 7 para o Drive, e pela licença do CARLA escrita como CC-BY, sem versão, e pelas seções do contrato da Epic na atualização 23
 Branch: `feature/primeiro-veiculo`
 Depende de: spec 0.1.0 entregue e cota de GPU liberada na AWS
 
@@ -124,7 +124,7 @@ O Buf confere estilo e compatibilidade no CI, e o CI falha se os tipos gerados e
 **Avisos que entram no README nesta spec:**
 1. Medir em simulação não prova que o sistema funcionaria numa rua de verdade.
 2. Os vídeos são gerados no CARLA, com crédito e licença CC-BY, como o CARLA declara, sem versão.
-3. O aviso de uso e de direitos do Unreal Engine, com o texto da seção 7(a) do contrato da Epic. Ele também aparece nos créditos do vídeo.
+3. O aviso de uso e de direitos do Unreal Engine, com o texto da seção 7(a) da atualização 22 do contrato da Epic, igual ao da seção 9(a) da atualização 23. Ele também aparece nos créditos do vídeo.
 4. A aceleração pela placa de vídeo usa software proprietário da NVIDIA, opcional e não redistribuído pelo projeto, com o link da licença, pela ADR 0013.
 
 O aviso sobre treino fica para a 0.3.0, porque esta spec não treina nada, e o das placas fictícias, para a 0.6.0, com a primeira leitura.
@@ -267,3 +267,7 @@ Gasto estimado da parte 1: cerca de US$ 4,62. O valor real entra quando o consol
 
 ### 2026-12-22, decisão do autor sobre a licença do CARLA
 - O README e o LICENSE do CARLA dizem só "CC-BY", sem versão. A spec, a ADR 0003 e as referências diziam "CC-BY 4.0" sem fonte para a versão. Passa a valer "CC-BY", como a fonte declara, na spec, na ADR 0003, nas referências, na tela de créditos e no manifesto de dados.
+
+### 2026-12-22, decisão do autor sobre o contrato da Epic
+- O texto dos dois avisos foi conferido na atualização 22, seção 7(a), e na 23, a atual, seção 9(a). É o mesmo nas duas. Nenhuma exige logo nem autoriza o uso dos logos da Epic, então os créditos levam só texto.
+- A ADR 0007 e as referências passam a citar as seções da atualização 23. A decisão da ADR não muda.
