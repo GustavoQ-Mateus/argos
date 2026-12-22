@@ -41,16 +41,15 @@ Medido uma vez, em 20 cenários simulados fixados antes da primeira medição, c
 
 Fora das metas: o acerto de tipo foi 93,9%, a abertura da busca (ler os índices e carregar o modelo de texto) levou 4,31 s, e a velocidade é 66% dos 80 quadros por segundo a que o MVP mira.
 
-**Taxa de passagens.** O resumo publicado mostra 100% de passagens partidas ou misturadas. Isso é um erro de conta do `argos evaluate`, não um resultado do rastreador: a conta juntou os 20 cenários, e os nomes dos veículos se repetem de um cenário para outro. Contada por cenário, como a validação faz, são 17 de 281, ou 6,0%. O resumo original foi mantido como saiu. O valor corrigido, com a causa e o método, está em [vision/evaluation-results/correction-36d759294c14.json](vision/evaluation-results/correction-36d759294c14.json), e foi calculado a partir dos índices gravados, sem rodar nenhum modelo de novo.
+**Taxa de passagens.** O resumo publicado mostra 100% de passagens partidas ou misturadas. Isso é um erro de conta do `argos evaluate`, não um resultado do rastreador: a conta juntou os 20 cenários, e os nomes dos veículos se repetem de um cenário para outro. Contada por cenário, como a validação faz, são 17 de 281, ou 6,0%. O resumo original foi mantido como saiu. O valor corrigido, com a causa e o método, está em [vision/evaluation-results/correction-36d759294c14.json](vision/evaluation-results/correction-36d759294c14.json), e foi calculado a partir dos índices gravados, sem rodar nenhum modelo de novo. Em palavras simples: o acompanhamento de um veículo foi interrompido e retomado 260 vezes e a identidade trocou 10 vezes, e 14 das 17 passagens ruins estão num cenário só, o eval16, que é noturno. Nenhuma meta de rastreamento falhou.
 
 ### O que falhou
 - **Dois critérios de aceite da spec não foram cumpridos.** O critério CA-13 pede que toda meta da tabela seja atingida, e cinco não foram: primeiro lugar em português, carroceria, cor, carga no teto e cor não observada. O critério CA-14 pede que a busca completa ponha o veículo certo em primeiro lugar em mais cenários que cada referência simples, e ela não pôs.
 - **A busca completa não superou a busca só pelo texto.** Primeiros lugares: busca completa 16 em inglês e 15 em português, semelhança só do texto 16 nos dois, e só as características 8 nos dois. Em inglês empatou com o texto sozinho, e em português perdeu por um cenário. Os dois ficam com 20 de 20 entre os cinco primeiros.
 - **Cor é a característica mais fraca.** Ela fica abaixo da meta também de dia (75,2%, 137 observadas de 173) e muito pior à noite (26,1%, 46 observadas de 68). A carga no teto é 88,5% de dia e 47,5% à noite.
-- **Veículos grandes são lidos bem pior que carros.** Cor com 23,1% (13 observadas) e carga no teto com 51,3% (39 observadas) nos grandes, contra 65,9% e 77,1% nos carros. A carroceria não tem leituras para eles.
-- **O rastreamento parte muito os veículos.** A identidade trocou 10 vezes e as trilhas foram fragmentadas 260 vezes, embora o HOTA e a taxa de passagens tenham cumprido a meta.
+- **Veículos grandes são lidos bem pior que carros.** Cor com 23,1% (13 observadas) e carga no teto com 51,3% (39 observadas) nos grandes, contra 65,9% e 77,1% nos carros. A carroceria não é medida em veículos grandes, só em carros.
 
-Os dois critérios não cumpridos foram aceitos pelo autor nesta versão, e o treino das próprias características é o escopo da próxima spec.
+O autor decidiu entregar esta versão com os dois critérios registrados como falha, à vista, e o treino das próprias características é o escopo da próxima spec.
 
 O cenário de demonstração do player, uma rua com semáforo, foi feito para demonstração e fica fora de todos os números acima.
 

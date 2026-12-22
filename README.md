@@ -41,16 +41,15 @@ Measured once, on 20 simulated scenarios that were fixed before the first measur
 
 Not part of the goals: type accuracy was 93.9%, opening the search (reading the indexes and loading the text model) took 4.31 s, and the speed is 66% of the 80 frames per second that the MVP aims at.
 
-**Passage rate.** The published summary shows 100% for passages split or mixed. That is a counting error of `argos evaluate`, not a result of the tracker: the count joined the 20 scenarios, and vehicle names repeat from one scenario to the next. Counted per scenario, as the validation does, it is 17 of 281, or 6.0%. The original summary was kept as it came out. The corrected value, with the cause and the method, is in [vision/evaluation-results/correction-36d759294c14.json](vision/evaluation-results/correction-36d759294c14.json), and it was computed from the saved indexes, without running any model again.
+**Passage rate.** The published summary shows 100% for passages split or mixed. That is a counting error of `argos evaluate`, not a result of the tracker: the count joined the 20 scenarios, and vehicle names repeat from one scenario to the next. Counted per scenario, as the validation does, it is 17 of 281, or 6.0%. The original summary was kept as it came out. The corrected value, with the cause and the method, is in [vision/evaluation-results/correction-36d759294c14.json](vision/evaluation-results/correction-36d759294c14.json), and it was computed from the saved indexes, without running any model again. In plain words: the follow of a vehicle was interrupted and resumed 260 times and the identity switched 10 times, and 14 of the 17 bad passages are in a single scenario, eval16, a night one. No tracking goal failed.
 
 ### What failed
 - **Two acceptance criteria of the spec were not met.** Criterion CA-13 asks that every goal in the table be met, and five were not: Portuguese first place, body style, color, roof cargo and color not observed. Criterion CA-14 asks that the full search put the right vehicle first in more scenarios than each simple reference, and it did not.
 - **The full search did not beat the search by text alone.** First places: full search 16 in English and 15 in Portuguese, text similarity alone 16 in both, and features alone 8 in both. In English it tied with the text alone, and in Portuguese it lost by one scenario. Both are 20 of 20 in the top five.
 - **Color is the weakest feature.** It is below the goal also by day (75.2%, 137 observed of 173) and much worse at night (26.1%, 46 observed of 68). Roof cargo is 88.5% by day and 47.5% at night.
-- **Large vehicles are read much worse than cars.** Color 23.1% (13 observed) and roof cargo 51.3% (39 observed) for large vehicles, against 65.9% and 77.1% for cars. Body style has no readings for them.
-- **Tracking splits vehicles a lot.** The identity switched 10 times and the tracks were fragmented 260 times, although HOTA and the passage rate met their goals.
+- **Large vehicles are read much worse than cars.** Color 23.1% (13 observed) and roof cargo 51.3% (39 observed) for large vehicles, against 65.9% and 77.1% for cars. Body style is not measured on large vehicles, only on cars.
 
-The two missed criteria were accepted by the author for this version, and the training of the features themselves is the scope of the next spec.
+The author decided to deliver this version with the two criteria registered as failed, in plain sight, and the training of the features themselves is the scope of the next spec.
 
 The demonstration scenario of the player, a street with a traffic light, was made for demonstration, and it is outside every number above.
 
