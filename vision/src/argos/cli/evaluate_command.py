@@ -8,7 +8,9 @@ import typer
 from argos.cli.context import settings_of
 from argos.cli.notice import show_product_notice
 from argos.cli.process_command import FAILURE_EXIT_CODE
+from argos.evaluation.assessment.targets import EVALUATION_SCENARIOS
 from argos.platform.config import REPOSITORY_ROOT
+from argos.platform.manifest.store import DEFAULT_MANIFEST_PATH
 
 VISION_FOLDER = REPOSITORY_ROOT / "vision"
 DEFAULT_LIMITS_FILE = VISION_FOLDER / "limits.json"
@@ -49,7 +51,15 @@ def evaluate(
         raise typer.Exit(FAILURE_EXIT_CODE)
 
 
-def run(data_dir: Path, limits_file: Path, output: Path, new_spec_version: bool) -> bool:
+def run(
+    data_dir: Path,
+    limits_file: Path,
+    output: Path,
+    new_spec_version: bool,
+    evaluation_set_file: Path = EVALUATION_SET_FILE,
+    manifest_path: Path = DEFAULT_MANIFEST_PATH,
+    expected_scenarios: int = EVALUATION_SCENARIOS,
+) -> bool:
     from argos.evaluation.adapters.evaluation_runtime import build_ports, make_deterministic
     from argos.evaluation.adapters.evaluation_set import admit_evaluation, load_evaluation_set
     from argos.evaluation.adapters.validation_scenarios import SESSION, load_truth
@@ -63,19 +73,22 @@ def run(data_dir: Path, limits_file: Path, output: Path, new_spec_version: bool)
     from argos.platform.manifest.store import read_manifest
 
     limits = load_frozen_limits(limits_file)
-    evaluation_set = load_evaluation_set(EVALUATION_SET_FILE)
-    admitted = admit_evaluation(evaluation_set, data_dir / SESSION_FOLDER / SESSION / RESULTS_PATH, read_manifest())
+    evaluation_set = load_evaluation_set(evaluation_set_file)
+    admitted = admit_evaluation(
+        evaluation_set, data_dir / SESSION_FOLDER / SESSION / RESULTS_PATH, read_manifest(manifest_path)
+    )
     scenarios = {scenario.name: scenario for scenario in admitted}
     request = EvaluationRequest(
         names=evaluation_set.names,
         truths={name: load_truth(scenario) for name, scenario in scenarios.items()},
         limits=limits,
-        evaluation_set_sha256=hashlib.sha256(EVALUATION_SET_FILE.read_bytes()).hexdigest(),
+        evaluation_set_sha256=hashlib.sha256(evaluation_set_file.read_bytes()).hexdigest(),
         settings=SearchSettings(Aggregation(SEARCH_AGGREGATION), SEARCH_LIMIT, limits.resolved.detection_threshold),
         new_spec_version=new_spec_version,
         public_folder=output,
         private_folder=data_dir / PRIVATE_FOLDER,
         seed=RUN_SEED,
+        expected_scenarios=expected_scenarios,
     )
     make_deterministic(RUN_SEED)
     score_floor = load_plan().score_floor
