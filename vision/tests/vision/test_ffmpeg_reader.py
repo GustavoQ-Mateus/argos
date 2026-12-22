@@ -1,4 +1,6 @@
 import subprocess
+import sys
+import time
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
@@ -7,6 +9,7 @@ import pytest
 
 from argos.platform.config import load_settings
 from argos.platform.tools import ToolError, ffmpeg_tool, require_tool
+from argos.vision.adapters import ffmpeg_reader
 from argos.vision.adapters.ffmpeg_reader import (
     MAX_DURATION_SECONDS,
     FfmpegReader,
@@ -140,3 +143,41 @@ def test_a_read_that_takes_too_long_is_stopped(programs: Mapping[str, Path], red
 
     with pytest.raises(VideoError, match="too long"):
         list(impatient.frames(red_video))
+
+
+@pytest.mark.integration
+def test_the_time_the_consumer_takes_does_not_count_against_the_read_limit(
+    programs: Mapping[str, Path], red_video: Path
+) -> None:
+    reader = FfmpegReader.from_programs(programs, read_timeout_seconds=2.0)
+    frames = 0
+
+    for _ in reader.frames(red_video):
+        frames += 1
+        time.sleep(0.15)
+
+    assert frames == 20
+
+
+@pytest.mark.integration
+def test_a_decoder_that_stops_sending_frames_is_killed(
+    programs: Mapping[str, Path], red_video: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    impatient = FfmpegReader.from_programs(programs, read_timeout_seconds=0.5)
+    start_process = subprocess.Popen
+    silent = [sys.executable, "-c", "import time; time.sleep(60)"]
+
+    def properties(video: Path) -> VideoProperties:
+        return VideoProperties(320, 180, 10.0, 2.0)
+
+    def stalled(command: list[str], stdout: int, stderr: object) -> subprocess.Popen[bytes]:
+        return start_process(silent, stdout=stdout)
+
+    monkeypatch.setattr(impatient, "properties", properties)
+    monkeypatch.setattr(ffmpeg_reader.subprocess, "Popen", stalled)
+    started = time.monotonic()
+
+    with pytest.raises(VideoError, match="too long"):
+        list(impatient.frames(red_video))
+
+    assert time.monotonic() - started < 30

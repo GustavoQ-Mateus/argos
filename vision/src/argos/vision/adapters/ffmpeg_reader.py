@@ -2,6 +2,7 @@ import json
 import subprocess
 import tempfile
 import threading
+import time
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from fractions import Fraction
@@ -130,34 +131,54 @@ class FfmpegReader:
                 [*command, *input_arguments(video), *output, *raw], stdout=subprocess.PIPE, stderr=errors
             )
             expired = threading.Event()
-            watchdog = threading.Timer(self._read_timeout_seconds, self._expire, (process, expired))
-            watchdog.start()
             try:
-                yield from self._read(process, width, height, limit, video.name)
+                yield from self._read(process, width, height, limit, video.name, expired)
                 process.wait(timeout=PROBE_TIMEOUT_SECONDS)
                 if expired.is_set():
                     raise VideoError(f"reading {video.name} took too long, so it was stopped")
                 if process.returncode != 0:
                     raise VideoError(f"{video.name} could not be decoded")
             finally:
-                watchdog.cancel()
                 process.kill()
                 process.wait()
                 if process.stdout is not None:
                     process.stdout.close()
 
-    @staticmethod
-    def _read(process: subprocess.Popen[bytes], width: int, height: int, limit: int, name: str) -> Iterator[Frame]:
-        if process.stdout is None:
-            raise VideoError("the decoder has no output stream")
+    def _read(
+        self,
+        process: subprocess.Popen[bytes],
+        width: int,
+        height: int,
+        limit: int,
+        name: str,
+        expired: threading.Event,
+    ) -> Iterator[Frame]:
         size = width * height * CHANNELS
+        remaining_seconds = self._read_timeout_seconds
         for count in range(limit + 1):
-            data = process.stdout.read(size)
+            started = time.perf_counter()
+            data = self._read_within(process, size, remaining_seconds, expired)
+            remaining_seconds -= time.perf_counter() - started
             if len(data) < size:
                 return
             if count == limit:
                 raise VideoError(f"{name} has more frames than the limit of {limit}")
             yield np.frombuffer(data, dtype=np.uint8).reshape(height, width, CHANNELS)
+
+    def _read_within(
+        self, process: subprocess.Popen[bytes], size: int, seconds: float, expired: threading.Event
+    ) -> bytes:
+        if process.stdout is None:
+            raise VideoError("the decoder has no output stream")
+        if seconds <= 0:
+            self._expire(process, expired)
+            return b""
+        watchdog = threading.Timer(seconds, self._expire, (process, expired))
+        watchdog.start()
+        try:
+            return process.stdout.read(size)
+        finally:
+            watchdog.cancel()
 
     @staticmethod
     def _expire(process: subprocess.Popen[bytes], expired: threading.Event) -> None:
