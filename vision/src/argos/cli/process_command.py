@@ -8,6 +8,7 @@ import structlog
 import typer
 
 from argos.cli.context import settings_of
+from argos.cli.notice import show_product_notice
 from argos.platform.config import REPOSITORY_ROOT
 from argos.platform.downloads import IntegrityError
 from argos.platform.models import ModelMissingError
@@ -39,6 +40,7 @@ def process(
     set_limit: Annotated[list[str] | None, typer.Option("--set", help="Limit as name=value, repeatable")] = None,
     index_id: Annotated[str | None, typer.Option(help="Name of the index file, the camera by default")] = None,
 ) -> None:
+    show_product_notice()
     logger = structlog.get_logger()
     data_dir = settings_of(context).data_dir
     try:
