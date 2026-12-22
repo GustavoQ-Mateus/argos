@@ -1,6 +1,6 @@
 # Spec v0.2.0, primeiro veículo encontrado
 
-Status: Aprovada
+Status: Entregue
 Classificação: Post, idealização
 Data: 2026-12-17
 Revisada em: 2026-12-18, pela ADR 0012, 2026-12-19, pelo papel de acesso à AWS e pela política mínima da máquina, 2026-12-20, pelas ADRs 0013 e 0014, e 2026-12-21, pelo cenário de divulgação e pelas decisões do plano da parte 2, todas sem código escrito na parte afetada. Também em 2026-12-21, com o gerador já escrito, pelo semáforo no cenário de divulgação, pelos tons de cinza e prata e pelo marrom no lugar do amarelo e pela gravação aceita do cenário de divulgação. Em 2026-12-22, pelos dois cenários noturnos mantidos e pela cópia da sessão 7 para o Drive, e pela licença do CARLA escrita como CC-BY, sem versão, e pelas seções do contrato da Epic na atualização 23, e pela exceção para abrir o PR com o CA-13 e o CA-14 registrados como falha
@@ -340,17 +340,21 @@ O valor real, informado pelo autor em 2026-12-22, foi de cerca de US$ 9.
 | CA-13 | **Falhou**, aceito por exceção | Cinco metas não atingidas: primeiro lugar em português, carroceria, cor, carga no teto e cor não observada. `vision/evaluation-results/evaluation-36d759294c14.json` |
 | CA-14 | **Falhou**, aceito por exceção | Contra a referência só pelo texto, empate em inglês, 16 a 16, e derrota em português, 15 a 16 |
 | CA-15 | Passou | Duas execuções com a mesma ordem de candidatos e as mesmas métricas de acerto |
-| CA-16 | Passou localmente | `tests/contract/test_search_result_json.py`, `tests/repository/test_generated_contract.py` e `buf lint`. A execução no CI sai com o PR |
+| CA-16 | Passou | `tests/contract/test_search_result_json.py`, `tests/repository/test_generated_contract.py` e `buf lint` e `buf format`, nesta máquina e no CI do PR. A comparação com a versão anterior não tinha com o que comparar, porque a `main` ainda não tinha contrato |
 | CA-17 | Passou | `tests/evaluation/assessment/test_evaluate.py` e `tests/cli/test_search_command.py`, com placa de exemplo, porque a T-03 não permitiu placa própria |
 | CA-18 | Passou | Os dois vídeos revistos por completo e aprovados pelo autor em 2026-12-22, e `tests/cli/test_player_never_records.py` |
-| CA-19 | Passou, falta a revisão no PR | Os quatro avisos, os números com o tamanho da amostra e o caminho do resumo estão nos dois READMEs |
-| CA-20 | Local passou, PR pendente | No Windows, com o grupo `gpu`: `ruff format` e `ruff check` limpos, `pyright` sem erros, 2101 testes passando e 2 pulados conhecidos, com os de integração incluídos, 84% de cobertura, licenças aceitas, Buf e Terraform limpos. O `argos evaluate` não foi rodado de novo, pela regra da avaliação única. Faltam os checks do PR |
+| CA-19 | Passou | Os quatro avisos, os números com o tamanho da amostra e o caminho do resumo estão nos dois READMEs, revistos no PR #6 |
+| CA-20 | Passou | No Windows, com o grupo `gpu`: `ruff format` e `ruff check` limpos, `pyright` sem erros, 2198 testes passando e 2 pulados conhecidos, com os de integração incluídos, 84% de cobertura, licenças aceitas, Buf e Terraform limpos. O `argos evaluate` não foi rodado de novo, pela regra da avaliação única. No PR #6, os sete checks verdes em `ff6dded`, o último commit de código, com 2133 testes passando e 41 pulados no Linux, que não tem os modelos, a tela nem os vídeos. Depois dele só mudou documentação, e o merge exige os checks verdes de novo |
 | CA-21 | Passou com ressalva | `tests/evaluation/generator/test_acceptance.py`, amostras aprovadas pelo autor em 2026-12-21 e mesmos modelos e limites da avaliação. Ressalva: a tabela da seção 3 pede a carga apoiada no teto, e ela flutua um pouco |
 
-**Fluxo real.** "SUV cinza com caixa no teto" e "gray SUV with a box on the roof" foram buscadas pela linha de comando no `eval09`, o cenário de avaliação em que o procurado é cinza, sobre o índice gravado pela avaliação oficial, sem processar de novo. O procurado, `vehicle-04`, ficou em primeiro nos dois idiomas, com 0,85 de confiança e as três características confirmadas. O player foi conferido só no cenário de divulgação.
+**Fluxo real.** "SUV cinza com caixa no teto" e "gray SUV with a box on the roof" foram buscadas pela linha de comando no `eval09`, o cenário de avaliação em que o procurado é cinza, sobre o índice gravado pela avaliação oficial, sem processar de novo. O procurado, `vehicle-04`, ficou em primeiro nos dois idiomas, com 0,85 de confiança e as três características confirmadas. A busca foi repetida depois das correções da revisão, com o mesmo resultado, e as duas do cenário de divulgação saíram idênticas às do vídeo publicado. O player foi conferido só no cenário de divulgação.
 
-**O que falta para a entrega.** O status passa a `Entregue` quando o PR estiver com todos os checks verdes. O autor autorizou seguir para o PR em 2026-12-22, com as ressalvas do CA-07 e do CA-21 à vista. As metas não atingidas voltam a ser perseguidas nas próximas specs.
+**Entrega.** O autor autorizou o PR e o merge em 2026-12-22, com as ressalvas do CA-07 e do CA-21 à vista. As metas não atingidas voltam a ser perseguidas nas próximas specs.
 
 ### 2026-12-22, revisão do código antes do PR
-- O `/code-review` da branch achou 11 problemas. Dez são corrigidos antes do PR, em `docs/handoff-0.2.0-parte3-revisao.md`. Nenhum muda modelo, limite, frase ou número da avaliação.
+- O `/code-review` da branch achou 11 problemas. Dez foram corrigidos, com o pedido em `docs/handoff-0.2.0-parte3-revisao.md` e o resultado em `docs/relatorio-0.2.0-parte3-fechamento.md`. Nenhum muda modelo, limite, frase ou número da avaliação.
 - Limitação registrada: o gabarito marca a única van do catálogo, a Mercedes Sprinter, como carro. São 9 no conjunto de avaliação. Por isso o relatório à parte sobre vans, previsto em "Fora do escopo", saiu vazio no resumo, e cada uma conta como acerto quando é lida como carro. O tipo não tem meta de acerto. O gabarito não muda, porque o conjunto já foi medido, e a van ganha tipo próprio na 0.3.0.
+- O CI do PR mostrou mais três pontos, também corrigidos: um alerta do CodeQL num teste, testes que só falhavam no Linux e um defeito do produto, em que a mensagem de tempo esgotado perdia a saída normal do comando.
+- As quatro exceções do Trivy, em `infra/main.tf` e `infra/base/main.tf`, foram aprovadas pelo autor, com o motivo em N-04 e N-05 do modelo de ameaças.
+- Limitações que ficaram: uma placa antiga cujas letras formam uma palavra comum, como "rua 1234", não é mascarada quando vem com espaço e sem "placa" antes. No sentido contrário, três letras seguidas de um ano, como "gol 2015", são lidas como placa. Um índice com SQLite válido e um valor inválido dentro ainda termina em erro sem mensagem própria.
+- Não verificado: o `argos cloud` corrigido só rodou contra a nuvem falsa, e o custo do novo limite de leitura não foi medido num vídeo longo.

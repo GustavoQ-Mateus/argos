@@ -4,7 +4,7 @@ Ficha de divulgação. Atualizada ao fechar cada spec, é a base dos posts no Li
 
 ## Estado atual
 - **Em uma frase:** projeto de estudo que encontra, num vídeo simulado, o veículo descrito por uma frase em português ou inglês, como "SUV cinza com carga no teto", e mostra num player o que bateu, o que divergiu e o que não foi observado.
-- **Última spec concluída:** 0.2.0, Primeiro veículo encontrado, com entrega no merge do PR. Cinco metas e a comparação com a busca só por texto não foram atingidas, e o autor aceitou entregar assim, com as falhas à vista.
+- **Última spec concluída:** 0.2.0, Primeiro veículo encontrado, entregue em 2026-12-22. Cinco metas e a comparação com a busca só por texto não foram atingidas, e o autor aceitou entregar assim, com as falhas à vista.
 - **Próxima spec:** 0.3.0, Detector próprio e de peças, ainda não escrita.
 - **Situação do projeto:** ativo.
 
