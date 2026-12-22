@@ -18,7 +18,7 @@ Open source study project, with no client and no real-world use. It does not ide
 - From the foundation (spec 0.1.0): configuration validated at startup, structured JSON logs, experiment registry on MLflow, a manifest of data files with hash, origin and license, an architecture test with import-linter, and a CI with lint, types, tests, license check, secret scan, vulnerability scan and CodeQL.
 
 ## Results
-Measured once, on 20 simulated scenarios that were fixed before the first measurement, with 280 vehicles counted, 281 passages with an identity and 6 without. It is a small sample: one scenario is 5 points. Read the numbers as a guide, not as a guarantee. The summary that backs every number is [vision/evaluation-results/evaluation-36d759294c14.json](vision/evaluation-results/evaluation-36d759294c14.json). It was produced at commit `36d7592` with RF-DETR Small, the ByteTrack tracker and SigLIP 2 Base, on an RTX 4060 laptop GPU.
+Measured once, on 20 simulated scenarios that were fixed before the first measurement, with 280 vehicles counted (the spec counts vehicles at least 64 pixels wide and half visible), 281 passages with an identity and 6 without. It is a small sample: one scenario is 5 points. Read the numbers as a guide, not as a guarantee. The summary that backs every number is [vision/evaluation-results/evaluation-36d759294c14.json](vision/evaluation-results/evaluation-36d759294c14.json). It was produced at commit `36d7592` with RF-DETR Small, the ByteTrack tracker and SigLIP 2 Base, on an RTX 4060 laptop GPU.
 
 | Measure | Goal | Measured | Met |
 |---|---|---|---|
@@ -46,7 +46,7 @@ Not part of the goals: type accuracy was 93.9%, opening the search (reading the 
 ### What failed
 - **Two acceptance criteria of the spec were not met.** Criterion CA-13 asks that every goal in the table be met, and five were not: Portuguese first place, body style, color, roof cargo and color not observed. Criterion CA-14 asks that the full search put the right vehicle first in more scenarios than each simple reference, and it did not.
 - **The full search did not beat the search by text alone.** First places: full search 16 in English and 15 in Portuguese, text similarity alone 16 in both, and features alone 8 in both. In English it tied with the text alone, and in Portuguese it lost by one scenario. Both are 20 of 20 in the top five.
-- **Color is the weakest feature, and night is the reason.** Color accuracy was 26.1% at night (46 observed of 68) against 75.2% in the other scenarios (137 observed of 173). Roof cargo had the same pattern: 47.5% at night and 88.5% otherwise.
+- **Color is the weakest feature.** It is below the goal also by day (75.2%, 137 observed of 173) and much worse at night (26.1%, 46 observed of 68). Roof cargo is 88.5% by day and 47.5% at night.
 - **Large vehicles are read much worse than cars.** Color 23.1% (13 observed) and roof cargo 51.3% (39 observed) for large vehicles, against 65.9% and 77.1% for cars. Body style has no readings for them.
 - **Tracking splits vehicles a lot.** The identity switched 10 times and the tracks were fragmented 260 times, although HOTA and the passage rate met their goals.
 
@@ -95,7 +95,7 @@ uv run argos data verify
 `experiment ui` opens the MLflow screen on `127.0.0.1` only. Files and records live under the data folder, which git ignores.
 
 ## Repeat the evaluation
-The videos and the ground truth of the scenarios are not in the repository. The definition and the seed of each scenario are in [vision/scenarios/](vision/scenarios/), the scenarios are generated in CARLA as the [runbook](docs/operacao/carla-na-aws.md) describes, and [vision/evaluation-set.json](vision/evaluation-set.json) holds the hash of every file of the evaluation set, so a different file is refused. With the files in the data folder:
+Repeating it needs the exact files of the evaluation set, and they are not in the repository: the complete set of videos is not published, because of its size, and generating a scenario again from its seed may not give an identical video. The definition and the seed of each scenario are in [vision/scenarios/](vision/scenarios/), and [vision/evaluation-set.json](vision/evaluation-set.json) holds the hash of every file of the set. The command reads the files from the session folder fixed in the code, `data/carla-probe/session-20261221T235820Z/results/`, and refuses any file that is different, missing or extra. Scenarios generated again, as the [runbook](docs/operacao/carla-na-aws.md) describes, are new scenarios and cannot be used in this evaluation. With the exact files in that folder:
 ```
 cd vision
 uv run argos evaluate

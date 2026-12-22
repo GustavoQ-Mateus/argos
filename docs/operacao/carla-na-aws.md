@@ -227,7 +227,7 @@ A avaliação dos 20 cenários:
 uv run argos evaluate
 ```
 
-- Os arquivos dos 20 cenários precisam estar em `data/`, como o `fetch` os deixa, e batem com o hash de `vision/evaluation-set.json`. Arquivo diferente ou a mais é recusado antes de qualquer modelo abrir.
+- Os arquivos precisam ser exatamente os do conjunto fixado, na pasta `data/carla-probe/session-20261221T235820Z/results/`, e bater com o hash de `vision/evaluation-set.json`. Arquivo diferente, faltando ou a mais é recusado antes de qualquer modelo abrir, e outra pasta de sessão é recusada. Cenário gerado de novo pela semente pode não dar vídeo idêntico (ADR 0007), então ele é um cenário novo e não serve para esta avaliação.
 - Os limites vêm de `vision/limits.json`, que precisa estar com `status` `validated`.
 - Os índices dos 20 cenários ficam em `data/index-evaluation/`, separados de `data/index/`, e o registro do MLflow em `data/mlflow/`, os dois fora do git.
 - Com a árvore do git limpa, o resumo vai para `vision/evaluation-results/evaluation-<commit>.json`. Com alteração sem commit, ele vai para `data/evaluation/` com o sufixo `-not-publishable`, e nunca para a pasta pública.

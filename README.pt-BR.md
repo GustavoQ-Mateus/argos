@@ -18,7 +18,7 @@ Projeto open source de estudo, sem cliente e sem uso real. Não identifica pesso
 - Do alicerce (spec 0.1.0): configuração validada na subida, logs estruturados em JSON, registro de experimentos no MLflow, manifesto dos arquivos de dados com hash, origem e licença, teste de arquitetura com import-linter e um CI com lint, tipos, testes, verificação de licenças, busca de segredos, busca de vulnerabilidades e CodeQL.
 
 ## Resultados
-Medido uma vez, em 20 cenários simulados fixados antes da primeira medição, com 280 veículos contados, 281 passagens com identidade e 6 sem. É uma amostra pequena: um cenário vale 5 pontos. Leia os números como uma indicação, não como garantia. O resumo que comprova cada número é [vision/evaluation-results/evaluation-36d759294c14.json](vision/evaluation-results/evaluation-36d759294c14.json). Ele foi gerado no commit `36d7592`, com o RF-DETR Small, o rastreador ByteTrack e o SigLIP 2 Base, numa placa RTX 4060 de notebook.
+Medido uma vez, em 20 cenários simulados fixados antes da primeira medição, com 280 veículos contados (a spec conta veículos com pelo menos 64 pixels de largura e metade visível), 281 passagens com identidade e 6 sem. É uma amostra pequena: um cenário vale 5 pontos. Leia os números como uma indicação, não como garantia. O resumo que comprova cada número é [vision/evaluation-results/evaluation-36d759294c14.json](vision/evaluation-results/evaluation-36d759294c14.json). Ele foi gerado no commit `36d7592`, com o RF-DETR Small, o rastreador ByteTrack e o SigLIP 2 Base, numa placa RTX 4060 de notebook.
 
 | Medida | Meta | Medido | Atingida |
 |---|---|---|---|
@@ -46,7 +46,7 @@ Fora das metas: o acerto de tipo foi 93,9%, a abertura da busca (ler os índices
 ### O que falhou
 - **Dois critérios de aceite da spec não foram cumpridos.** O critério CA-13 pede que toda meta da tabela seja atingida, e cinco não foram: primeiro lugar em português, carroceria, cor, carga no teto e cor não observada. O critério CA-14 pede que a busca completa ponha o veículo certo em primeiro lugar em mais cenários que cada referência simples, e ela não pôs.
 - **A busca completa não superou a busca só pelo texto.** Primeiros lugares: busca completa 16 em inglês e 15 em português, semelhança só do texto 16 nos dois, e só as características 8 nos dois. Em inglês empatou com o texto sozinho, e em português perdeu por um cenário. Os dois ficam com 20 de 20 entre os cinco primeiros.
-- **Cor é a característica mais fraca, e a noite é o motivo.** O acerto de cor foi 26,1% à noite (46 observadas de 68) contra 75,2% nos outros cenários (137 observadas de 173). A carga no teto seguiu o mesmo padrão: 47,5% à noite e 88,5% nos outros.
+- **Cor é a característica mais fraca.** Ela fica abaixo da meta também de dia (75,2%, 137 observadas de 173) e muito pior à noite (26,1%, 46 observadas de 68). A carga no teto é 88,5% de dia e 47,5% à noite.
 - **Veículos grandes são lidos bem pior que carros.** Cor com 23,1% (13 observadas) e carga no teto com 51,3% (39 observadas) nos grandes, contra 65,9% e 77,1% nos carros. A carroceria não tem leituras para eles.
 - **O rastreamento parte muito os veículos.** A identidade trocou 10 vezes e as trilhas foram fragmentadas 260 vezes, embora o HOTA e a taxa de passagens tenham cumprido a meta.
 
@@ -95,7 +95,7 @@ uv run argos data verify
 O `experiment ui` abre a tela do MLflow só em `127.0.0.1`. Os arquivos e registros ficam na pasta de dados, que o git ignora.
 
 ## Repetir a avaliação
-Os vídeos e o gabarito dos cenários não estão no repositório. A definição e a semente de cada cenário estão em [vision/scenarios/](vision/scenarios/), os cenários são gerados no CARLA como o [runbook](docs/operacao/carla-na-aws.md) descreve, e o [vision/evaluation-set.json](vision/evaluation-set.json) guarda o hash de cada arquivo do conjunto de avaliação, então um arquivo diferente é recusado. Com os arquivos na pasta de dados:
+Repetir exige os arquivos exatos do conjunto de avaliação, e eles não estão no repositório: o conjunto completo de vídeos não é publicado, pelo tamanho, e gerar um cenário de novo pela semente pode não dar um vídeo idêntico. A definição e a semente de cada cenário estão em [vision/scenarios/](vision/scenarios/), e o [vision/evaluation-set.json](vision/evaluation-set.json) guarda o hash de cada arquivo do conjunto. O comando lê os arquivos da pasta da sessão fixada no código, `data/carla-probe/session-20261221T235820Z/results/`, e recusa qualquer arquivo diferente, faltando ou a mais. Cenários gerados de novo, como o [runbook](docs/operacao/carla-na-aws.md) descreve, são cenários novos e não servem para esta avaliação. Com os arquivos exatos nessa pasta:
 ```
 cd vision
 uv run argos evaluate
