@@ -225,9 +225,17 @@ def test_vectors_of_different_sizes_are_refused() -> None:
 
 def test_the_same_passage_in_two_sources_is_refused() -> None:
     first = FakeSource(video("camera-0", (passage("a", BodyStyle.SUV, Color.GRAY), [[1.0, 0.0]])))
-    second = FakeSource(video("camera-0", (passage("a", BodyStyle.SUV, Color.GRAY), [[1.0, 0.0]])))
+    second = FakeSource(video("camera-1", (passage("a", BodyStyle.SUV, Color.GRAY), [[1.0, 0.0]])))
 
     with pytest.raises(SearchError, match="twice"):
+        search("gray SUV", [first, second], FakeEncoder([1.0, 0.0]), PARAMETERS)
+
+
+def test_two_indexes_of_the_same_camera_are_refused_and_say_how_to_pick_one() -> None:
+    first = FakeSource(video("camera-0", (passage("a", BodyStyle.SUV, Color.GRAY), [[1.0, 0.0]])))
+    second = FakeSource(video("camera-0", (passage("b", BodyStyle.SUV, Color.GRAY), [[1.0, 0.0]])))
+
+    with pytest.raises(SearchError, match=r"camera-0.*--index"):
         search("gray SUV", [first, second], FakeEncoder([1.0, 0.0]), PARAMETERS)
 
 

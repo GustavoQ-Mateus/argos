@@ -48,6 +48,7 @@ def search(
         raise SearchError(f"the limit of candidates must be at least {MINIMUM_LIMIT}")
     parsed = parse_query(text)
     videos = tuple(video for source in sources for video in source.load())
+    require_one_index_per_camera(videos)
     for video in videos:
         require_same_text_model(video, encoder.version)
     entries = tuple(entry for video in videos for entry in video.passages)
@@ -64,6 +65,15 @@ def require_same_text_model(video: IndexedVideo, wanted: ModelVersion) -> None:
         if (model.name, model.version, model.sha256) == (wanted.name, wanted.version, wanted.sha256):
             return
     raise SearchError(f"the index of {video.video.camera_id} was made with another text model")
+
+
+def require_one_index_per_camera(videos: Sequence[IndexedVideo]) -> None:
+    cameras: set[str] = set()
+    for video in videos:
+        camera = video.video.camera_id
+        if camera in cameras:
+            raise SearchError(f"the camera {camera} is in more than one index, pick one with --index")
+        cameras.add(camera)
 
 
 def require_distinct(entries: Sequence[IndexedPassage]) -> None:

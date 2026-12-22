@@ -1,4 +1,5 @@
 import json
+import shutil
 from pathlib import Path
 
 import numpy as np
@@ -160,6 +161,22 @@ def test_every_index_is_searched_by_default_and_the_option_picks_one(project: Pa
     assert "cam1-gray" in everything.stdout
     assert "cam0-gray" not in one.stdout
     assert "cam1-gray" in one.stdout
+
+
+def test_two_indexes_of_the_same_camera_stop_the_command_until_one_is_picked(
+    project: Path, encoder: FakeEncoder
+) -> None:
+    write_index(project, "cam0")
+    folder = project / "data" / "index"
+    shutil.copyfile(folder / "cam0.sqlite", folder / "cam0-again.sqlite")
+
+    everything = run("SUV cinza")
+    one = run("SUV cinza", "--index", "cam0-again")
+
+    assert everything.exit_code == 1
+    assert everything.stdout == ""
+    assert "--index" in everything.stderr
+    assert one.exit_code == 0
 
 
 def test_without_any_index_the_command_stops_and_says_so(project: Path, encoder: FakeEncoder) -> None:
