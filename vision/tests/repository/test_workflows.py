@@ -4,6 +4,7 @@ from argos.platform.config import REPOSITORY_ROOT
 
 WORKFLOWS = sorted((REPOSITORY_ROOT / ".github" / "workflows").glob("*.yml"))
 REQUIRED_JOB_IDS = {"lint-test", "segredos", "vulnerabilidades", "codeql-python", "codeql-actions", "terraform"}
+RELEASE_JOB_ID = "release"
 JOB_HEADER = re.compile(r"^  ([a-z0-9-]+):\s*$", re.MULTILINE)
 
 
@@ -19,7 +20,7 @@ def all_jobs() -> dict[str, str]:
 
 
 def test_there_are_workflows() -> None:
-    assert {path.name for path in WORKFLOWS} == {"ci-python.yml", "ci-terraform.yml", "seguranca.yml"}
+    assert {path.name for path in WORKFLOWS} == {"ci-python.yml", "ci-terraform.yml", "release.yml", "seguranca.yml"}
 
 
 def test_no_action_is_used_only_by_tag() -> None:
@@ -52,7 +53,14 @@ def test_required_jobs_exist_with_their_id_as_the_check_name() -> None:
 def test_every_job_has_a_timeout_and_its_own_minimal_permissions() -> None:
     for job_id, block in all_jobs().items():
         assert "timeout-minutes:" in block, job_id
-        assert re.search(r"^    permissions:\n      contents: read", block, re.MULTILINE), job_id
+        contents = "write" if job_id == RELEASE_JOB_ID else "read"
+        assert re.search(rf"^    permissions:\n      contents: {contents}$", block, re.MULTILINE), job_id
+
+
+def test_the_job_that_writes_in_the_repository_runs_only_for_a_version_tag() -> None:
+    text = (REPOSITORY_ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+
+    assert '\non:\n  push:\n    tags: ["v*.*.*"]\n\npermissions: {}\n' in text
 
 
 def test_security_events_write_is_given_only_to_the_codeql_jobs() -> None:
