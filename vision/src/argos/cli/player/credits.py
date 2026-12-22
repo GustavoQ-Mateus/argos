@@ -6,7 +6,7 @@ from argos.cli.player.style import MINIMUM_FONT_FRACTION
 from argos.cli.texts import text
 
 CREDITS_SECONDS = 8.0
-BLOCKS = ("carla",)
+BLOCKS = ("carla", "epic")
 HEADING_KEY = "credits.heading"
 MARGIN_FRACTION = 0.05
 LINE_SPACING = 1.3

@@ -59,5 +59,7 @@
   "player.comparison": "{feature}: {outcome}{detail}",
   "credits.heading": "Créditos",
   "credits.carla.title": "CARLA",
-  "credits.carla.text": "Vídeos gerados com o simulador CARLA (carla.org). Os recursos do CARLA são distribuídos sob a licença CC-BY. Dosovitskiy et al., CARLA: An Open Urban Driving Simulator, CoRL 2017."
+  "credits.carla.text": "Vídeos gerados com o simulador CARLA (carla.org). Os recursos do CARLA são distribuídos sob a licença CC-BY. Dosovitskiy et al., CARLA: An Open Urban Driving Simulator, CoRL 2017.",
+  "credits.epic.title": "Unreal Engine",
+  "credits.epic.text": "Texto original, em inglês, como o contrato do Unreal Engine pede:\nArgos uses Unreal® Engine. Unreal® is a trademark or registered trademark of Epic Games, Inc. in the United States of America and elsewhere.\nUnreal® Engine, Copyright 1998 – 2026, Epic Games, Inc. All rights reserved."
 }

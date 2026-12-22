@@ -53,6 +53,20 @@ def test_the_carla_credit_names_the_simulator_the_license_and_the_paper_without_
         assert "CoRL 2017" in text
 
 
+EPIC_NOTICES = (
+    "Argos uses Unreal\u00ae Engine. Unreal\u00ae is a trademark or registered trademark of Epic Games, Inc. "
+    "in the United States of America and elsewhere.",
+    "Unreal\u00ae Engine, Copyright 1998 \u2013 2026, Epic Games, Inc. All rights reserved.",
+)
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_the_epic_credit_carries_the_two_original_notices_in_english_in_both_languages(language: str) -> None:
+    epic = next(block for block in credit_blocks(language) if block.title == "Unreal Engine")
+
+    assert all(notice in epic.text.split("\n") for notice in EPIC_NOTICES)
+
+
 def test_the_credit_is_in_the_language_asked() -> None:
     assert credit_blocks("pt-BR")[0].text != credit_blocks("en")[0].text
 
