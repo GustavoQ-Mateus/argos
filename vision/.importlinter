@@ -140,3 +140,11 @@ source_modules =
 forbidden_modules =
     cv2
 allow_indirect_imports = True
+
+[importlinter:contract:validation-metrics-without-vision]
+name = validation metrics do not import vision
+type = forbidden
+source_modules =
+    argos.evaluation.domain.validation
+forbidden_modules =
+    argos.vision

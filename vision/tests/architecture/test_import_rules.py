@@ -16,6 +16,7 @@ PACKAGES = [
     "argos/matching/domain",
     "argos/evaluation",
     "argos/evaluation/domain",
+    "argos/evaluation/domain/validation",
     "argos/evaluation/probe",
     "argos/evaluation/generator",
     "argos/platform",
@@ -23,6 +24,7 @@ PACKAGES = [
     "argos/cli",
     "argos/contract",
 ]
+VALIDATION = "argos/evaluation/domain/validation"
 RUN_LINTER = "from importlinter.cli import lint_imports_command; lint_imports_command()"
 
 FORBIDDEN_IMPORTS = [
@@ -57,6 +59,8 @@ FORBIDDEN_IMPORTS = [
     ("vision-model-libraries-only-in-adapters", "argos/matching/leak.py", "import rfdetr"),
     ("vision-model-libraries-only-in-adapters", "argos/cli/leak.py", "import trackers"),
     ("vision-model-libraries-only-in-adapters", "argos/platform/leak.py", "import supervision"),
+    ("validation-metrics-without-vision", f"{VALIDATION}/leak.py", "import argos.vision"),
+    ("validation-metrics-without-vision", f"{VALIDATION}/leak.py", "from argos.vision import BoundingBox"),
     ("no-opencv", "argos/vision/adapters/leak.py", "import cv2"),
     ("no-opencv", "argos/evaluation/generator/leak.py", "from cv2 import imread"),
     ("no-cli", "argos/vision/leak.py", "import argos.cli"),
@@ -89,7 +93,7 @@ def test_real_package_keeps_every_contract() -> None:
     result = run_linter(VISION_ROOT)
 
     assert result.returncode == 0, result.stdout + result.stderr
-    assert "Contracts: 10 kept, 0 broken." in result.stdout
+    assert "Contracts: 11 kept, 0 broken." in result.stdout
 
 
 @pytest.mark.parametrize(("contract", "file", "statement"), FORBIDDEN_IMPORTS)
@@ -113,6 +117,7 @@ def test_forbidden_import_breaks_its_contract(tmp_path: Path, contract: str, fil
         "models-only-in-the-model-adapter": "only adapters import the model libraries",
         "vision-model-libraries-only-in-adapters": "only the vision adapters import",
         "no-opencv": "no code of the project imports opencv",
+        "validation-metrics-without-vision": "validation metrics do not import vision",
     }[contract]
     assert any(expected in line for line in broken), result.stdout
 
