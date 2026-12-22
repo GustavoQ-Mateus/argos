@@ -1,6 +1,6 @@
 # Relatório da sessão, spec 0.2.0, parte 3, fechamento
 
-Em andamento. Cobre os itens 1 a 7 do pedido da orquestradora, até a parada D. A gravação do vídeo e do GIF, o resultado nos READMEs e a conferência final ficam para depois da decisão do autor.
+Cobre os itens 1 a 7 do pedido da orquestradora e o novo visual do `argos play`, aprovado pelo autor num protótipo. A gravação do vídeo e do GIF, o resultado nos READMEs e a conferência final ficam para depois da decisão do autor.
 
 ## Commits desta parte
 Todos locais, sem push, PR ou tag.
@@ -17,7 +17,11 @@ Todos locais, sem push, PR ou tag.
 | 67940dc | Runbook: do `fetch` até a avaliação |
 | 2682f32, 2652966, ac14a82, c2bd03f, f9ae83f | Ajustes dos documentos depois da revisão |
 | 9bb1f8f | Créditos do player por 15 segundos |
-| df28a96 | Painel do player num canto fixo por passagem |
+| df28a96 | Painel do player num canto fixo por passagem, substituído pelo visual novo |
+| cb9d156 | Ícones do player desenhados a partir dos traçados do Lucide |
+| 02f0c8f | Foto do veículo, posição das etiquetas e colunas de atividade |
+| 93729a0 | Player redesenhado com o layout aprovado e a foto do veículo |
+| 96fa9e4 | Todas as caixas desenhadas antes de todas as etiquetas |
 
 ## Taxa de passagens partidas ou misturadas
 O resumo da avaliação oficial traz 100%. O erro estava em `measure()`, que juntava as passagens dos 20 cenários antes de julgar, e os nomes `vehicle-NN` se repetem entre cenários. A correção julga por cenário e soma. Dois testes novos reproduzem o erro: dois cenários com os mesmos nomes de veículo, e um deles com uma passagem partida de verdade (esperado 2 de 5, saía 1,0).
@@ -47,45 +51,81 @@ Os candidatos seguintes, iguais nos dois idiomas até a 11ª posição: 2º `veh
 Arquivos fora do git: `data/showcase01-search-pt-BR.json`, `data/showcase01-search-en.json`, `data/index/showcase01.sqlite` e `data/index/showcase01.debug.json`.
 
 ## Player
+### O que mudou
+O painel sobre o vídeo saiu. A janela passou a ter barra superior de 48 px, vídeo de 1520x855 sem nada por cima além de caixas e etiquetas, coluna à direita de 400 px, linha do tempo de 133 px e aviso do produto de 44 px, tudo proporcional em 1600x900. A medida e as cores vêm do protótipo aprovado pelo autor, sem cantos arredondados, sem vão entre blocos e sem sombra.
+
+- Antes de o veículo aparecer, a coluna mostra só "Em cena agora". Quando ele aparece, o alerta entra por cima da lista em 0,3 s e fica depois que ele sai. O alerta traz título, foto do veículo, texto da denúncia, confiança com barra, carroceria, cor e carga, e o horário com o id da passagem. O que não foi observado aparece como "Não confirmada", em âmbar, sem percentual.
+- A foto é recortada do quadro da passagem em que a caixa é maior e está inteira, e fica pronta antes de o vídeo começar.
+- Nada é escrito à mão: texto da denúncia, valores vistos, confiança, horários e id vêm do JSON da busca. Os textos de interface estão nos arquivos de tradução.
+- Caixa com traço fino, cantos marcados e contorno escuro. Etiqueta com o tipo e a cor, sem confiança, que tenta quatro posições e some se colidir com outra etiqueta ou com a área do procurado. A cor concorda em gênero com o tipo em pt-BR ("Moto vermelha", "Perua branca"), pelo arquivo de tradução.
+- Linha do tempo "Veículos em cena": colunas de meio segundo reveladas só até o instante atual, vermelhas no trecho do procurado, com a legenda só depois que ele aparece.
+- Créditos no mesmo estilo, texto legal intacto, 15 s.
+- Divergência de característica, desenho aprovado pela orquestradora: ícone `circle-x`, valor visto na cor de alerta e rótulo "Cor · diverge da denúncia".
+- O motivo de "não observado" deixou de aparecer no player. Continua em `argos search` e no JSON. Aceito pela orquestradora.
+
+### Estrutura do código
+`painter.py` tinha 652 linhas. Hoje cada bloco tem o seu módulo: `toolbox.py` (fontes, ícones, texto e retângulos), `marks.py` (caixas e etiquetas), `column.py` (alerta e lista), `bars.py` (barra superior, rodapé e linha do tempo) e `painter.py` (fachada, 84 linhas). As medidas repetidas têm nome em `style.py` e `geometry.py`, e `LEADING` e `LINE_HEIGHT` viraram uma só constante. Os ícones são o traçado SVG do Lucide 0.468.0, lido e rasterizado por amostragem 4x4 pelo código do projeto, sem dependência nova. O aviso de licença (ISC, com MIT nos ícones derivados do Feather) fica em `vision/src/argos/cli/player/LICENSE-lucide.txt`, e a origem está em `docs/referencias.md`.
+
+### Prova de que a refatoração não mudou um pixel
+Um roteiro fora do git desenha o player quadro a quadro, sem tempo real (vídeo decodificado no tamanho da tela, cenas pintadas em ordem, captura da janela com `PIL.ImageGrab`), e compara os PNGs. São 38 imagens: pt-BR e en a 1920 e a 1600 nos quadros 180, 420, 475, 500, 600, 840 e 1020 e nos créditos, mais pt-BR e en a 1920 com o texto longo e a cor divergente nos quadros 600 e 750.
+
+| Comparação | Resultado |
+|---|---|
+| Duas rodadas do mesmo código | 0 pixels diferentes, ignorando os 12 px dos quatro cantos da janela, que o Windows arredonda e que variam entre rodadas |
+| Antes da refatoração contra depois dela e do "Moto vermelha" (que o showcase01 não usa) | 0 pixels diferentes nas 38 imagens |
+| Antes contra depois de desenhar todas as caixas antes das etiquetas | 4 imagens diferentes, de 27 a 57 pixels cada, em faixas de 2 a 4 px de largura onde a linha de uma caixa cruzava uma etiqueta ("Carro preto" a 6 s em pt-BR, "Blue car" a 34 s em inglês). As outras 34 imagens, idênticas |
+
 ### Medida de quadros perdidos
-Com os JSONs do showcase01 e o gravador do autor ainda sem uso: 0 de 1200 quadros perdidos em cada uma das quatro combinações (pt-BR e en, 1920x1080 e 1600x900), antes e depois da troca do painel. Cada rodada dura 55,3 s, e a medida é o `shown` do próprio player. Rodadas com capturas de tela na mesma thread perderam 16 a 21 quadros por causa das capturas, e não valem como medida. A medida com o gravador real do autor continua pendente.
+A medida é o `shown` do próprio player, sem capturas na mesma thread, em 1200 quadros de 55,3 s.
 
-### Painel sobre a carga
-Na primeira versão, o painel ficava colado acima da caixa e cobria a mala amarela do procurado enquanto ele estava parado no sinal. Agora o painel fica parado num canto da janela, escolhido uma vez por passagem: o canto que menos cobre as caixas do procurado em todos os quadros, com uma folga acima de cada caixa de 25% da altura dela (`PROTECTED_ABOVE_FRACTION`), nunca sobre o rodapé, com empate resolvido pela ordem fixa baixo-direita, baixo-esquerda, alto-direita e alto-esquerda. No showcase01 o canto escolhido é o inferior direito, nas duas línguas e nas duas larguras.
+| Condição | 1920x1080 | 1600x900 |
+|---|---|---|
+| Prioridade normal, rodada final do código desta parte | 1 e 1 perdidos (pt-BR e en) | 0 e 0 |
+| Prioridade normal, rodadas anteriores desta parte | de 0 a 22 | de 0 a 1 |
+| Prioridade alta no processo, só no meu script de medida | de 0 a 3 | 0 em todas |
+| Player anterior (HEAD), no mesmo dia e na mesma máquina, prioridade normal | 18 e 0 | 0 e 0 |
 
-Cobertura da caixa do procurado por esse painel, nos 446 quadros em que ele aparece:
+Os quadros perdidos aparecem espalhados, sem repetir de uma rodada para a outra. O custo de pintar cada quadro não mudou com a refatoração: média de 2,7 ms e p99 de 9,4 ms, contra 33 ms de orçamento. O custo grande está em `update_idletasks`, que cola a imagem e redesenha (média de 5,6 ms, p99 de 18 ms). A máquina estava com o VS Code e várias sessões abertas. O `argos play` não sobe a prioridade do processo, por decisão da orquestradora. O número de 0 em 1200 não ficou estável em 1920x1080 nesta máquina, incluindo o player anterior.
 
-| Idioma e janela | Quadros com alguma parte da caixa coberta | Maior parte da caixa coberta | Quadros tocando a metade de cima ou a folga acima |
-|---|---|---|---|
-| pt-BR 1920x1080 | 194 | 3,0% | 0 |
-| en 1920x1080 | 10 | 0,2% | 0 |
-| pt-BR 1600x900 | 192 | 2,6% | 0 |
-| en 1600x900 | 8 | 0,1% | 0 |
+Para chegar a esse custo, o alerta é desenhado uma vez e a entrada de 0,3 s só o desloca com `move`, fontes e ícones são aquecidos antes de o vídeo começar, sem tocar a linha do tempo, e a foto é decodificada antes de o vídeo começar.
 
-Em pt-BR o painel é mais largo (982 px) e encosta no canto inferior direito da caixa quando o carro está parado, na altura da roda traseira. Nunca toca o teto nem a carga. A mala amarela aparece inteira acima da caixa nas capturas, ainda fora dela: a caixa do detector e a do gabarito não incluem a carga do teto.
+### O que o tkinter não reproduz
+- Sem transparência: a entrada do alerta é um deslize, sem esmaecer.
+- Sem suavização de linhas e diagonais: caixas e cantos ficam retos, e os ícones são rasterizados pelo código.
+- Só fontes do sistema, sem o eixo de peso da Segoe UI Variable: o semibold vem de uma família separada. Peso e espaçamento ficam muito próximos do protótipo, mas não idênticos.
+- Etiquetas de fundo sólido, sem sombra. A foto do veículo sai de outro quadro que a da referência.
 
-Capturas em `data/captures/`, fora do git, a 17, 22 e 28 s: `showcase01-pt-BR-1920-t*.png`, `showcase01-en-1920-t*.png` e `showcase01-pt-BR-1600-t*.png`. As da primeira versão, com o painel sobre a carga, ficaram em `data/captures/before-panel-fix/`.
+### Contraste da caixa do procurado
+Com a paleta aprovada, o pior caso da caixa do procurado é 2,67:1 contra cinza médio (nível 79), abaixo dos 3:1 de elemento gráfico. O contorno escuro mitiga, e a orquestradora aceitou. Os testes conferem o par vermelho sobre o contorno escuro (3:1 ou mais) e, para as outras caixas, o melhor entre a linha clara e o contorno escuro sobre qualquer cinza (pior caso 4,45:1).
+
+### Como o Impeccable guiou o trabalho
+Usei a skill `impeccable` na tela do player. O projeto não tem `PRODUCT.md` nem `DESIGN.md`, e não criei nenhum. A DIREÇÃO da orquestradora, com o protótipo aprovado pelo autor, foi tratada como o resumo de forma já confirmado. Li o piso de qualidade da skill (contraste, estados, nada de decoração sem função) antes de editar. O `critique` formal não foi feito, porque o autor aprovou o protótipo, e conferi as capturas direto contra as imagens de referência. Os tamanhos de fonte do protótipo, de 17 a 28 px, substituem os mínimos de 40 e 26 px da versão recusada.
+
+### Capturas
+Em `data/captures/`, fora do git: `showcase01-<idioma>-<largura>-t<segundo>.png` a 6, 16, 20, 28, 34 e 45 s (créditos) em 1920, a 6, 20, 28 e 45 s em pt-BR e a 20, 34 e 45 s em en a 1600, e `mismatch-<idioma>-1920-t24.png` com o texto longo e a cor divergente. A comparação quadro a quadro fica em `data/captures/pixel/`. As capturas da versão recusada e as do painel de canto ficaram em subpastas `before-*`.
 
 ## Verificação, seção 15
 A partir de `vision/`, com `uv sync --locked --group gpu` e a GPU livre.
 
 | Comando | Resultado |
 |---|---|
-| `uv run ruff format --check .` | 360 arquivos já formatados |
+| `uv run ruff format --check .` | 372 arquivos já formatados |
 | `uv run ruff check .` | All checks passed |
 | `uv run pyright` | 0 erros, 6 avisos (o `carla` não está no ambiente) |
 | `uv run python tools/check_licenses.py` | all dependency licenses are accepted |
-| `uv run pytest --cov` | 1993 passaram, 2 pulados, 0 falhas, cobertura 82%, 3 min 55 s |
+| `uv run pytest --cov` | 2101 passaram, 2 pulados, 0 falhas, 4 min 10 s |
 
 Sem exclusões, com os testes de GPU incluídos, e com `ARGOS_REAL_EVALUATION_TEST` sem definir. Os dois pulados, conferidos com `-rs` nos arquivos que têm `skip` (não repeti a suíte inteira para listar), são `tests/evaluation/assessment/test_evaluate_real.py`, pulado por falta de `ARGOS_REAL_EVALUATION_TEST=1`, e `tests/evaluation/test_validation_scenarios.py:272`, pulado porque esta máquina não permite criar links. Outros testes com `skip` condicional passaram nessa conferência: tela para abrir janela, leitura de vídeo e pastas de dados presentes.
 
 Antes, os seis arquivos de teste que usam a GPU passaram um por vez (`test_model_adapters` 12, `test_siglip_text` 8, `test_models_offline` 4, `test_siglip_scorer` 1, `test_live_against_recording` 1 e `test_process_flow` 2).
 
-`tests/cli/test_player_frames.py::test_the_window_can_wait_until_a_few_frames_are_ready_or_the_video_is_over` falhou uma vez em cinco rodadas de `tests/cli`. Ele esperava `has_buffered(3)` num laço sem prazo (o `Event` nunca era acionado) e logo conferia `has_buffered(50)`, que só fica verdadeiro quando a thread de leitura termina. O defeito era só do teste, e o código do player não mudou. Corrigido num commit próprio: cada condição é esperada separadamente por até 5 s, com `wait_until`. Nenhum outro teste do arquivo tinha a mesma suposição (os outros esperam com prazo ou conferem uma fila já terminada). Prova: o arquivo rodou 50 vezes seguidas, um processo por vez, sem nenhuma falha, e `tests/cli` inteiro 5 vezes sem falha (175 passaram em três, 174 passaram e 1 foi pulado em duas; não conferi qual, e os candidatos são os testes de janela, que pulam quando o Tk não abre uma tela).
+`tests/cli/test_player_frames.py::test_the_window_can_wait_until_a_few_frames_are_ready_or_the_video_is_over` falhou uma vez em cinco rodadas de `tests/cli`. Ele esperava `has_buffered(3)` num laço sem prazo (o `Event` nunca era acionado) e logo conferia `has_buffered(50)`, que só fica verdadeiro quando a thread de leitura termina. O defeito era só do teste, e o código do player não mudou. Corrigido num commit próprio: cada condição é esperada separadamente por até 5 s, com `wait_until`. Nenhum outro teste do arquivo tinha a mesma suposição (os outros esperam com prazo ou conferem uma fila já terminada). Prova: o arquivo rodou 50 vezes seguidas, um processo por vez, sem nenhuma falha, e `tests/cli` inteiro 5 vezes sem falha (175 passaram em três, 174 passaram e 1 foi pulado em duas; não conferi qual).
+
+Depois, nesta parte, vi outra vez um pulo intermitente de teste de janela, com a mensagem `Can't find a usable init.tcl` do Tk, ao criar um `Tk()` depois de outros testes. A causa continua desconhecida: criar e destruir `Tk()` em laço, com `mainloop`, funciona fora do pytest. A fixture `root`, em `tests/cli/conftest.py`, tenta cinco vezes antes de pular. Nas últimas rodadas de `tests/cli` e da suíte inteira, nenhum teste de Tk pulou.
 
 ## O que não foi verificado
 - A medida do player com o gravador real do autor e o DPI no monitor dele. A máquina desta sessão tem tela de 2560x1600.
-- A conferência a olho do player foi minha, em capturas de poucos instantes. O autor revê o vídeo quadro a quadro (CA-18).
+- A conferência a olho do player foi minha, em capturas de poucos instantes, comparadas com as imagens de referência do protótipo. O autor revê o vídeo quadro a quadro (CA-18).
 - O encadeamento `process`, `search` e `play` foi rodado de verdade só no showcase01.
 
 ## Para o autor decidir
