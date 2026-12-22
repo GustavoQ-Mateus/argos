@@ -34,7 +34,9 @@ pytestmark = pytest.mark.skipif(BASH is None, reason="bash is not available")
 def run_bash(script: str, work: Path, environment: dict[str, str]) -> subprocess.CompletedProcess[str]:
     binaries = work / "bin"
     binaries.mkdir(exist_ok=True)
-    (binaries / "docker").write_bytes(FAKE_DOCKER.encode())
+    docker = binaries / "docker"
+    docker.write_bytes(FAKE_DOCKER.encode())
+    docker.chmod(0o755)
     assert BASH is not None
     path = f"{binaries.as_posix()}:/usr/bin:/bin"
     values = {
