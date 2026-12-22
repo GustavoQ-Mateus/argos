@@ -131,3 +131,63 @@ Depois, nesta parte, vi outra vez um pulo intermitente de teste de janela, com a
 ## Para o autor decidir
 - O que publicar do showcase01: o procurado ficou em primeiro nos dois idiomas, com a carga no teto não observada, e a caixa mostrada no vídeo não inclui a mala.
 - Se o `README` ganha o resultado do showcase01 e quando entram o vídeo e o GIF.
+
+## Correções da revisão e do PR #6, 2026-12-22
+
+Cobre os 10 itens de `docs/handoff-0.2.0-parte3-revisao.md`, o item 11 (alerta do CodeQL) e o item 12 (testes que falham no Linux). Todos os commits são locais, sem push e sem merge. Cada correção de comportamento teve o teste falhando antes.
+
+### Commits
+| Item | Commit | O que mudou |
+|---|---|---|
+| 1 | 94336c5, 3787f6c | Placa com espaço ou hífen, e depois de "placa" ou "plate" com `:`, `=`, `#` ou `-`, é mascarada |
+| 2 | 04bc846 | Vale a primeira cor, carroceria e tipo da frase, e as outras saem como não reconhecidas |
+| 3 | daeb83a | `stop` só espera a leitura que começou |
+| 4 | 7fc7150 | A busca recusa a mesma câmera em dois índices e manda escolher com `--index` |
+| 5 | c1cbe81 | Cópia por pasta temporária (`data/scenarios.partial`), e só pula o cenário copiado por inteiro e registrado |
+| 6 | e4ff434 | `fetch` avisa sessão com falha ou sem `done.json`, e o `down` só segue pela confirmação do modo forçado |
+| 7 | 7cd7cab | O limite de 900 segundos conta só o tempo de leitura |
+| 8 | 147f20e | O JSON leva todos os candidatos, e `--limit` vale só para a lista do terminal |
+| 9 | 56b7843 | Van e picape respondem não observado, "ainda não suportada" |
+| 10 | 32b674c | Limite inválido vira `LimitsError`, e `sqlite3.Error` vira `IndexFileError` |
+| 11 | 50e95e6 | O teste compara o crédito inteiro do CARLA em cada idioma |
+| 12.1 | 7f8df46 | O docker falso ganha permissão de execução |
+| 12.2 | b14091b | O teste lê a ajuda sem os códigos de cor |
+| 12.3 | a09ae27 | Defeito do produto: a mensagem de tempo esgotado descartava a saída normal quando havia saída de erro |
+
+### Verificação, no estado de 3787f6c
+| Comando | Resultado |
+|---|---|
+| `uv sync --locked --group gpu` | sem mudança no ambiente |
+| `uv run ruff format --check .` | 373 arquivos já formatados |
+| `uv run ruff check .` | All checks passed |
+| `uv run pyright` | 0 erros, 6 avisos (o `carla` não está no ambiente) |
+| `uv run python tools/check_licenses.py` | all dependency licenses are accepted |
+| `uv run pytest --cov` | 2187 passaram, 2 pulados, 0 falhas, cobertura 84% |
+
+Os dois pulados são os mesmos de antes: a avaliação real, sem `ARGOS_REAL_EVALUATION_TEST`, e o que precisa criar links.
+
+As duas buscas do `showcase01`, com `--index showcase01`, saíram iguais às de `data/showcase01-search-*.json`: o documento JSON inteiro é igual nos dois idiomas, com 19 candidatos e `showcase01-7-473` em primeiro (0,4941). Os dois arquivos originais não foram sobrescritos. `argos evaluate` não foi rodado, e modelos, frases, limites, catálogo, gabarito e resumo publicado não mudaram. As frases da avaliação e as duas do showcase01 agora estão fixadas em `tests/matching/test_published_phrases.py`, escrito antes da primeira correção.
+
+### Escolhas feitas, para conferir
+- Item 1: para "SUV 2020" não virar placa, uma lista de palavras de três letras (`suv`, `car`, `van`, `ano`, `rua` e outras) não conta como letras de placa quando vem seguida de espaço e quatro dígitos. Sobra uma brecha: uma placa antiga, só com dígitos, cujas letras são uma dessas palavras, escrita com espaço e sem "placa" antes, não é mascarada. No sentido contrário, nomes de três letras seguidos de ano, como "gol 2015", são mascarados.
+- Item 1: depois de "placa", vírgula e ponto não contam, para "sem placa, 4 portas" não virar placa.
+- Item 2: "pickup truck" é uma expressão só.
+- Item 6: sessão sem `done.json` exige `--delete-unfetched` mesmo sem nada a perder, o que inclui o `up` recusado por falta de capacidade. Por isso mudei também o conselho na mensagem de erro do `up`. A confirmação continua dizendo "These would be lost", e a ajuda de `--delete-unfetched` fala só em perder arquivos.
+- Item 7: os 900 segundos são a soma das leituras de um vídeo, e não um limite por leitura.
+- Item 8: o campo `candidates` do registro `search_finished` passa a contar todos os candidatos, e não só os listados.
+
+### Textos que ficaram desatualizados, sem edição
+Em `docs/operacao/carla-na-aws.md`:
+- A linha do `down` na tabela de comandos e a frase "É para quando a máquina falha sem gerar nada": o `down` agora também recusa sessão que falhou ou não terminou.
+- A linha do `fetch`: ele agora avisa e sai com erro nesses casos.
+- "Falta de capacidade" e "Se o `up` falhar ou for cortado" mandam rodar `down`, que nesses casos precisa de `--delete-unfetched`.
+
+No README e na spec 0.2.0 não achei texto que tenha ficado errado. O cabeçalho do handoff ainda diz que está à espera da decisão do autor.
+
+### O que não foi verificado
+- Linux: esta máquina não tem distribuição WSL. O item 12.1 não foi rodado em Linux. O 12.2 foi reproduzido e corrigido no Windows com `GITHUB_ACTIONS=true`. O 12.3 tem um teste que falhava no Windows, mas o caso `polite` original depende do sinal no Linux e só o CI confirma.
+- O CodeQL não foi rodado aqui.
+- `cloud fetch`, `down` e `up` só foram testados com a nuvem falsa.
+- O player não foi aberto na tela. A mensagem de janela grande demais foi testada com uma tela falsa.
+- O limite de leitura foi testado com um vídeo de 2 segundos e consumidor lento, não com um vídeo longo.
+- Item 10: um índice com SQLite válido e valor inválido dentro, como uma característica desconhecida, ainda termina em erro bruto, porque o pedido cobre `sqlite3.Error`.
