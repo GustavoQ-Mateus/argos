@@ -107,7 +107,7 @@ def plain_character(character: str) -> str:
 
 def read_plate_number(reading: Reading, match: re.Match[str]) -> None:
     start, end = match.span("plate")
-    reading.license_plate = LicensePlate(reading.text[start:end].upper().replace("-", "").replace(" ", ""))
+    reading.license_plate = LicensePlate("".join(reading.text[start:end].upper().replace("-", "").split()))
     reading.hide(start, end)
 
 

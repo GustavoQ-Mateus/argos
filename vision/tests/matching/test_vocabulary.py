@@ -152,6 +152,52 @@ def test_a_plate_is_requested_as_a_plate_and_never_repeated_in_the_text_kept(tex
     assert not any("0A00" in part.upper() for part in parsed.unrecognized)
 
 
+@pytest.mark.parametrize(
+    ("text", "secret"),
+    [
+        ("carro cinza SIM 0A00", "0A00"),
+        ("carro cinza SIM  0A00", "0A00"),
+        ("gray car ABC 1234 downtown", "1234"),
+        ("carro cinza placa: SIM 0A00", "0A00"),
+        ("gray car, plate: SIM 0A00", "0A00"),
+        ("gray car, plate number: SIM0A00", "0A00"),
+        ("carro cinza placa: final 00", "00"),
+        ("carro cinza placa - 00", "00"),
+    ],
+)
+def test_a_plate_written_with_a_space_or_punctuation_is_hidden(text: str, secret: str) -> None:
+    parsed = parse_query(text)
+
+    assert parsed.requested.license_plate is not None
+    assert secret not in parsed.masked_text
+    assert not any(secret in part for part in parsed.unrecognized)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "SUV 2020",
+        "gray car 2019",
+        "van 2015",
+        "bus 1200",
+        "red 2020",
+        "carro com 2024",
+        "sedan do ano 2020",
+        "carro na rua 1500",
+        "white car from the 2020 line",
+        "SUV until 2018 and 2020",
+        "carro ate 2015",
+        "carro sem placa, 4 portas",
+        "gray car with no plate. 4 doors",
+    ],
+)
+def test_a_common_phrase_with_a_number_is_not_read_as_a_plate(text: str) -> None:
+    parsed = parse_query(text)
+
+    assert parsed.requested.license_plate is None
+    assert parsed.masked_text == text
+
+
 def test_a_black_plate_is_not_read_as_a_plate_number() -> None:
     parsed = parse_query("carro com placa preta")
 
