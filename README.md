@@ -11,11 +11,18 @@ Open source study project, with no client and no real-world use. It does not ide
 ## What exists today
 - `argos process` reads a video through FFmpeg, detects vehicles with RF-DETR, follows them with a tracker, groups each vehicle's frames into a passage, observes body style, color and roof cargo from up to 5 crops per passage with SigLIP 2, and saves a SQLite index.
 - `argos search "<text>"` takes a sentence in Portuguese or English and lists candidates. For each feature (type, body style, color and roof cargo) it says matched, diverged or not observed, with the confidence and the reason. Part of the text that is not recognized is shown apart. Plate and damage searches answer not observed, with the reason "not supported yet".
-- `argos play` opens a local window (`tkinter`) that plays the original video and draws the box, the identity, the confidence and the three comparisons on top, from the JSON that the search wrote. Nothing is ever recorded into a video with the marks on the frames. At the end of the video it shows a credits screen.
+- `argos play` opens a local window (`tkinter`) that looks like a monitoring screen. It plays the original video and draws a box and a label with type and color on every vehicle. When the reported vehicle shows up, a side column shows the alert, its photo cropped from the video, the text of the report, the confidence and the comparisons of body style, color and roof cargo. A timeline below shows how many vehicles are in view. Everything comes from the JSON that the search wrote, and no Argos command records the marks into a video. At the end of the video it shows a credits screen.
 - `argos evaluate` runs the 20 evaluation scenarios, searches in both languages, compares with the ground truth and with two simple references, and publishes a summary in [vision/evaluation-results/](vision/evaluation-results/).
 - A scenario generator for the CARLA simulator, and `argos cloud` to rent a GPU machine on AWS, fetch the result and take everything down. See the [runbook](docs/operacao/carla-na-aws.md).
 - The contract of the vision output, in [Protocol Buffers](docs/contratos/vision/v1/vision.proto), checked by Buf in the CI.
 - From the foundation (spec 0.1.0): configuration validated at startup, structured JSON logs, experiment registry on MLflow, a manifest of data files with hash, origin and license, an architecture test with import-linter, and a CI with lint, types, tests, license check, secret scan, vulnerability scan and CodeQL.
+
+## Demonstration
+![The player finds the gray SUV with roof cargo in the simulated video and shows the alert](docs/midia/player-0.2.0-en.gif)
+
+A stretch of a screen recording of `argos play`, at normal speed. The whole recording, with the credits, is in [docs/midia/player-0.2.0-en.mp4](docs/midia/player-0.2.0-en.mp4). Video generated in the CARLA simulator, content under CC-BY, on Unreal® Engine. See the [Notices](#notices).
+
+The search was "gray SUV with roof cargo", with the same models and limits as the evaluation. The right vehicle came first in English and in Portuguese, with 49% confidence: body style matched (SUV, 96%), color matched (gray, 53%) and **roof cargo was not confirmed**, even though the suitcase is there. The result is shown as it came out, and nothing was adjusted after the first search. This scenario was made for demonstration and is outside every number below.
 
 ## Results
 Measured once, on 20 simulated scenarios that were fixed before the first measurement, with 280 vehicles counted (the spec counts vehicles at least 64 pixels wide and half visible), 281 passages with an identity and 6 without. It is a small sample: one scenario is 5 points. Read the numbers as a guide, not as a guarantee. The summary that backs every number is [vision/evaluation-results/evaluation-36d759294c14.json](vision/evaluation-results/evaluation-36d759294c14.json). It was produced at commit `36d7592` with RF-DETR Small, the ByteTrack tracker and SigLIP 2 Base, on an RTX 4060 laptop GPU.
@@ -48,10 +55,9 @@ Not part of the goals: type accuracy was 93.9%, opening the search (reading the 
 - **The full search did not beat the search by text alone.** First places: full search 16 in English and 15 in Portuguese, text similarity alone 16 in both, and features alone 8 in both. In English it tied with the text alone, and in Portuguese it lost by one scenario. Both are 20 of 20 in the top five.
 - **Color is the weakest feature.** It is below the goal also by day (75.2%, 137 observed of 173) and much worse at night (26.1%, 46 observed of 68). Roof cargo is 88.5% by day and 47.5% at night.
 - **Large vehicles are read much worse than cars.** Color 23.1% (13 observed) and roof cargo 51.3% (39 observed) for large vehicles, against 65.9% and 77.1% for cars. Body style is not measured on large vehicles, only on cars.
+- **The roof cargo floats a little above the roof in the simulated videos.** The scenario generator rests the cargo on the top of the box that surrounds the vehicle, not on the bodywork. It was seen by eye in the demonstration scenario and in two validation ones, and the same generator made the 20 evaluation scenarios. The crop that the model reads also follows the box of the detector, which may leave the cargo out. How much each of these weighs on the roof cargo result was not measured. The fix for both is planned for spec 0.3.0.
 
 The author decided to deliver this version with the two criteria registered as failed, in plain sight, and the training of the features themselves is the scope of the next spec.
-
-The demonstration scenario of the player, a street with a traffic light, was made for demonstration, and it is outside every number above.
 
 ## Notices
 1. Measuring in simulation does not prove that the system would work on a real street.

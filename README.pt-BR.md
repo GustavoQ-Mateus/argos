@@ -11,11 +11,18 @@ Projeto open source de estudo, sem cliente e sem uso real. Não identifica pesso
 ## O que existe hoje
 - O `argos process` lê um vídeo pelo FFmpeg, detecta veículos com o RF-DETR, segue cada um com um rastreador, junta os quadros de cada veículo numa passagem, observa carroceria, cor e carga no teto a partir de até 5 recortes por passagem com o SigLIP 2 e grava um índice em SQLite.
 - O `argos search "<texto>"` recebe uma frase em português ou em inglês e lista candidatos. Para cada característica (tipo, carroceria, cor e carga no teto) diz se bateu, divergiu ou não foi observada, com a confiança e o motivo. A parte do texto que não é reconhecida aparece à parte. Busca por placa ou dano responde não observado, com o motivo "ainda não suportada".
-- O `argos play` abre uma janela local (`tkinter`) que toca o vídeo original e desenha por cima a caixa, a identidade, a confiança e as três comparações, a partir do JSON que a busca gravou. Nada é gravado num vídeo com a marcação nos quadros. No fim do vídeo ele mostra uma tela de créditos.
+- O `argos play` abre uma janela local (`tkinter`) no formato de uma tela de monitoramento. Ela toca o vídeo original e desenha uma caixa e uma etiqueta com tipo e cor em cada veículo. Quando o veículo da denúncia aparece, uma coluna ao lado mostra o alerta, a foto dele recortada do vídeo, o texto da denúncia, a confiança e as comparações de carroceria, cor e carga no teto. Uma linha do tempo embaixo mostra quantos veículos estão em cena. Tudo sai do JSON que a busca gravou, e nenhum comando do Argos grava a marcação num vídeo. No fim do vídeo ele mostra uma tela de créditos.
 - O `argos evaluate` roda os 20 cenários de avaliação, busca nos dois idiomas, compara com o gabarito e com duas referências simples, e publica um resumo em [vision/evaluation-results/](vision/evaluation-results/).
 - Um gerador de cenários para o simulador CARLA e o `argos cloud`, que aluga uma máquina com GPU na AWS, baixa o resultado e desmonta tudo. Veja o [runbook](docs/operacao/carla-na-aws.md).
 - O contrato da saída da visão, em [Protocol Buffers](docs/contratos/vision/v1/vision.proto), conferido pelo Buf no CI.
 - Do alicerce (spec 0.1.0): configuração validada na subida, logs estruturados em JSON, registro de experimentos no MLflow, manifesto dos arquivos de dados com hash, origem e licença, teste de arquitetura com import-linter e um CI com lint, tipos, testes, verificação de licenças, busca de segredos, busca de vulnerabilidades e CodeQL.
+
+## Demonstração
+![O player encontra o SUV cinza com carga no teto no vídeo simulado e mostra o alerta](docs/midia/player-0.2.0-pt-BR.gif)
+
+Trecho de uma gravação de tela do `argos play`, em velocidade normal. A gravação inteira, com os créditos, está em [docs/midia/player-0.2.0-pt-BR.mp4](docs/midia/player-0.2.0-pt-BR.mp4). Vídeo gerado no simulador CARLA, conteúdo em CC-BY, sobre o Unreal® Engine. Veja os [Avisos](#avisos).
+
+A busca foi "SUV cinza com carga no teto", com os mesmos modelos e limites da avaliação. O veículo certo ficou em primeiro em português e em inglês, com 49% de confiança: a carroceria bateu (SUV, 96%), a cor bateu (cinza, 53%) e **a carga no teto não foi confirmada**, embora a mala esteja lá. O resultado aparece como saiu, e nada foi ajustado depois da primeira busca. Este cenário foi feito para demonstração e fica fora de todos os números abaixo.
 
 ## Resultados
 Medido uma vez, em 20 cenários simulados fixados antes da primeira medição, com 280 veículos contados (a spec conta veículos com pelo menos 64 pixels de largura e metade visível), 281 passagens com identidade e 6 sem. É uma amostra pequena: um cenário vale 5 pontos. Leia os números como uma indicação, não como garantia. O resumo que comprova cada número é [vision/evaluation-results/evaluation-36d759294c14.json](vision/evaluation-results/evaluation-36d759294c14.json). Ele foi gerado no commit `36d7592`, com o RF-DETR Small, o rastreador ByteTrack e o SigLIP 2 Base, numa placa RTX 4060 de notebook.
@@ -48,10 +55,9 @@ Fora das metas: o acerto de tipo foi 93,9%, a abertura da busca (ler os índices
 - **A busca completa não superou a busca só pelo texto.** Primeiros lugares: busca completa 16 em inglês e 15 em português, semelhança só do texto 16 nos dois, e só as características 8 nos dois. Em inglês empatou com o texto sozinho, e em português perdeu por um cenário. Os dois ficam com 20 de 20 entre os cinco primeiros.
 - **Cor é a característica mais fraca.** Ela fica abaixo da meta também de dia (75,2%, 137 observadas de 173) e muito pior à noite (26,1%, 46 observadas de 68). A carga no teto é 88,5% de dia e 47,5% à noite.
 - **Veículos grandes são lidos bem pior que carros.** Cor com 23,1% (13 observadas) e carga no teto com 51,3% (39 observadas) nos grandes, contra 65,9% e 77,1% nos carros. A carroceria não é medida em veículos grandes, só em carros.
+- **A carga flutua um pouco acima do teto nos vídeos simulados.** O gerador de cenários apoia a carga no topo da caixa que envolve o veículo, e não na lataria. Isso foi visto a olho no cenário de demonstração e em dois de validação, e o mesmo gerador fez os 20 cenários de avaliação. O recorte que o modelo lê também segue a caixa do detector, que pode deixar a carga de fora. Quanto cada uma dessas causas pesa no resultado da carga não foi medido. A correção das duas está prevista para a spec 0.3.0.
 
 O autor decidiu entregar esta versão com os dois critérios registrados como falha, à vista, e o treino das próprias características é o escopo da próxima spec.
-
-O cenário de demonstração do player, uma rua com semáforo, foi feito para demonstração e fica fora de todos os números acima.
 
 ## Avisos
 1. Medir em simulação não prova que o sistema funcionaria numa rua de verdade.
