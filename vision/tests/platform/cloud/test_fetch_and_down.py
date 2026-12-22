@@ -147,7 +147,7 @@ def test_down_refuses_while_the_machine_is_still_working(cloud: FakeCloud, conte
 def test_down_destroys_when_everything_was_downloaded_and_the_machine_is_gone(
     cloud: FakeCloud, context: CloudContext, state: str
 ) -> None:
-    cloud.add_session({"logs/machine.log": b"log"}, state=state)
+    cloud.add_session({"logs/machine.log": b"log", "results/done.json": b'{"status": "ok"}'}, state=state)
     fetch(context)
 
     report = down(context, force=False, confirm_loss=no_loss)
@@ -199,3 +199,47 @@ def test_down_without_a_session_bucket_still_destroys_partial_resources(
 
     assert report.destroyed
     assert "destroy" in cloud.terraform_commands()
+
+
+@pytest.mark.parametrize(
+    ("files", "reason"),
+    [
+        ({**FILES, "results/done.json": b'{"status": "failed"}'}, "session_failed"),
+        ({**FILES, "results/done.json": b"cut in the midd"}, "session_failed"),
+        ({**FILES, "results/done.json": b"[]"}, "session_failed"),
+        ({"logs/machine.log": b"log"}, "session_did_not_finish"),
+    ],
+)
+def test_a_session_that_failed_is_told_by_fetch_and_stops_down_until_confirmed(
+    cloud: FakeCloud, context: CloudContext, files: dict[str, bytes], reason: str
+) -> None:
+    cloud.add_session(files, state="terminated")
+
+    fetched = fetch(context)
+    refused = down(context, force=False, confirm_loss=no_loss)
+
+    assert reasons(fetched.problems) == {"results/done.json": reason}
+    assert reasons(refused.problems) == {"results/done.json": reason}
+    assert not refused.destroyed
+    assert "destroy" not in cloud.terraform_commands()
+    assert down(context, force=True, confirm_loss=lambda problems: True).destroyed
+
+
+def test_fetch_says_the_machine_is_still_working_and_down_does_not_repeat_it(
+    cloud: FakeCloud, context: CloudContext
+) -> None:
+    cloud.add_session({"logs/machine.log": b"log"}, state="running")
+
+    fetched = fetch(context)
+    refused = down(context, force=False, confirm_loss=no_loss)
+
+    assert reasons(fetched.problems) == {"machine": "still_working"}
+    assert [(item.name, item.reason) for item in refused.problems] == [("machine", "still_working")]
+
+
+def test_a_done_file_that_was_not_downloaded_is_reported_once(cloud: FakeCloud, context: CloudContext) -> None:
+    cloud.add_session({"results/done.json": b'{"status": "failed"}'})
+
+    refused = down(context, force=False, confirm_loss=no_loss)
+
+    assert [(item.name, item.reason) for item in refused.problems] == [("results/done.json", "not_downloaded")]

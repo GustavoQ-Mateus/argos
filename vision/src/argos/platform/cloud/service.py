@@ -1,8 +1,10 @@
+import json
 import re
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
+from typing import Any, cast
 
 from argos.platform.cloud.aws import AwsCli, Identity
 from argos.platform.cloud.bundle import build_bundle
@@ -29,6 +31,7 @@ SESSION_FOLDER_FORMAT = "session-%Y%m%dT%H%M%SZ"
 BUNDLE_PREFIX = "bundle/"
 RESULTS_PREFIX = "results/"
 DONE_KEY = f"{RESULTS_PREFIX}done.json"
+SUCCESS_STATUS = "ok"
 SCENARIO_RESULTS_PREFIX = f"{RESULTS_PREFIX}scenarios/"
 ACTIVE_STATES = ("pending", "running")
 RUN_PATTERN = re.compile(r"none|[a-z0-9]+(,[a-z0-9]+)*")
@@ -155,7 +158,10 @@ def explained(context: CloudContext, error: CloudError) -> CloudError:
             "before running argos cloud down."
         )
     else:
-        advice = "To clean up, run argos cloud down and then argos cloud leftovers."
+        advice = (
+            "To clean up, run argos cloud down, with --delete-unfetched if the session never finished, "
+            "and then argos cloud leftovers."
+        )
     return CloudError(error.code, f"{error.message}\n{what_was_left(context)}\n{advice}")
 
 
@@ -212,14 +218,18 @@ def fetch(context: CloudContext) -> FetchReport:
         raise CloudError("no_session", "there is no session bucket to fetch from")
     files = 0
     problems: list[FileProblem] = []
+    active = machine_is_active(context)
     for bucket in buckets:
         folder = session_folder(context, bucket)
-        for key in remote_keys(context, bucket):
+        keys = remote_keys(context, bucket)
+        damaged: list[FileProblem] = []
+        for key in keys:
             problem = fetch_file(context, bucket, folder, key)
             if problem is None:
                 files += 1
             else:
-                problems.append(problem)
+                damaged.append(problem)
+        problems += with_session_problem(damaged, folder, keys, active)
     return FetchReport(files, tuple(problems))
 
 
@@ -352,17 +362,48 @@ def register(context: CloudContext, path: Path) -> None:
 
 def unsaved_work(context: CloudContext) -> list[FileProblem]:
     problems: list[FileProblem] = []
-    machine_is_active = any(instance.state in ACTIVE_STATES for instance in context.aws.tagged_instances(PROJECT))
+    active = machine_is_active(context)
     for bucket in session_buckets(context):
         keys = remote_keys(context, bucket)
         folder = session_folder(context, bucket)
+        unsaved: list[FileProblem] = []
         for key in keys:
             reason = saved_problem(context, bucket, folder, key)
             if reason is not None:
-                problems.append(FileProblem(key, reason))
-        if machine_is_active and DONE_KEY not in keys:
-            problems.append(FileProblem("machine", "still_working"))
+                unsaved.append(FileProblem(key, reason))
+        problems += with_session_problem(unsaved, folder, keys, active)
     return problems
+
+
+def machine_is_active(context: CloudContext) -> bool:
+    return any(instance.state in ACTIVE_STATES for instance in context.aws.tagged_instances(PROJECT))
+
+
+def with_session_problem(
+    problems: Sequence[FileProblem], folder: Path, keys: Collection[str], active: bool
+) -> list[FileProblem]:
+    found = session_problem(folder, keys, active)
+    if found is None or any(problem.name == found.name for problem in problems):
+        return list(problems)
+    return [*problems, found]
+
+
+def session_problem(folder: Path, keys: Collection[str], active: bool) -> FileProblem | None:
+    if DONE_KEY not in keys:
+        if active:
+            return FileProblem("machine", "still_working")
+        return FileProblem(DONE_KEY, "session_did_not_finish")
+    if finished_well(local_path(folder, DONE_KEY)):
+        return None
+    return FileProblem(DONE_KEY, "session_failed")
+
+
+def finished_well(done: Path) -> bool:
+    try:
+        document = json.loads(done.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return isinstance(document, dict) and cast(dict[str, Any], document).get("status") == SUCCESS_STATUS
 
 
 def saved_problem(context: CloudContext, bucket: str, folder: Path, key: str) -> str | None:
