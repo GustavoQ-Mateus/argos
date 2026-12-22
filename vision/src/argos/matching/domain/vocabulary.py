@@ -30,6 +30,7 @@ BODY_STYLES: tuple[tuple[BodyStyle, re.Pattern[str]], ...] = (
 )
 VEHICLE_TYPES: tuple[tuple[VehicleType, re.Pattern[str]], ...] = (
     (VehicleType.MOTORCYCLE, words("motocicletas?|motos?|motorcycles?|motorbikes?")),
+    (VehicleType.UTILITY, words("(?:pick-?up|pick up) trucks?")),
     (VehicleType.TRUCK, words("caminhoes|caminhao|trucks?|lorry|lorries")),
     (VehicleType.BUS, words("onibus|buses|bus")),
     (VehicleType.VAN, words("vans?")),
@@ -42,7 +43,10 @@ COLORS: tuple[tuple[Color, re.Pattern[str]], ...] = tuple(
 
 PLATE_TOKEN = r"(?P<plate>[a-z]{3} [0-9][a-z0-9]{3}|(?=[a-z?*-]*[0-9?*])[a-z0-9?*]+(?:-[a-z0-9?*]+)?)"
 PLATE_SEPARATOR = r"(?:\s*[:=#-]\s*|\s+)"
-WORDS_BEFORE_A_NUMBER = "and|ano|ate|bus|car|com|das|dia|dos|for|has|its|mes|nas|new|nos|old|one|por|que|red|rua|sem|suv|tan|the|two|uma|van"
+WORDS_BEFORE_A_NUMBER = (
+    "and|ano|ate|bus|car|com|das|dia|dos|for|has|its|mes|nas|new|nos|old|one|por|que|red|rua|sem|suv|tan|the|two|"
+    "uma|van"
+)
 PLATE_NUMBERS: tuple[re.Pattern[str], ...] = (
     re.compile(
         rf"\b(?:placa|plate){PLATE_SEPARATOR}"

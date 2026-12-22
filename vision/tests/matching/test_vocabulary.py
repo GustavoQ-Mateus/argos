@@ -198,6 +198,32 @@ def test_a_common_phrase_with_a_number_is_not_read_as_a_plate(text: str) -> None
     assert parsed.masked_text == text
 
 
+@pytest.mark.parametrize(
+    ("text", "expected", "leftover"),
+    [
+        ("white car with a black roof", (VehicleType.CAR, None, Color.WHITE), ("black", "roof")),
+        ("carro branco com teto preto", (VehicleType.CAR, None, Color.WHITE), ("teto", "preto")),
+        ("carro branco e preto", (VehicleType.CAR, None, Color.WHITE), ("preto",)),
+        ("hatch or sedan", (None, BodyStyle.HATCHBACK, None), ("sedan",)),
+        ("perua ou SUV", (None, BodyStyle.WAGON, None), ("SUV",)),
+        ("bus or truck", (VehicleType.BUS, None, None), ("truck",)),
+        ("van ou moto", (VehicleType.VAN, None, None), ("moto",)),
+        ("black car, black", (VehicleType.CAR, None, Color.BLACK), ()),
+        ("gray pickup truck", (VehicleType.UTILITY, None, Color.GRAY), ()),
+        ("gray pick-up trucks", (VehicleType.UTILITY, None, Color.GRAY), ()),
+        ("utilitário esportivo cinza", (None, BodyStyle.SUV, Color.GRAY), ()),
+    ],
+)
+def test_the_first_value_of_the_phrase_wins_and_the_others_are_not_recognized(
+    text: str, expected: tuple[VehicleType | None, BodyStyle | None, Color | None], leftover: tuple[str, ...]
+) -> None:
+    parsed = parse_query(text)
+
+    requested = parsed.requested
+    assert (requested.vehicle_type, requested.body_style, requested.color) == expected
+    assert parsed.unrecognized == leftover
+
+
 def test_a_black_plate_is_not_read_as_a_plate_number() -> None:
     parsed = parse_query("carro com placa preta")
 

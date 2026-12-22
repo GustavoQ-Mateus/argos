@@ -1,6 +1,6 @@
 import re
 import unicodedata
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from argos.matching.domain import vocabulary
@@ -61,6 +61,19 @@ class Reading:
             handle(match)
             start, end = match.span()
             self._remaining[start:end] = CONSUMED_CHARACTER * (end - start)
+
+    def take_first[Value](self, table: Sequence[tuple[Value, re.Pattern[str]]]) -> Value | None:
+        found: list[tuple[int, int, Value]] = []
+        for value, pattern in table:
+            self.take(pattern, lambda match, named=value: found.append((*match.span(), named)))
+        if not found:
+            return None
+        found.sort(key=lambda item: item[0])
+        first = found[0][2]
+        for start, end, value in found[1:]:
+            if value != first:
+                self.keep_as_unrecognized(start, end)
+        return first
 
     def hide(self, start: int, end: int) -> None:
         self._masked[start:end] = MASK_CHARACTER * (end - start)
@@ -132,10 +145,7 @@ def parse_query(text: str) -> ParsedQuery:
         reading.take(pattern, lambda match: read_empty_roof(reading, match))
     for feature, pattern in vocabulary.UNSUPPORTED:
         reading.take(pattern, lambda _, found=feature: reading.unsupported.add(found))
-    for body_style, pattern in vocabulary.BODY_STYLES:
-        reading.take(pattern, lambda _, found=body_style: setattr(reading, "body_style", found))
-    for vehicle_type, pattern in vocabulary.VEHICLE_TYPES:
-        reading.take(pattern, lambda _, found=vehicle_type: setattr(reading, "vehicle_type", found))
-    for color, pattern in vocabulary.COLORS:
-        reading.take(pattern, lambda _, found=color: setattr(reading, "color", reading.color or found))
+    reading.body_style = reading.take_first(vocabulary.BODY_STYLES)
+    reading.vehicle_type = reading.take_first(vocabulary.VEHICLE_TYPES)
+    reading.color = reading.take_first(vocabulary.COLORS)
     return reading.parsed()
