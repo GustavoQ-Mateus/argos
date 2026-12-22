@@ -69,7 +69,7 @@ def process(
 
 def load_runner() -> Callable[..., tuple[ProcessResult, int | None]]:
     try:
-        from argos.cli.process_run import run_process
+        from argos.vision.assembly import run_process
     except ImportError as error:
         raise LimitsError("the model libraries are not installed, run: uv sync --locked --group gpu") from error
     return run_process

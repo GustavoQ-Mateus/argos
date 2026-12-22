@@ -13,6 +13,19 @@ from argos.vision.domain.records import ProcessResult
 MODELS_FOLDER = "models"
 
 
+def open_source(data_dir: Path, video: Path, camera: str) -> FfmpegFrameSource:
+    reader = FfmpegReader.from_data_dir(data_dir)
+    return FfmpegFrameSource(reader, video, camera, display_path_of(video, data_dir))
+
+
+def load_detector(data_dir: Path, size: str, precision: str, threshold: float) -> RfdetrDetector:
+    return RfdetrDetector.load(data_dir / MODELS_FOLDER, size, precision, threshold)
+
+
+def load_observer(data_dir: Path, precision: str) -> SiglipObserver:
+    return SiglipObserver.load(data_dir / MODELS_FOLDER, precision)
+
+
 def run_process(
     data_dir: Path,
     video: Path,
@@ -23,11 +36,10 @@ def run_process(
     siglip_precision: str,
     resolved: ResolvedLimits,
 ) -> tuple[ProcessResult, int | None]:
-    reader = FfmpegReader.from_data_dir(data_dir)
-    source = FfmpegFrameSource(reader, video, camera, display_path_of(video, data_dir))
+    source = open_source(data_dir, video, camera)
     frames_per_second = source.info().frames_per_second
-    detector = RfdetrDetector.load(data_dir / MODELS_FOLDER, detector_size, precision, resolved.detection_threshold)
-    observer = SiglipObserver.load(data_dir / MODELS_FOLDER, siglip_precision)
+    detector = load_detector(data_dir, detector_size, precision, resolved.detection_threshold)
+    observer = load_observer(data_dir, siglip_precision)
     tracker = TrackerAdapter.build(tracker_name, frames_per_second, resolved.tracker_parameters)
     gpu_memory.reset_peak_video_memory()
     result = process_video(source, detector, tracker, observer, resolved.limits)
