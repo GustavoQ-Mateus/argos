@@ -157,6 +157,8 @@ def test_a_plate_is_requested_as_a_plate_and_never_repeated_in_the_text_kept(tex
     [
         ("carro cinza SIM 0A00", "0A00"),
         ("carro cinza SIM  0A00", "0A00"),
+        ("carro cinza SEM 1A23", "1A23"),
+        ("gray car BUS 4C56", "4C56"),
         ("gray car ABC 1234 downtown", "1234"),
         ("carro cinza placa: SIM 0A00", "0A00"),
         ("gray car, plate: SIM 0A00", "0A00"),

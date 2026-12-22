@@ -54,7 +54,7 @@ PLATE_NUMBERS: tuple[re.Pattern[str], ...] = (
         rf"(?:(?:e|is){PLATE_SEPARATOR})?{PLATE_TOKEN}(?![a-z0-9?*-])"
     ),
     re.compile(
-        rf"(?<![a-z0-9-])(?P<plate>(?!(?:{WORDS_BEFORE_A_NUMBER})\s)[a-z]{{3}}(?:-|\s+)?[0-9][a-z0-9][0-9]{{2}})"
+        rf"(?<![a-z0-9-])(?P<plate>(?!(?:{WORDS_BEFORE_A_NUMBER})\s+[0-9]{{4}})[a-z]{{3}}(?:-|\s+)?[0-9][a-z0-9][0-9]{{2}})"
         r"(?![a-z0-9-])"
     ),
 )
