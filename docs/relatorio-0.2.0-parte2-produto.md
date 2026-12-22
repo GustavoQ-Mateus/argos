@@ -418,3 +418,16 @@ Instruções recebidas: o traço do segundo aviso é o U+2013 do original e o ho
 - Falhas registradas na avaliação, que o autor decide como tratar: busca em pt-BR (15 de 20), carroceria, cor, carga, cor não observada, passagens quebradas (100%, erro de cálculo do `evaluate` descrito acima, valor correto ainda não calculado) e o CA-14.
 - Fora do git por decisão: nada. O relatório está commitado junto com este fechamento.
 - Suíte completa não foi rodada depois do commit 332fe27. Na última vez, a única falha era `tests/vision/test_process_flow.py`, trabalho do terminal 3.
+
+## Fechamento das duas últimas sessões na AWS
+Registro acrescentado pela orquestradora no fechamento da spec, a partir das mensagens da implementadora e dos arquivos baixados.
+
+| Item | Sessão curta | Sessão 7 |
+|---|---|---|
+| Pasta em `data/carla-probe/` | `session-20261221T222441Z` | `session-20261221T235820Z` |
+| Arquivos com o hash conferido | 66 | 209 |
+| Tempo de máquina | menos de 1 hora, sem medida exata | cerca de 117 minutos, com desligamento por ociosidade |
+| Custo estimado | de US$ 0,80 a US$ 0,95 | US$ 1,96 |
+| `leftovers` depois do `down` | Só a base permanente | Só a base permanente |
+
+Na sessão 7, o primeiro `down` recusou apagar, porque `logs/machine.log` e `logs/shutdown.json` ainda não tinham sido baixados. Depois de um novo `fetch`, ele apagou a sessão. Os 28 cenários passaram na conferência automática, inclusive a da carga nos 58 veículos que a levam. Essa conferência mede a carga contra a caixa que envolve o veículo, e por isso não viu que ela pode ficar um pouco acima da lataria. O detalhe está no changelog da spec.

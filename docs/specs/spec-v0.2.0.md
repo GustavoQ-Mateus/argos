@@ -342,11 +342,11 @@ O valor real ainda não foi consultado no console de custos.
 | CA-15 | Passou | Duas execuções com a mesma ordem de candidatos e as mesmas métricas de acerto |
 | CA-16 | Passou localmente | `tests/contract/test_search_result_json.py`, `tests/repository/test_generated_contract.py` e `buf lint`. A execução no CI sai com o PR |
 | CA-17 | Passou | `tests/evaluation/assessment/test_evaluate.py` e `tests/cli/test_search_command.py`, com placa de exemplo, porque a T-03 não permitiu placa própria |
-| CA-18 | Passou | Vídeos aprovados pelo autor em 2026-12-22, com a leitura no celular deitado, e `tests/cli/test_player_never_records.py` |
+| CA-18 | Passou, com um registro pendente | Os dois vídeos aprovados pelo autor em 2026-12-22, e `tests/cli/test_player_never_records.py`. Falta o autor confirmar que a revisão foi quadro a quadro e a leitura no celular deitado |
 | CA-19 | Passou, falta a revisão no PR | Os quatro avisos, os números com o tamanho da amostra e o caminho do resumo estão nos dois READMEs |
 | CA-20 | Local passou, PR pendente | No Windows, com o grupo `gpu`: `ruff format` e `ruff check` limpos, `pyright` sem erros, 2101 testes passando e 2 pulados conhecidos, com os de integração incluídos, 84% de cobertura, licenças aceitas, Buf e Terraform limpos. O `argos evaluate` não foi rodado de novo, pela regra da avaliação única. Faltam os checks do PR |
 | CA-21 | Passou com ressalva | `tests/evaluation/generator/test_acceptance.py`, amostras aprovadas pelo autor em 2026-12-21 e mesmos modelos e limites da avaliação. Ressalva: a tabela da seção 3 pede a carga apoiada no teto, e ela flutua um pouco |
 
 **Fluxo real.** "SUV cinza com caixa no teto" e "gray SUV with a box on the roof" foram buscadas pela linha de comando no `eval09`, o cenário de avaliação em que o procurado é cinza, sobre o índice gravado pela avaliação oficial, sem processar de novo. O procurado, `vehicle-04`, ficou em primeiro nos dois idiomas, com 0,85 de confiança e as três características confirmadas. O player foi conferido só no cenário de divulgação.
 
-**O que falta para a entrega.** O status passa a `Entregue` quando o PR estiver com todos os checks verdes. Antes do PR, faltam o `/code-review` da branch, o valor real do CA-06 e o aceite do autor para as ressalvas do CA-07 e do CA-21.
+**O que falta para a entrega.** O status passa a `Entregue` quando o PR estiver com todos os checks verdes. Antes do PR, faltam o `/code-review` da branch, o valor real do CA-06, a confirmação do CA-18 e o aceite do autor para as ressalvas do CA-07 e do CA-21.
