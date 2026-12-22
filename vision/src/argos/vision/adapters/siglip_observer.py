@@ -42,10 +42,14 @@ PHRASES: Mapping[Feature, tuple[str, ...]] = {
 }
 
 
-def group_slices() -> Mapping[Feature, slice]:
+def prepare_text(text: str) -> str:
+    return text.lower()
+
+
+def group_slices(phrases_by_feature: Mapping[Feature, tuple[str, ...]] = PHRASES) -> Mapping[Feature, slice]:
     slices: dict[Feature, slice] = {}
     start = 0
-    for feature, phrases in PHRASES.items():
+    for feature, phrases in phrases_by_feature.items():
         slices[feature] = slice(start, start + len(phrases))
         start += len(phrases)
     return slices
@@ -57,12 +61,20 @@ def softmax(logits: Matrix) -> Matrix:
 
 
 class SiglipObserver:
-    def __init__(self, model: PreTrainedModel, processor: ProcessorMixin, device: str, precision: str) -> None:
+    def __init__(
+        self,
+        model: PreTrainedModel,
+        processor: ProcessorMixin,
+        device: str,
+        precision: str,
+        phrases: Mapping[Feature, tuple[str, ...]] = PHRASES,
+    ) -> None:
         self._model = model
         self._processor = processor
         self._device = device
         self._precision = precision
-        self._slices = group_slices()
+        self._phrases = phrases
+        self._slices = group_slices(phrases)
         self._text = self._encode_phrases()
 
     @classmethod
@@ -82,21 +94,31 @@ class SiglipObserver:
         weights = next(file.sha256 for file in SIGLIP2_BASE_256.files if file.name == "model.safetensors")
         return ModelVersion(SIGLIP2_BASE_256.name, SIGLIP2_BASE_256.version, weights, self._precision)
 
-    def observe(self, crops: Sequence[Frame]) -> CropReadings:
+    def with_phrases(self, phrases: Mapping[Feature, tuple[str, ...]]) -> Self:
+        return type(self)(self._model, self._processor, self._device, self._precision, phrases)
+
+    def embed(self, crops: Sequence[Frame]) -> Matrix:
         inputs = self._processor(images=list(crops), input_data_format="channels_last", return_tensors="pt").to(
             self._device
         )
         with torch.inference_mode():
             pixels = inputs["pixel_values"].to(PRECISIONS[self._precision])
             features = self._model.get_image_features(pixel_values=pixels).pooler_output.float()
-            embeddings = torch.nn.functional.normalize(features, dim=-1)
-            logits = embeddings @ self._text.t() * self._model.logit_scale.exp() + self._model.logit_bias
+            return torch.nn.functional.normalize(features, dim=-1).cpu().numpy()
+
+    def readings_of(self, embeddings: Matrix) -> CropReadings:
+        with torch.inference_mode():
+            vectors = torch.from_numpy(embeddings).to(self._device)
+            logits = vectors @ self._text.t() * self._model.logit_scale.exp() + self._model.logit_bias
         scores = logits.cpu().numpy()
         probabilities = {feature: softmax(scores[:, part]) for feature, part in self._slices.items()}
-        return CropReadings(probabilities, embeddings.cpu().numpy())
+        return CropReadings(probabilities, embeddings)
+
+    def observe(self, crops: Sequence[Frame]) -> CropReadings:
+        return self.readings_of(self.embed(crops))
 
     def _encode_phrases(self) -> torch.Tensor:
-        phrases = [phrase for group in PHRASES.values() for phrase in group]
+        phrases = [prepare_text(phrase) for group in self._phrases.values() for phrase in group]
         inputs = self._processor(
             text=phrases, padding="max_length", max_length=TEXT_LENGTH, truncation=True, return_tensors="pt"
         ).to(self._device)
