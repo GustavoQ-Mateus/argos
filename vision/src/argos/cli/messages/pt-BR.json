@@ -53,5 +53,8 @@
   "search.understood_item": "{feature} {value}",
   "search.nothing_understood": "Nada do texto virou característica conhecida.",
   "search.unrecognized": "Parte do texto não reconhecida: {parts}",
-  "search.no_candidates": "Nenhum candidato nos índices."
+  "search.no_candidates": "Nenhum candidato nos índices.",
+  "player.identity": "{passage} | câmera {camera}",
+  "player.confidence": "Confiança {percent}%",
+  "player.comparison": "{feature}: {outcome}{detail}"
 }

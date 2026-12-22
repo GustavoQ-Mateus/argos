@@ -1,6 +1,6 @@
 import pytest
 
-from argos.cli.player.geometry import WINDOW_HEIGHT, WINDOW_WIDTH, to_window
+from argos.cli.player.geometry import to_window, window_size
 from argos.vision import BoundingBox
 
 FULL_HD = (1920, 1080)
@@ -32,5 +32,16 @@ def test_a_region_given_in_frame_pixels_stays_inside_its_vehicle_in_the_window()
     assert drawn_wheel.top + drawn_wheel.height <= drawn_vehicle.top + drawn_vehicle.height
 
 
-def test_the_window_keeps_the_format_of_a_full_hd_video() -> None:
-    assert pytest.approx(1920 / 1080) == WINDOW_WIDTH / WINDOW_HEIGHT
+@pytest.mark.parametrize(
+    ("frame", "width", "expected"),
+    [
+        (FULL_HD, 1920, (1920, 1080)),
+        (FULL_HD, 1600, (1600, 900)),
+        ((1280, 720), 1920, (1920, 1080)),
+        ((1000, 1000), 800, (800, 800)),
+    ],
+)
+def test_the_window_keeps_the_format_of_the_video(
+    frame: tuple[int, int], width: int, expected: tuple[int, int]
+) -> None:
+    assert window_size(frame, width) == expected

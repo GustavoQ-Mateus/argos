@@ -1,7 +1,8 @@
 from argos.vision import BoundingBox
 
-WINDOW_WIDTH = 1280
-WINDOW_HEIGHT = WINDOW_WIDTH * 9 // 16
+
+def window_size(frame: tuple[int, int], width: int) -> tuple[int, int]:
+    return width, round(width * frame[1] / frame[0])
 
 
 def to_window(box: BoundingBox, frame: tuple[int, int], window: tuple[int, int]) -> BoundingBox:
