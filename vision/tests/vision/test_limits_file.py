@@ -112,3 +112,18 @@ def test_the_validated_file_keeps_the_tracker_defaults_of_the_provisional_file()
     provisional = json.loads(PROVISIONAL.read_text(encoding="utf-8"))["tracker"]["ocsort"]
 
     assert validated.tracker_parameters == {name: entry["value"] for name, entry in provisional.items()}
+
+
+@pytest.mark.parametrize(
+    ("override", "reason"),
+    [
+        ("min_track_frames=0", "at least 1"),
+        ("cargo_confidence=2", "between 0 and 1"),
+        ("border_margin_pixels=-1", "negative"),
+        ("min_track_frames=nan", "NaN"),
+        ("border_margin_pixels=inf", "infinity"),
+    ],
+)
+def test_a_limit_outside_its_range_is_refused_with_the_reason(override: str, reason: str) -> None:
+    with pytest.raises(LimitsError, match=reason):
+        resolve_limits(PROVISIONAL, "ocsort", [*CHOICES, override])

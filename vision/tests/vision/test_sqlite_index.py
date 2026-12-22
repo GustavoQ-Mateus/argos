@@ -1,4 +1,6 @@
 import sqlite3
+from collections.abc import Callable
+from contextlib import closing
 from pathlib import Path
 
 import numpy as np
@@ -161,3 +163,25 @@ def test_text_that_looks_like_sql_is_stored_as_text(tmp_path: Path) -> None:
     index.save(video)
 
     assert index.load()[0].passages[0].passage.passage_id == "x'; drop table passages; --"
+
+
+def not_a_database(path: Path) -> None:
+    path.write_bytes(b"this is not a database " * 200)
+
+
+def database_without_tables(path: Path) -> None:
+    with closing(sqlite3.connect(path)) as connection:
+        connection.execute(f"pragma user_version = {SCHEMA_VERSION}")
+
+
+@pytest.mark.parametrize("damage", [not_a_database, database_without_tables])
+def test_a_damaged_index_is_refused_as_an_index_error(tmp_path: Path, damage: Callable[[Path], None]) -> None:
+    path = tmp_path / "cam.sqlite"
+    damage(path)
+
+    with pytest.raises(IndexFileError, match=r"cam\.sqlite"):
+        SqliteIndex(path).load()
+    with pytest.raises(IndexFileError, match=r"cam\.sqlite"):
+        SqliteIndex(path).save(a_video(a_passage()))
+
+    path.unlink()

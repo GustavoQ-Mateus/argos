@@ -304,3 +304,14 @@ def test_the_logs_of_a_search_never_carry_the_text_or_the_plate(project: Path, e
     for output in (finished.stderr, failed.stderr):
         assert PLATE not in output
         assert "SUV cinza" not in output
+
+
+def test_a_damaged_index_stops_the_command_with_a_message(project: Path, encoder: FakeEncoder) -> None:
+    write_index(project, "cam0")
+    (project / "data" / "index" / "cam0.sqlite").write_bytes(b"this is not a database " * 200)
+
+    result = run("SUV cinza")
+
+    assert result.exit_code == 1
+    assert "search_failed" in result.stderr
+    assert "cam0.sqlite" in result.stderr

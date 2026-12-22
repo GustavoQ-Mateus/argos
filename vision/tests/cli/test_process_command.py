@@ -75,6 +75,15 @@ def test_a_tracker_setting_that_does_not_exist_is_refused(project: Path) -> None
     assert "unknown limit" in result.stderr + result.stdout
 
 
+def test_an_invalid_limit_stops_the_command_with_a_message(project: Path) -> None:
+    result = runner.invoke(app, [*with_choices(), "--set", "min_track_frames=0"])
+
+    assert result.exit_code == 1
+    assert "process_failed" in result.stderr
+    assert "min_track_frames must be at least 1" in result.stderr
+    assert not (project / "data" / "index").exists()
+
+
 def test_without_the_pinned_programs_the_command_fails_clearly_and_leaves_no_index(project: Path) -> None:
     pytest.importorskip("rfdetr")
 

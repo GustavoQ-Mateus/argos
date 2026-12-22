@@ -109,10 +109,13 @@ class SqliteIndex:
 
     @contextmanager
     def _connect(self) -> Generator[sqlite3.Connection]:
-        with closing(sqlite3.connect(self._path, timeout=BUSY_TIMEOUT_SECONDS)) as connection:
-            connection.execute("pragma foreign_keys = on")
-            self._check_version(connection)
-            yield connection
+        try:
+            with closing(sqlite3.connect(self._path, timeout=BUSY_TIMEOUT_SECONDS)) as connection:
+                connection.execute("pragma foreign_keys = on")
+                self._check_version(connection)
+                yield connection
+        except sqlite3.Error as error:
+            raise IndexFileError(f"{self._path.name} could not be read or written as an index: {error}") from error
 
     def _check_version(self, connection: sqlite3.Connection) -> None:
         found = int(connection.execute("pragma user_version").fetchone()[0])

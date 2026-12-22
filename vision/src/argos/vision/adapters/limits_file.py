@@ -104,7 +104,16 @@ def build(
             f"these tracker settings have no value, pass --set {TRACKER_PREFIX}name=value: {', '.join(unset)}"
         )
     chosen = {name: value for name, value in values.items() if value is not None}
-    limits = Limits(
+    try:
+        limits = limits_of(chosen)
+    except (ValueError, OverflowError) as error:
+        raise LimitsError(str(error)) from error
+    parameters = {name: value for name, value in tracker_values.items() if value is not None}
+    return ResolvedLimits(limits, chosen[DETECTION_THRESHOLD], parameters, provisional, origins)
+
+
+def limits_of(chosen: Mapping[str, float]) -> Limits:
+    return Limits(
         track_close_delay_seconds=chosen["track_close_delay_seconds"],
         min_track_frames=int(chosen["min_track_frames"]),
         border_margin_pixels=int(chosen["border_margin_pixels"]),
@@ -115,5 +124,3 @@ def build(
         color_confidence=chosen["color_confidence"],
         cargo_confidence=chosen["cargo_confidence"],
     )
-    parameters = {name: value for name, value in tracker_values.items() if value is not None}
-    return ResolvedLimits(limits, chosen[DETECTION_THRESHOLD], parameters, provisional, origins)
