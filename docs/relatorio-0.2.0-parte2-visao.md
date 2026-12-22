@@ -55,8 +55,25 @@ Nenhum número de acerto ou de velocidade dos vídeos de depuração entra neste
 2. Os stubs de `vision/typings` (`torch`, `transformers`) são compartilhados com o avaliador. Só acrescentei: `BatchFeature` passou a `Mapping[str, Tensor]` e os parâmetros do processador de texto e imagem ficaram opcionais. Entraram stubs novos para `rfdetr`, `supervision` e `trackers`.
 3. As frases do SigLIP 2 (por exemplo "a car with a box on the roof") foram escritas antes da parada C e não foram validadas. Mudar a redação é uma escolha que muda o acerto, então conta como limite da parada C.
 4. Os rastreadores da biblioteca só confirmam um rastro depois de `minimum_consecutive_frames`, e os primeiros quadros dele não entram nas caixas da passagem. É o padrão da biblioteca, não escolha nossa.
-5. A carroceria também é observada em ônibus, caminhão e moto. A comparação em `matching` já resolve esses casos pelo tipo, e a medição de carroceria no passo 8 precisa decidir se conta só carros.
+5. A carroceria também é observada em ônibus, caminhão e moto, porque a visão não filtra por tipo, e a comparação em `matching` já resolve esses casos pelo tipo. Pelo glossário, carroceria só vale para o tipo carro, então **no passo 8 a carroceria só é medida em carros**.
 6. O mínimo de quadros por passagem e o atraso de fechamento ficam sem valor no arquivo provisório, por regra. Quem depura passa os valores por `--set`.
+
+## Aviso da P-04
+A spec pede o aviso de que o projeto não é para uso real na saída da linha de comando. Ele está em `vision/src/argos/cli/messages/pt-BR.json` e `en.json`, nunca no código, e `show_product_notice()` em `argos/cli/notice.py` o escreve nos dois idiomas no fluxo de erros, para não sujar a saída que o `search` terá em JSON. O `argos process` já o mostra. Todo comando de produto novo (`search`, `evaluate`, `play`) chama a mesma função no começo. Testes em `tests/cli/test_product_notice.py`: as duas línguas têm as mesmas chaves, o texto não aparece em nenhum `.py` e o `process` o mostra.
+
+## Frases do SigLIP 2 usadas
+Escritas antes da parada C e não validadas. Entram na parada C como limite.
+| Grupo | Frases, na ordem dos valores |
+|---|---|
+| Carroceria | `a photo of an SUV`, `a photo of a hatchback car`, `a photo of a sedan car`, `a photo of a coupe car`, `a photo of a station wagon` |
+| Cor | `a photo of a {cor} car`, com a cor em inglês: black, white, gray, silver, red, blue, green, yellow, orange, brown |
+| Carga no teto | `a car with a box on the roof` e `a car with an empty roof` |
+
+## Para os passos 7 e 8
+A spec exige e é fácil esquecer:
+- Atualizar o modelo de ameaças com as linhas P-03, P-04, P-07, C-02, C-04, L-04 e N-01 a N-05, apontando os arquivos e testes que as cumprem. Nesta parte, a P-04 cumpre-se pelo aviso acima, e a C-04 e a L-04 pelos limites de leitura de vídeo do `ffmpeg_reader.py`.
+- O relatório da avaliação mostra à parte as vans (que saem como carro ou caminhão), os veículos com menos de 64 px, o acerto por clima e luz, o tempo de abertura do `search`, o p95 de 100 buscas e a velocidade comparada aos 80 quadros por segundo do MVP.
+- Carroceria só é medida em carros.
 
 ## O que não foi verificado
 - Velocidade, memória e acerto nos 8 vídeos de validação novos: são da parada C.
