@@ -278,3 +278,11 @@ Gasto estimado da parte 1: cerca de US$ 4,62. O valor real entra quando o consol
 - O CA-14 falha: a busca acerta o primeiro lugar em 15 cenários em português e 16 em inglês, e a referência que usa só a semelhança do texto acerta 16 em cada idioma.
 - A taxa de passagens partidas ou misturadas saiu como 100% no resumo por erro de cálculo. A conta juntou os 20 cenários, e os nomes dos veículos se repetem entre eles. Contada por cenário, como na validação, sobre os índices gravados pela própria avaliação, são 17 passagens em 281, ou 6,0%, dentro da meta de 10%. O código é corrigido com um teste que reproduz o erro. O resumo original fica como saiu, e o valor certo entra num arquivo de correção à parte, sem repetir a avaliação.
 - O autor aceita entregar a 0.2.0 com o CA-13 e o CA-14 registrados como falha. É uma exceção, só desta spec, à regra da seção 15 do `AGENTS.md` de não abrir PR com critério que falhou. O README e a vitrine mostram as falhas junto com os acertos. O treino próprio das características é o escopo da 0.3.0.
+
+### 2026-12-22, decisão do autor sobre o visual do player
+- O autor escolheu o visual do `argos play` num protótipo, antes do código. O painel sobre o vídeo dá lugar a uma tela de central de monitoramento: o vídeo com as caixas, uma coluna à direita e uma linha do tempo embaixo. A janela continua fixa em 1920x1080 ou 1600x900, e o vídeo ocupa parte dela, na mesma proporção.
+- A coluna mostra os veículos em cena. Quando o procurado aparece, ela mostra também o alerta, a foto recortada do vídeo, o texto da denúncia, que é a frase da busca, a confiança e as três comparações.
+- Todos os veículos detectados ganham caixa e etiqueta com tipo e cor. O procurado se distingue pela cor da caixa e pelo painel. A confiança sai da caixa e fica só no painel.
+- A característica não observada aparece na tela como "Não confirmada". O resultado da busca, o contrato e os JSONs não mudam.
+- As letras da coluna ficam menores que as do painel anterior. O autor aceita que elas sejam difíceis de ler no celular em pé. A fonte legível no celular, pedida na seção 5 e no CA-18, passa a ser conferida com o celular deitado.
+- A mudança é só de apresentação e não toca em busca, modelo, frase ou limite.
