@@ -15,6 +15,8 @@ from argos.platform.manifest.model import Manifest
 SESSION: Final = "session-20261221T235820Z"
 SCENARIO_PATTERN: Final = re.compile(r"^val\d{2}$")
 VALIDATION_USAGE: Final = "validation"
+EVALUATION_PATTERN: Final = re.compile(r"^eval\d{2}$")
+EVALUATION_USAGE: Final = "evaluation"
 SCENARIOS_FOLDER: Final = "scenarios"
 VIDEO_FILE: Final = "video.webm"
 TRUTH_FILE: Final = "ground-truth.json"
@@ -29,6 +31,16 @@ class ScenarioRefusedError(Exception):
 
 
 @dataclass(frozen=True, slots=True)
+class ScenarioKind:
+    pattern: re.Pattern[str]
+    usage: str
+
+
+VALIDATION: Final = ScenarioKind(SCENARIO_PATTERN, VALIDATION_USAGE)
+EVALUATION: Final = ScenarioKind(EVALUATION_PATTERN, EVALUATION_USAGE)
+
+
+@dataclass(frozen=True, slots=True)
 class ScenarioFile:
     path: Path
     sha256: str
@@ -40,6 +52,7 @@ class AdmittedScenario:
     video: ScenarioFile
     ground_truth: ScenarioFile
     report: ScenarioFile
+    usage: str = VALIDATION_USAGE
 
 
 class _Box(BaseModel):
@@ -98,13 +111,17 @@ class _Report(BaseModel):
 
 
 def admit_scenarios(
-    names: Sequence[str], results_dir: Path, manifest: Manifest, allowed: Sequence[str]
+    names: Sequence[str],
+    results_dir: Path,
+    manifest: Manifest,
+    allowed: Sequence[str],
+    kind: ScenarioKind = VALIDATION,
 ) -> tuple[AdmittedScenario, ...]:
     for name in names:
-        _check_name(name, allowed)
+        _check_name(name, allowed, kind)
     if SESSION not in results_dir.resolve().parts:
         raise ScenarioRefusedError("wrong_session")
-    return tuple(_admit(name, results_dir, manifest) for name in names)
+    return tuple(_admit(name, results_dir, manifest, kind) for name in names)
 
 
 def verify_file(file: ScenarioFile) -> None:
@@ -120,7 +137,7 @@ def load_truth(scenario: AdmittedScenario) -> ScenarioTruth:
     verify_file(scenario.ground_truth)
     verify_file(scenario.report)
     document = _read_truth(scenario.ground_truth.path)
-    if document.usage != VALIDATION_USAGE:
+    if document.usage != scenario.usage:
         raise ScenarioRefusedError("ground_truth_usage")
     if document.scenario != scenario.name:
         raise ScenarioRefusedError("ground_truth_scenario")
@@ -136,27 +153,27 @@ def load_truth(scenario: AdmittedScenario) -> ScenarioTruth:
     )
 
 
-def _check_name(name: str, allowed: Sequence[str]) -> None:
-    if SCENARIO_PATTERN.fullmatch(name) is None or name not in allowed:
+def _check_name(name: str, allowed: Sequence[str], kind: ScenarioKind) -> None:
+    if kind.pattern.fullmatch(name) is None or name not in allowed:
         raise ScenarioRefusedError("not_in_the_plan")
 
 
-def _admit(name: str, results_dir: Path, manifest: Manifest) -> AdmittedScenario:
+def _admit(name: str, results_dir: Path, manifest: Manifest, kind: ScenarioKind) -> AdmittedScenario:
     folder = (results_dir / SCENARIOS_FOLDER / name).resolve()
     if folder.parent != (results_dir / SCENARIOS_FOLDER).resolve():
         raise ScenarioRefusedError("not_in_the_plan")
-    files = {file: _manifest_file(manifest, name, file, folder) for file in (VIDEO_FILE, TRUTH_FILE, REPORT_FILE)}
-    return AdmittedScenario(name, files[VIDEO_FILE], files[TRUTH_FILE], files[REPORT_FILE])
+    files = {file: _manifest_file(manifest, name, file, folder, kind) for file in (VIDEO_FILE, TRUTH_FILE, REPORT_FILE)}
+    return AdmittedScenario(name, files[VIDEO_FILE], files[TRUTH_FILE], files[REPORT_FILE], kind.usage)
 
 
-def _manifest_file(manifest: Manifest, name: str, file_name: str, folder: Path) -> ScenarioFile:
+def _manifest_file(manifest: Manifest, name: str, file_name: str, folder: Path, kind: ScenarioKind) -> ScenarioFile:
     wanted = f"{SCENARIOS_FOLDER}/{name}/{file_name}"
     entries = [entry for entry in manifest.files if entry.path == wanted]
     if not entries:
         raise ScenarioRefusedError("not_in_the_manifest")
     entry = entries[0]
-    if entry.usage != VALIDATION_USAGE or entry.scenario != name:
-        raise ScenarioRefusedError("usage_is_not_validation")
+    if entry.usage != kind.usage or entry.scenario != name:
+        raise ScenarioRefusedError(f"usage_is_not_{kind.usage}")
     return ScenarioFile(folder / file_name, entry.sha256)
 
 
