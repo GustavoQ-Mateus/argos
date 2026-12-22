@@ -434,6 +434,44 @@ def test_too_many_hidden_vehicle_measurements_reject_the_scenario_without_measur
     assert (report["frames_measured_alone"], report["visible_shares_were_measured"]) == ([], False)
 
 
+def test_the_showcase_video_is_not_limited_by_the_hidden_vehicle_measurements_and_measures_none(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def too_many(frames: object, solids: object) -> int:
+        return 323
+
+    monkeypatch.setattr("argos.evaluation.generator.generate.measurements_needed", too_many)
+
+    generate_scenario(load_definition(DEFINITIONS / "showcase01.json"), FakeSimulator(), FakeVideo, tmp_path)
+
+    report = read(tmp_path / "scenarios" / "showcase01" / "report.json")
+    assert report["passed"] is True
+    assert report["problems"] == []
+    assert (report["frames_measured_alone"], report["visible_shares_were_measured"]) == ([], False)
+    assert "hidden_vehicles" not in report["seconds_by_step"]
+    assert "no metric" in report["visible_shares_not_measured_reason"]
+
+
+def test_the_showcase_video_still_answers_to_every_other_check(tmp_path: Path) -> None:
+    simulator = FakeSimulator(traffic=TrafficFailures(stopped=("vehicle-01",)))
+
+    generate_scenario(load_definition(DEFINITIONS / "showcase01.json"), simulator, FakeVideo, tmp_path)
+
+    report = read(tmp_path / "scenarios" / "showcase01" / "report.json")
+    assert report["passed"] is False
+    assert report["visible_shares_were_measured"] is False
+
+
+def test_a_measured_scenario_still_measures_the_hidden_vehicles_and_gives_no_reason_for_skipping(
+    tmp_path: Path,
+) -> None:
+    generate_scenario(DEFINITION, FakeSimulator(), FakeVideo, tmp_path)
+
+    report = read(folder_of(tmp_path) / "report.json")
+    assert report["visible_shares_were_measured"] is True
+    assert "visible_shares_not_measured_reason" not in report
+
+
 def test_a_scenario_already_rejected_does_not_spend_time_measuring_hidden_vehicles(tmp_path: Path) -> None:
     stuck = FakeSimulator(traffic=TrafficFailures(stopped=("vehicle-01",)))
 

@@ -16,7 +16,7 @@ from argos.evaluation.domain.acceptance import (
 from argos.evaluation.domain.ground_truth import CargoFit, Observation, VehicleSolid, observe
 from argos.evaluation.domain.junction import clear_the_lane
 from argos.evaluation.domain.planner import ScenarioPlan, plan_scenario
-from argos.evaluation.domain.scenario import ScenarioDefinition
+from argos.evaluation.domain.scenario import ScenarioDefinition, Usage
 from argos.evaluation.domain.views import view_for
 from argos.evaluation.generator.alone import (
     MAXIMUM_HIDDEN_MEASUREMENTS,
@@ -41,6 +41,7 @@ from argos.evaluation.generator.stopwatch import Stopwatch
 
 SENSOR_SAMPLE_SHARES = (0.25, 0.5, 0.75)
 MAXIMUM_FRAMES_AWAITING_GROUND_TRUTH = 4
+SHOWCASE_NOT_MEASURED = "the showcase scenario is in no metric, so no vehicle is measured alone"
 
 
 def record_frames(
@@ -181,14 +182,15 @@ def generate_scenario(
         traffic = recording.traffic
         frames = [observation.annotations for observation in observations]
         refusals = problems_without_visibility(plan, len(frames), unclaimed, fits, traffic)
-        needed = measurements_needed(frames, solids)
+        measures_hidden_vehicles = definition.usage != Usage.SHOWCASE
+        needed = measurements_needed(frames, solids) if measures_hidden_vehicles else 0
         if not refusals and needed > MAXIMUM_HIDDEN_MEASUREMENTS:
             refusals = [
                 f"{needed} vehicle positions would have to be measured alone, "
                 f"more than the limit of {MAXIMUM_HIDDEN_MEASUREMENTS}"
             ]
         measured: list[dict[str, object]] = []
-        if not refusals:
+        if measures_hidden_vehicles and not refusals:
             with watch.measure("hidden_vehicles"):
                 frames, measured = measure_hidden_vehicles(recording, frames, solids)
             observations = [
@@ -212,7 +214,8 @@ def generate_scenario(
             "cargo": cargo_report(plan, fits),
             "cargo_check": tried.entries,
             "frames_measured_alone": measured,
-            "visible_shares_were_measured": not refusals,
+            "visible_shares_were_measured": measures_hidden_vehicles and not refusals,
+            **({} if measures_hidden_vehicles else {"visible_shares_not_measured_reason": SHOWCASE_NOT_MEASURED}),
             **visible_share_checks,
             **junction_report,
             "view": {"profile": view.profile, "spot_offset": view.spot_offset},
