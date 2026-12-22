@@ -1,6 +1,6 @@
 # Handoff da spec 0.2.0, parte 3: correções da revisão antes do PR
 
-Situação: à espera da decisão do autor sobre quem executa.
+Situação: concluído em 2026-12-22, com o resultado em `docs/relatorio-0.2.0-parte3-fechamento.md`.
 
 O `/code-review` da branch, em 2026-12-22, achou 11 problemas. A orquestradora conferiu cada um no código. Dez são corrigidos aqui, e o da van vira limitação registrada na spec.
 

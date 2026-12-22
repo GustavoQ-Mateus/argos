@@ -136,21 +136,21 @@ uv run argos cloud leftovers
 |---|---|
 | `estimate` | Mostra o custo por hora e o teto da sessão, com a fonte e a data do preço |
 | `up` | Mostra a conta mascarada, a região, o custo e as zonas, pede confirmação e cria a sessão. Recusa se já houver uma ou se já existir uma máquina do projeto |
-| `fetch` | Baixa os resultados e os logs para `data/carla-probe/`, confere o hash e registra os resultados no manifesto |
-| `down` | Apaga a sessão. Recusa se um arquivo não foi baixado, tem hash diferente ou se a máquina ainda trabalha |
+| `fetch` | Baixa os resultados e os logs para `data/carla-probe/`, confere o hash e registra os resultados no manifesto. Avisa e sai com erro se a sessão falhou ou não terminou, mesmo com tudo baixado |
+| `down` | Apaga a sessão. Recusa se um arquivo não foi baixado ou tem hash diferente, se a máquina ainda trabalha ou se a sessão falhou ou não terminou |
 | `leftovers` | Lista o que existe do projeto, separando a base permanente das sobras. Sai com erro se houver sobra |
 
 Opções do `up`: `--run` com os testes separados por vírgula, ou `none`; `--max-minutes`, de 5 a 360; e `--idle-minutes`, de 3 a 360.
 
-O `down --delete-unfetched` apaga mesmo perdendo arquivos, depois de listar o que será perdido e pedir nova confirmação. É para quando a máquina falha sem gerar nada.
+O `down --delete-unfetched` apaga mesmo perdendo arquivos, depois de listar o que será perdido e pedir nova confirmação. É para quando a sessão falhou, não terminou ou nem chegou a criar a máquina, depois de conferir com o `fetch` que não falta nada.
 
 ## Falta de capacidade
-A AWS pode não ter uma g6.2xlarge livre numa zona. O `up` tenta as zonas que oferecem o tipo, em ordem alfabética, e mostra qual está usando. Uma confirmação vale para as tentativas, e só uma máquina é criada: antes de cada nova zona ele confere que não existe nenhuma do projeto. Só a falta de capacidade passa para a zona seguinte. Qualquer outra falha para na hora. Se todas as zonas estiverem cheias, rode `down` e tente mais tarde.
+A AWS pode não ter uma g6.2xlarge livre numa zona. O `up` tenta as zonas que oferecem o tipo, em ordem alfabética, e mostra qual está usando. Uma confirmação vale para as tentativas, e só uma máquina é criada: antes de cada nova zona ele confere que não existe nenhuma do projeto. Só a falta de capacidade passa para a zona seguinte. Qualquer outra falha para na hora. Se todas as zonas estiverem cheias, rode `argos cloud down --delete-unfetched` e tente mais tarde.
 
 ## Se o `up` falhar ou for cortado
 A mensagem de erro diz o que ficou. O `up` corta o Terraform depois de 20 minutos, ou quando você aperta Ctrl+C: ele pede a parada, espera até 2 minutos e encerra o Terraform com tudo o que ele abriu.
 
-Quando a máquina foi só recusada, rode `argos cloud down` e depois `argos cloud leftovers`.
+Quando a máquina foi só recusada, rode `argos cloud down --delete-unfetched` e depois `argos cloud leftovers`.
 
 Depois de um corte, ou quando a mensagem disser que existe uma máquina do projeto, faça nesta ordem:
 
@@ -174,7 +174,7 @@ aws ec2 terminate-instances --instance-ids <id-da-máquina> --query "Terminating
 terraform -chdir=infra force-unlock <id-da-trava>
 ```
 
-5. Rode `argos cloud down` e `argos cloud leftovers`.
+5. Rode `argos cloud down`, com `--delete-unfetched` se a sessão não terminou, e `argos cloud leftovers`.
 
 ## Gerar cenários
 O `--run` também aceita `samples`, que são as amostras do vídeo de divulgação, `paint`, que é a calibração de cor, e o nome de um cenário de `vision/scenarios/`, como `val01`. A partir de `vision/`:
