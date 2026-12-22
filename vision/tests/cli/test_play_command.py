@@ -9,6 +9,7 @@ from argos.cli import play_command
 from argos.cli.main import app
 from argos.cli.notice import LANGUAGES, PRODUCT_NOTICE, message
 from argos.cli.player.frames import FrameQueue
+from argos.cli.player.photo import Photo
 from argos.cli.player.selection import Selection
 from argos.contract.vision.v1 import vision_pb2
 from argos.vision.adapters.ffmpeg_reader import VideoProperties
@@ -33,10 +34,12 @@ class FakeReader:
 
 class Window:
     def __init__(self) -> None:
-        self.calls: list[tuple[Selection, str, tuple[int, int], FrameQueue]] = []
+        self.calls: list[tuple[Selection, str, tuple[int, int], FrameQueue, Photo | None]] = []
 
-    def __call__(self, selection: Selection, language: str, size: tuple[int, int], frames: FrameQueue) -> None:
-        self.calls.append((selection, language, size, frames))
+    def __call__(
+        self, selection: Selection, language: str, size: tuple[int, int], frames: FrameQueue, photo: Photo | None
+    ) -> None:
+        self.calls.append((selection, language, size, frames, photo))
 
 
 @pytest.fixture
@@ -81,7 +84,7 @@ def video_in_data(project: Path, path: str = VIDEO) -> Path:
     return target
 
 
-def test_the_chosen_candidate_is_played_in_a_window_of_the_format_of_the_video(
+def test_the_chosen_candidate_is_played_in_a_window_with_the_video_decoded_at_the_size_it_is_shown(
     project: Path, reader: FakeReader, window: Window
 ) -> None:
     stored = video_in_data(project)
@@ -90,18 +93,20 @@ def test_the_chosen_candidate_is_played_in_a_window_of_the_format_of_the_video(
     result = runner.invoke(app, arguments)
 
     assert result.exit_code == 0, result.stderr
-    selection, language, size, _ = window.calls[0]
+    selection, language, size, _, _ = window.calls[0]
     assert (selection.passage_id, language, size) == ("cam0-p2", "en", (1920, 1080))
-    assert reader.opened == [(stored.resolve(), (1920, 1080))]
+    assert reader.opened[-1] == (stored.resolve(), (1520, 855))
 
 
-def test_a_smaller_width_keeps_the_format(project: Path, reader: FakeReader, window: Window) -> None:
+def test_a_smaller_width_keeps_the_format_of_the_window_and_of_the_video(
+    project: Path, reader: FakeReader, window: Window
+) -> None:
     video_in_data(project)
 
     runner.invoke(app, ["play", str(result_file(project)), "--width", "1600"])
 
     assert window.calls[0][2] == (1600, 900)
-    assert reader.opened[0][1] == (1600, 900)
+    assert reader.opened[-1][1] == (1266, 712)
 
 
 def test_the_first_candidate_and_portuguese_are_the_defaults(project: Path, reader: FakeReader, window: Window) -> None:
@@ -121,7 +126,7 @@ def test_a_video_given_by_hand_is_used_instead_of_the_one_in_the_data_folder(
     result = runner.invoke(app, ["play", str(result_file(project, "other.webm")), "--video", str(other)])
 
     assert result.exit_code == 0, result.stderr
-    assert reader.opened[0][0] == other
+    assert reader.opened[-1][0] == other
 
 
 def test_a_video_that_is_not_in_the_data_folder_stops_the_command_and_says_how_to_point_to_it(

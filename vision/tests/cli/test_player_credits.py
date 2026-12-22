@@ -9,10 +9,10 @@ from argos.cli.player.credits import (
     CREDITS_SECONDS,
     CreditBlock,
     credit_blocks,
+    font_pixels,
     lay_out,
     wrap,
 )
-from argos.cli.player.overlay import font_pixels
 from argos.cli.player.style import MINIMUM_FONT_FRACTION
 
 WINDOWS = [(1920, 1080), (1600, 900)]

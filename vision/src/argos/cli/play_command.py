@@ -8,7 +8,8 @@ import typer
 from argos.cli.context import settings_of
 from argos.cli.notice import LANGUAGES, show_product_notice
 from argos.cli.player.frames import FrameQueue
-from argos.cli.player.geometry import window_size
+from argos.cli.player.geometry import PHOTO_HEIGHT, Geometry, decode_size, window_size
+from argos.cli.player.photo import Photo, best_box, frame_at, make_photo
 from argos.cli.player.selection import PlayerInputError, Selection, load_selection
 from argos.cli.process_command import FAILURE_EXIT_CODE, check_choice
 from argos.cli.search_command import DEFAULT_LANGUAGE
@@ -32,7 +33,9 @@ def load_reader(data_dir: Path) -> FrameReader:
     return FfmpegReader.from_data_dir(data_dir)
 
 
-def run_window(selection: Selection, language: str, size: tuple[int, int], frames: FrameQueue) -> None:
+def run_window(
+    selection: Selection, language: str, size: tuple[int, int], frames: FrameQueue, photo: Photo | None
+) -> None:
     try:
         import tkinter
 
@@ -40,7 +43,7 @@ def run_window(selection: Selection, language: str, size: tuple[int, int], frame
     except ImportError as error:
         raise PlayerInputError("the player needs tkinter, which this Python does not have") from error
     try:
-        PlayerWindow(selection, language, size, frames).run()
+        PlayerWindow(selection, language, size, frames, photo=photo).run()
     except tkinter.TclError as error:
         raise PlayerInputError(f"the window could not open: {error}") from error
 
@@ -63,11 +66,24 @@ def play(
         video_path = resolve_video(data_dir, selection, video)
         reader = load_reader(data_dir)
         check_same_video(reader.properties(video_path), selection)
-        size = window_size(selection.frame_size, width)
-        run_window(selection, language, size, FrameQueue(reader.frames(video_path, size)))
+        size = window_size(width)
+        photo = prepare_photo(reader, video_path, selection, size)
+        frames = FrameQueue(reader.frames(video_path, decode_size(size, selection.frame_size)))
+        run_window(selection, language, size, frames, photo)
     except (PlayerInputError, VideoError, ToolError, OSError) as error:
         structlog.get_logger().error("play_failed", detail=str(error))
         raise typer.Exit(FAILURE_EXIT_CODE) from error
+
+
+def prepare_photo(reader: FrameReader, video: Path, selection: Selection, size: tuple[int, int]) -> Photo | None:
+    best = best_box(selection.boxes, selection.frame_size)
+    if best is None:
+        return None
+    frame = frame_at(reader.frames(video, selection.frame_size), best.frame_index)
+    if frame is None:
+        return None
+    geometry = Geometry(size)
+    return make_photo(frame, best.box, (geometry.column.width - 1, geometry.edge(PHOTO_HEIGHT)))
 
 
 def resolve_video(data_dir: Path, selection: Selection, given: Path | None) -> Path:

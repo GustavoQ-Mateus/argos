@@ -1,8 +1,8 @@
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from typing import Literal
 
-from argos.cli.player.overlay import font_pixels
-from argos.cli.player.style import MINIMUM_FONT_FRACTION
+from argos.cli.player.style import CREDITS_FONT_FRACTION, MINIMUM_FONT_FRACTION
 from argos.cli.texts import text
 
 CREDITS_SECONDS = 15.0
@@ -12,6 +12,10 @@ MARGIN_FRACTION = 0.05
 LINE_SPACING = 1.3
 
 Measure = Callable[[str, int, bool], int]
+
+
+def font_pixels(window_height: int) -> int:
+    return round(window_height * CREDITS_FONT_FRACTION)
 
 
 @dataclass(frozen=True, slots=True)
@@ -24,6 +28,7 @@ class CreditBlock:
 class CreditLine:
     text: str
     bold: bool
+    kind: Literal["heading", "title", "body"] = "body"
 
 
 @dataclass(frozen=True, slots=True)
@@ -80,11 +85,11 @@ def arranged(
 ) -> CreditLayout:
     lines: list[CreditLine] = []
     if heading:
-        lines.append(CreditLine(heading, True))
+        lines.append(CreditLine(heading, True, "heading"))
     for block in blocks:
         if lines:
             lines.append(CreditLine("", False))
-        lines.append(CreditLine(block.title, True))
+        lines.append(CreditLine(block.title, True, "title"))
         lines.extend(
             CreditLine(line, False) for line in wrap(block.text, lambda c: measure(c, pixels, False), max_width)
         )
