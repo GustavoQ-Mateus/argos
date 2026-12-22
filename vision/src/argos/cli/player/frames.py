@@ -42,7 +42,8 @@ class FrameQueue:
 
     def stop(self) -> None:
         self._stopped.set()
-        self._thread.join(JOIN_TIMEOUT_SECONDS)
+        if self._thread.ident is not None:
+            self._thread.join(JOIN_TIMEOUT_SECONDS)
 
     def _read(self) -> None:
         iterator = iter(self._frames)

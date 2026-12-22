@@ -100,3 +100,11 @@ def test_the_window_can_wait_until_a_few_frames_are_ready_or_the_video_is_over()
 
     assert wait_until(lambda: frames.has_buffered(3))
     assert wait_until(lambda: frames.has_buffered(50))
+
+
+def test_stopping_a_reading_that_never_started_does_nothing() -> None:
+    frames = FrameQueue([frame(1)])
+
+    frames.stop()
+
+    assert frames.error is None

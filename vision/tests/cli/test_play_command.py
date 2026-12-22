@@ -1,3 +1,4 @@
+import tkinter
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -199,3 +200,26 @@ def test_an_option_outside_its_limits_is_refused_before_anything_opens(
 
     assert result.exit_code == 2
     assert reader.opened == []
+
+
+class SmallScreen:
+    def winfo_screenwidth(self) -> int:
+        return 800
+
+    def winfo_screenheight(self) -> int:
+        return 600
+
+    def destroy(self) -> None:
+        return
+
+
+def test_a_window_bigger_than_the_screen_stops_the_command_and_asks_for_a_smaller_width(
+    project: Path, reader: FakeReader, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(tkinter, "Tk", SmallScreen)
+    video_in_data(project)
+
+    result = runner.invoke(app, ["play", str(result_file(project))])
+
+    assert result.exit_code == 1
+    assert "smaller --width" in result.stderr
