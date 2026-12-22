@@ -6,6 +6,7 @@ from argos.cli import (
     experiment_commands,
     manifest_commands,
     model_commands,
+    process_command,
     scenario_commands,
     tool_commands,
 )
@@ -23,6 +24,7 @@ app.add_typer(cloud_commands.app, name="cloud")
 app.add_typer(tool_commands.app, name="tools")
 app.add_typer(model_commands.app, name="models")
 app.add_typer(scenario_commands.app, name="scenarios")
+app.command("process")(process_command.process)
 
 
 @app.callback()
