@@ -72,8 +72,8 @@ class _Vehicle(BaseModel):
 
     identity: str
     vehicle_type: str
-    body_style: str
-    color: str
+    body_style: str | None
+    color: str | None
     cargo: bool
     large: bool
     role: str

@@ -10,6 +10,10 @@ class RecordingExhaustedError(Exception):
         super().__init__("the recording has fewer frames than the video asked for")
 
 
+def above_threshold(detections: Sequence[Detection], threshold: float) -> list[Detection]:
+    return [found for found in detections if found.confidence > threshold]
+
+
 class RecordedDetector:
     def __init__(
         self, recorded: Sequence[Sequence[Detection]], recorded_version: ModelVersion, threshold: float
@@ -29,4 +33,4 @@ class RecordedDetector:
             raise RecordingExhaustedError
         taken = self._recorded[self._next_frame : end]
         self._next_frame = end
-        return [[found for found in detections if found.confidence > self._threshold] for detections in taken]
+        return [above_threshold(detections, self._threshold) for detections in taken]

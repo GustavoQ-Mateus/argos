@@ -1,5 +1,7 @@
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+
+from argos.evaluation.domain.validation.selection import ConfidencePoint
 
 Value = str | bool
 
@@ -10,6 +12,7 @@ class Reading:
     truth: Value
     observed: Value | None
     groups: tuple[str, ...] = ()
+    confidence: float | None = None
 
     @property
     def is_observed(self) -> bool:
@@ -70,3 +73,23 @@ def hit_share(readings: Sequence[Reading]) -> float:
 
 def _in_group(reading: Reading, group: str | None) -> bool:
     return group is None or group in reading.groups
+
+
+def thresholded(readings: Sequence[Reading], threshold: float) -> list[Reading]:
+    return [
+        replace(reading, observed=None)
+        if reading.confidence is not None and reading.confidence < threshold
+        else reading
+        for reading in readings
+    ]
+
+
+def confidence_curve(
+    readings: Sequence[Reading], feature: str, grid: Sequence[float], balanced: bool = False
+) -> list[ConfidencePoint]:
+    points: list[ConfidencePoint] = []
+    for value in grid:
+        score = score_feature(thresholded(readings, value), feature)
+        accuracy = score.balanced_accuracy if balanced else score.accuracy_when_observed
+        points.append(ConfidencePoint(value, accuracy, score.not_observed_rate))
+    return points

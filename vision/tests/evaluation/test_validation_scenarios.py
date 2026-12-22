@@ -275,3 +275,14 @@ def test_a_folder_that_is_a_link_to_somewhere_else_is_refused(tmp_path: Path) ->
         admit_scenarios(["val01"], results, manifest, ALLOWED)
 
     assert caught.value.code == "not_in_the_plan"
+
+
+def test_a_large_vehicle_without_body_style_or_color_is_read(tmp_path: Path) -> None:
+    large = document()
+    large["vehicles"][1].update({"vehicle_type": "truck", "body_style": None, "color": None, "large": True})
+
+    truth = load_truth(tampered(tmp_path, large))
+
+    assert truth.vehicles["vehicle-02"].body_style is None
+    assert truth.vehicles["vehicle-02"].color is None
+    assert truth.vehicles["vehicle-02"].large is True
