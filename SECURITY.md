@@ -21,4 +21,4 @@ Only the latest commit on `main` is supported.
 
 ## Not a surveillance tool
 
-Argos must not be used for real surveillance. See the notice in the [README](README.md).
+Argos must not be used for real surveillance. See the notice in the [README](README.en.md).
