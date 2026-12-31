@@ -43,6 +43,7 @@ Antes de escrever, mostre ao autor um plano curto, com os arquivos, a ordem e co
   - limite ausente não filtra;
   - lista de câmeras vazia quer dizer todas.
 - Consulta sem característica e sem frase é erro `INVALID_ARGUMENT`. Visão ainda não pronta é `UNAVAILABLE`.
+- O identificador da ocorrência vai no metadado `argos-incident-id` da chamada, opcional, só para o log. Um comentário curto no serviço registra isso.
 - O número de revisão da ocorrência fica no núcleo e não entra no contrato, porque cada resposta já chega ligada ao seu pedido.
 
 ### Código gerado em Python

@@ -87,6 +87,8 @@ Nas etapas 2 e 3, o teste entra em commit próprio, antes do código que o faz p
 - A nova tentativa é escrita no adaptador, como diz a spec. A do cliente gRPC fica desligada.
 - São até 3 tentativas, cada uma com 5 segundos. Entre elas, espera de até 0,5 e até 1 segundo, com variação aleatória. O tempo e o sorteio são injetados, para o teste não esperar.
 - Só repete em `UNAVAILABLE` e `DEADLINE_EXCEEDED`. Outro erro, ou `contract_version` diferente de `argos.vision.v1`, vira erro claro na hora.
+- A resposta pode ter até 16 MB. O padrão do .NET é 4 MB, e 80 passagens longas com todas as caixas chegaram a 8,4 MB num cálculo com o contrato atual.
+- Cada chamada leva o identificador da ocorrência, um UUID, no metadado `argos-incident-id`, para os logs das duas aplicações se ligarem.
 - O endereço vem de `ARGOS_VISION_ADDRESS`, com padrão `http://127.0.0.1:50051`. Endereço fora da própria máquina é recusado na abertura. O serviço de visão usa a mesma porta padrão.
 - Os testes sobem um servidor gRPC falso em `127.0.0.1`, em porta livre, que atrasa, cai, repete e responde fora do contrato. Levam o trait `Category` com `Integration`.
 - O servidor falso usa o `Grpc.AspNetCore.Server` 2.85.0, Apache-2.0, só no projeto de testes.
