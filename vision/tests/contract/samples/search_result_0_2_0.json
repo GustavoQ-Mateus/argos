@@ -1,0 +1,120 @@
+{
+  "contract_version": "argos.vision.v1",
+  "models": [
+    {
+      "name": "siglip2",
+      "version": "3f9f96cb",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ],
+  "query": {
+    "text": "SUV cinza com caixa no teto e faixa esportiva placa *******"
+  },
+  "understood": {
+    "license_plate": {
+      "characters": "*******"
+    },
+    "body_style": "BODY_STYLE_SUV",
+    "color": "COLOR_GRAY",
+    "cargo": {
+      "region": "VEHICLE_REGION_ROOF",
+      "present": true
+    }
+  },
+  "unrecognized_text": [
+    "faixa esportiva"
+  ],
+  "videos": [
+    {
+      "camera_id": "camera-0",
+      "path": "scenarios/showcase/camera-0.webm",
+      "frames_per_second": 30.0,
+      "width": 1920,
+      "height": 1080,
+      "duration_seconds": 45.0
+    }
+  ],
+  "candidates": [
+    {
+      "passage": {
+        "passage_id": "camera-0/7",
+        "camera_id": "camera-0",
+        "track_id": "7",
+        "start_seconds": 2.0,
+        "end_seconds": 6.5,
+        "boxes": [
+          {
+            "frame_index": 20,
+            "time_seconds": 2.0,
+            "box": {
+              "left": 10.0,
+              "top": 20.0,
+              "width": 300.0,
+              "height": 180.0
+            },
+            "confidence": 0.93
+          }
+        ],
+        "features": [
+          {
+            "feature": "FEATURE_VEHICLE_TYPE",
+            "vehicle_type": "VEHICLE_TYPE_CAR",
+            "confidence": 0.95
+          },
+          {
+            "feature": "FEATURE_BODY_STYLE",
+            "body_style": "BODY_STYLE_SUV",
+            "confidence": 0.9
+          },
+          {
+            "feature": "FEATURE_COLOR",
+            "color": "COLOR_GRAY",
+            "confidence": 0.8,
+            "regions": [
+              {
+                "time_seconds": 2.0,
+                "box": {
+                  "left": 630.0,
+                  "top": 540.0,
+                  "width": 60.0,
+                  "height": 60.0
+                },
+                "confidence": 0.7,
+                "part": "front left wheel"
+              }
+            ]
+          },
+          {
+            "feature": "FEATURE_CARGO",
+            "not_observed_reason": "NOT_OBSERVED_REASON_PART_OUT_OF_VIEW"
+          }
+        ]
+      },
+      "position": 1,
+      "confidence": 0.42500000000000004,
+      "comparisons": [
+        {
+          "feature": "FEATURE_BODY_STYLE",
+          "outcome": "COMPARISON_OUTCOME_MATCHED",
+          "confidence": 0.9
+        },
+        {
+          "feature": "FEATURE_COLOR",
+          "outcome": "COMPARISON_OUTCOME_MATCHED",
+          "confidence": 0.8
+        },
+        {
+          "feature": "FEATURE_CARGO",
+          "outcome": "COMPARISON_OUTCOME_NOT_OBSERVED",
+          "not_observed_reason": "NOT_OBSERVED_REASON_PART_OUT_OF_VIEW"
+        },
+        {
+          "feature": "FEATURE_LICENSE_PLATE",
+          "outcome": "COMPARISON_OUTCOME_NOT_OBSERVED",
+          "not_observed_reason": "NOT_OBSERVED_REASON_NOT_SUPPORTED_YET"
+        }
+      ],
+      "similarity": 0.42
+    }
+  ]
+}

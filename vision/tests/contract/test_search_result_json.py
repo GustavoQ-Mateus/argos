@@ -1,7 +1,11 @@
+from pathlib import Path
+
 import pytest
 from google.protobuf import json_format
 
 from argos.contract.vision.v1 import vision_pb2
+
+SEARCH_JSON_OF_0_2_0 = Path(__file__).parent / "samples" / "search_result_0_2_0.json"
 
 
 def observed_color(regions: list[vision_pb2.FeatureRegion] | None = None) -> vision_pb2.ObservedFeature:
@@ -63,3 +67,12 @@ def test_not_observed_feature_carries_its_reason_and_no_value() -> None:
 def test_json_with_a_field_outside_the_contract_is_refused() -> None:
     with pytest.raises(json_format.ParseError):
         json_format.Parse('{"contract_version": "x", "extra": 1}', vision_pb2.SearchResult())
+
+
+def test_the_search_json_of_0_2_0_is_still_read_and_written_the_same_way() -> None:
+    written = SEARCH_JSON_OF_0_2_0.read_text(encoding="utf-8")
+
+    result = json_format.Parse(written, vision_pb2.SearchResult())
+
+    rewritten = json_format.MessageToJson(result, preserving_proto_field_name=True, indent=2, ensure_ascii=False)
+    assert rewritten + "\n" == written
