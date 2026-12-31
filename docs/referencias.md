@@ -36,7 +36,7 @@ Origem de cada tecnologia, técnica, algoritmo, modelo, dataset e mídia de terc
 | pgvector | `docs/adr/0005-busca-por-texto-e-vetorial.md`, comparação da etapa 4 | https://github.com/pgvector/pgvector | PostgreSQL License | 2026-12-17 |
 | Protocol Buffers | `docs/adr/0006-contrato-da-visao.md`, contrato da visão | https://protobuf.dev/ | BSD-3-Clause | 2026-12-17 |
 | Buf | `docs/adr/0006-contrato-da-visao.md`, verificação do contrato no CI | https://github.com/bufbuild/buf | Apache-2.0 | 2026-12-17 |
-| gRPC | `docs/adr/0006-contrato-da-visao.md`, visão como serviço na etapa 3 | https://github.com/grpc/grpc | Apache-2.0 | 2026-12-17 |
+| gRPC | `docs/adr/0006-contrato-da-visao.md`, visão como serviço, e `docs/contratos/vision/v1/vision.proto`, serviço `VisionService` da spec 0.3.0 | https://github.com/grpc/grpc | Apache-2.0 | 2026-12-17 |
 | OpenAPI | `docs/adr/0006-contrato-da-visao.md`, API do núcleo na etapa 3 | https://github.com/OAI/OpenAPI-Specification | Apache-2.0 | 2026-12-17 |
 | ONNX e ONNX Runtime | `docs/adr/0006-contrato-da-visao.md`, execução dos modelos a partir da etapa 1 | https://github.com/onnx/onnx e https://github.com/microsoft/onnxruntime | ONNX Apache-2.0, ONNX Runtime MIT | 2026-12-17 |
 | `safetensors` | `docs/adr/0006-contrato-da-visao.md`, formato dos pesos | https://github.com/huggingface/safetensors | Apache-2.0 | 2026-12-17 |
@@ -67,9 +67,9 @@ Origem de cada tecnologia, técnica, algoritmo, modelo, dataset e mídia de terc
 | Pyright | `vision/pyproject.toml`, tipos em modo strict, spec 0.1.0 | https://microsoft.github.io/pyright/ | MIT | 2026-12-18 |
 | pytest e pytest-cov | `vision/tests/`, testes e cobertura, spec 0.1.0 | https://docs.pytest.org/ e https://pytest-cov.readthedocs.io/ | MIT | 2026-12-18 |
 | import-linter | `vision/.importlinter`, teste de arquitetura, spec 0.1.0 | https://import-linter.readthedocs.io/ | BSD-2-Clause | 2026-12-18 |
-| jsonschema | `vision/tests/platform/manifest/`, confere o manifesto contra o contrato, spec 0.1.0 | https://python-jsonschema.readthedocs.io/ | MIT | 2026-12-18 |
+| jsonschema | `vision/tests/platform/manifest/`, confere o manifesto contra o contrato, spec 0.1.0, e `vision/tests/contract/`, confere os formatos da spec 0.3.0 | https://python-jsonschema.readthedocs.io/ | MIT | 2026-12-18 |
 | pip-licenses | `vision/tools/check_licenses.py`, licenças das dependências no CI, spec 0.1.0 | https://github.com/raimon49/pip-licenses | MIT | 2026-12-18 |
-| JSON Schema 2020-12 | `docs/contratos/data-manifest.schema.json`, contrato do manifesto | https://json-schema.org/draft/2020-12 | Só consulta | 2026-12-18 |
+| JSON Schema 2020-12 | `docs/contratos/data-manifest.schema.json`, contrato do manifesto, e, a partir da spec 0.3.0, `camera-network.schema.json`, `report.schema.json` e `core-session.schema.json` | https://json-schema.org/draft/2020-12 | Só consulta | 2026-12-18 |
 | GitHub Actions: checkout, setup-uv e CodeQL | `.github/workflows/`, CI da spec 0.1.0 | https://github.com/actions/checkout, https://github.com/astral-sh/setup-uv e https://github.com/github/codeql-action | MIT | 2026-12-18 |
 | gitleaks | `.github/workflows/seguranca.yml`, busca de segredos | https://github.com/gitleaks/gitleaks | MIT | 2026-12-18 |
 | Trivy | `.github/workflows/seguranca.yml`, busca de vulnerabilidades | https://github.com/aquasecurity/trivy-action | Apache-2.0 | 2026-12-18 |
@@ -117,3 +117,5 @@ Origem de cada tecnologia, técnica, algoritmo, modelo, dataset e mídia de terc
 | Recomendação ITU-R BT.601 | `vision/src/argos/vision/domain/crops.py`, pesos 0,299, 0,587 e 0,114 na conversão para tons de cinza, spec 0.2.0 | https://www.itu.int/rec/R-REC-BT.601/ | Só consulta | 2026-12-22 |
 | Segoe UI Variable e Segoe UI, fontes do Windows | `vision/src/argos/cli/player/toolbox.py`, texto do `argos play`. O projeto usa a fonte instalada no sistema e não a distribui, spec 0.2.0 | https://learn.microsoft.com/en-us/windows/apps/design/signature-experiences/typography e https://learn.microsoft.com/en-us/typography/fonts/font-faq | Proprietária da Microsoft. Redistribuir a fonte em geral não é permitido, mas imagens de tela com ela podem ser compartilhadas | 2026-12-22 |
 | FFmpeg 9.1, compilação completa da gyan.dev | Gravação da tela do `argos play` e preparo dos vídeos e GIFs de `docs/midia/`. É ferramenta do autor, fora do código, e não é distribuída pelo projeto | https://www.gyan.dev/ffmpeg/builds/ e https://ffmpeg.org/ffmpeg-filters.html | GPL-3.0 nesta compilação | 2026-12-22 |
+| `grpcio`, biblioteca do gRPC em Python | `vision/pyproject.toml` e o código do serviço em `vision/src/argos/contract/`, spec 0.3.0. Versão 1.86.1, igual à do `grpcio-tools` | https://pypi.org/project/grpcio/1.86.1/ e https://grpc.io/docs/languages/python/basics/ | Apache-2.0 | 2026-12-31 |
+| JSON Lines | `docs/contratos/core-session.schema.json` e `exemplos/core-session.jsonl`, uma mensagem por linha no modo `--json`, spec 0.3.0 | https://jsonlines.org/ | Só consulta | 2026-12-31 |
