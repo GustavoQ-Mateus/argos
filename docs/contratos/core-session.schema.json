@@ -1,0 +1,351 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Argos core session",
+  "description": "One line of the --json mode of the core: a command from the operator to the core, or an event from the core to the operator. Each side may check only the direction it receives, with the command or the event definition. No message carries a plate, the phrase of the report or a value of a feature.",
+  "oneOf": [{ "$ref": "#/$defs/command" }, { "$ref": "#/$defs/event" }],
+  "$defs": {
+    "command": {
+      "oneOf": [
+        { "$ref": "#/$defs/confirm" },
+        { "$ref": "#/$defs/dismiss" },
+        { "$ref": "#/$defs/undo_confirmation" },
+        { "$ref": "#/$defs/remove_passage" },
+        { "$ref": "#/$defs/advance_clock" },
+        { "$ref": "#/$defs/close" }
+      ]
+    },
+    "event": {
+      "oneOf": [
+        { "$ref": "#/$defs/candidates" },
+        { "$ref": "#/$defs/trajectory" },
+        { "$ref": "#/$defs/prediction" },
+        { "$ref": "#/$defs/no_new_passages" },
+        { "$ref": "#/$defs/vision_unavailable" },
+        { "$ref": "#/$defs/vision_error" },
+        { "$ref": "#/$defs/rejected" },
+        { "$ref": "#/$defs/closed" }
+      ]
+    },
+    "instant": {
+      "description": "Instant of the scenario clock, never of the machine clock.",
+      "type": "number",
+      "minimum": 0
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "passage_id": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "camera_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]+$"
+    },
+    "camera_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/camera_id" }
+    },
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start_seconds", "end_seconds"],
+      "properties": {
+        "start_seconds": { "$ref": "#/$defs/instant" },
+        "end_seconds": { "$ref": "#/$defs/instant" }
+      }
+    },
+    "confirm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "time_seconds", "passage_id"],
+      "properties": {
+        "type": { "const": "confirm" },
+        "time_seconds": { "$ref": "#/$defs/instant" },
+        "passage_id": { "$ref": "#/$defs/passage_id" }
+      }
+    },
+    "dismiss": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "time_seconds", "passage_id"],
+      "properties": {
+        "type": { "const": "dismiss" },
+        "time_seconds": { "$ref": "#/$defs/instant" },
+        "passage_id": { "$ref": "#/$defs/passage_id" }
+      }
+    },
+    "undo_confirmation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "time_seconds"],
+      "properties": {
+        "type": { "const": "undo_confirmation" },
+        "time_seconds": { "$ref": "#/$defs/instant" }
+      }
+    },
+    "remove_passage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "time_seconds", "passage_id"],
+      "properties": {
+        "type": { "const": "remove_passage" },
+        "time_seconds": { "$ref": "#/$defs/instant" },
+        "passage_id": { "$ref": "#/$defs/passage_id" }
+      }
+    },
+    "advance_clock": {
+      "description": "time_seconds is the new instant of the clock. In every other command it is the current one.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "time_seconds"],
+      "properties": {
+        "type": { "const": "advance_clock" },
+        "time_seconds": { "$ref": "#/$defs/instant" }
+      }
+    },
+    "close": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "time_seconds"],
+      "properties": {
+        "type": { "const": "close" },
+        "time_seconds": { "$ref": "#/$defs/instant" }
+      }
+    },
+    "comparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["feature", "outcome"],
+      "properties": {
+        "feature": {
+          "enum": [
+            "FEATURE_LICENSE_PLATE",
+            "FEATURE_VEHICLE_TYPE",
+            "FEATURE_BODY_STYLE",
+            "FEATURE_MAKE",
+            "FEATURE_MODEL",
+            "FEATURE_COLOR",
+            "FEATURE_DAMAGE",
+            "FEATURE_DEFECT",
+            "FEATURE_PART_ANOMALY",
+            "FEATURE_WHEELS",
+            "FEATURE_WINDOW_TINT",
+            "FEATURE_ACCESSORY",
+            "FEATURE_STICKER",
+            "FEATURE_CARGO",
+            "FEATURE_CONDITION"
+          ]
+        },
+        "outcome": {
+          "enum": [
+            "COMPARISON_OUTCOME_MATCHED",
+            "COMPARISON_OUTCOME_MISMATCHED",
+            "COMPARISON_OUTCOME_NOT_OBSERVED"
+          ]
+        },
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "not_observed_reason": {
+          "enum": [
+            "NOT_OBSERVED_REASON_SMALL_IMAGE",
+            "NOT_OBSERVED_REASON_PART_OUT_OF_VIEW",
+            "NOT_OBSERVED_REASON_LOW_CONFIDENCE",
+            "NOT_OBSERVED_REASON_NOT_SUPPORTED_YET"
+          ]
+        }
+      },
+      "if": {
+        "required": ["outcome"],
+        "properties": { "outcome": { "const": "COMPARISON_OUTCOME_NOT_OBSERVED" } }
+      },
+      "then": { "required": ["not_observed_reason"] },
+      "else": { "not": { "required": ["not_observed_reason"] } }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["passage_id", "camera_id", "start_seconds", "end_seconds", "confidence", "comparisons"],
+      "properties": {
+        "passage_id": { "$ref": "#/$defs/passage_id" },
+        "camera_id": { "$ref": "#/$defs/camera_id" },
+        "start_seconds": { "$ref": "#/$defs/instant" },
+        "end_seconds": { "$ref": "#/$defs/instant" },
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "comparisons": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/comparison" }
+        }
+      }
+    },
+    "candidates": {
+      "description": "Candidates come best first. With cameras searched and no candidate, nothing was found. cameras_not_searched has the reachable cameras without an index. Both camera lists empty means that no camera was reachable yet, and only then there is no window.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "time_seconds", "candidates", "cameras_searched", "cameras_not_searched"],
+      "properties": {
+        "type": { "const": "candidates" },
+        "time_seconds": { "$ref": "#/$defs/instant" },
+        "candidates": {
+          "type": "array",
+          "maxItems": 5,
+          "items": { "$ref": "#/$defs/candidate" }
+        },
+        "cameras_searched": { "$ref": "#/$defs/camera_ids" },
+        "cameras_not_searched": { "$ref": "#/$defs/camera_ids" },
+        "window": { "$ref": "#/$defs/window" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "cameras_searched": { "maxItems": 0 },
+              "cameras_not_searched": { "maxItems": 0 }
+            }
+          },
+          "then": { "not": { "required": ["window"] } },
+          "else": { "required": ["window"] }
+        },
+        {
+          "if": { "properties": { "cameras_searched": { "maxItems": 0 } } },
+          "then": { "properties": { "candidates": { "maxItems": 0 } } }
+        }
+      ]
+    },
+    "trajectory_passage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["passage_id", "camera_id", "start_seconds", "end_seconds", "status", "confidence"],
+      "properties": {
+        "passage_id": { "$ref": "#/$defs/passage_id" },
+        "camera_id": { "$ref": "#/$defs/camera_id" },
+        "start_seconds": { "$ref": "#/$defs/instant" },
+        "end_seconds": { "$ref": "#/$defs/instant" },
+        "status": { "enum": ["confirmed", "suggested"] },
+        "confidence": { "$ref": "#/$defs/confidence" }
+      }
+    },
+    "trajectory": {
+      "description": "Passages come in order of time, from the confirmed one on.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "time_seconds", "passages", "cameras_not_searched"],
+      "properties": {
+        "type": { "const": "trajectory" },
+        "time_seconds": { "$ref": "#/$defs/instant" },
+        "passages": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/trajectory_passage" }
+        },
+        "cameras_not_searched": { "$ref": "#/$defs/camera_ids" }
+      }
+    },
+    "predicted_camera": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["camera_id", "confidence", "arrival_window"],
+      "properties": {
+        "camera_id": { "$ref": "#/$defs/camera_id" },
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "arrival_window": { "$ref": "#/$defs/window" }
+      }
+    },
+    "prediction": {
+      "description": "Cameras come in order of preference. made_at_seconds is older than time_seconds when the last prediction is shown again.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "time_seconds", "made_at_seconds", "cameras"],
+      "properties": {
+        "type": { "const": "prediction" },
+        "time_seconds": { "$ref": "#/$defs/instant" },
+        "made_at_seconds": { "$ref": "#/$defs/instant" },
+        "cameras": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "items": { "$ref": "#/$defs/predicted_camera" }
+        }
+      }
+    },
+    "no_new_passages": {
+      "description": "Every arrival window is over. The search goes on until the operator closes.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "time_seconds"],
+      "properties": {
+        "type": { "const": "no_new_passages" },
+        "time_seconds": { "$ref": "#/$defs/instant" }
+      }
+    },
+    "vision_unavailable": {
+      "description": "The vision service is down or slow, after every attempt. The incident stays open and unchanged.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "time_seconds"],
+      "properties": {
+        "type": { "const": "vision_unavailable" },
+        "time_seconds": { "$ref": "#/$defs/instant" }
+      }
+    },
+    "vision_error": {
+      "description": "The vision service answered outside the contract, or refused the request. It is not tried again, and the incident stays open and unchanged.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "time_seconds", "code"],
+      "properties": {
+        "type": { "const": "vision_error" },
+        "time_seconds": { "$ref": "#/$defs/instant" },
+        "code": { "enum": ["incompatible_contract", "request_failed"] }
+      }
+    },
+    "rejected": {
+      "description": "A command the incident does not accept. The session goes on.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "time_seconds", "code"],
+      "properties": {
+        "type": { "const": "rejected" },
+        "time_seconds": { "$ref": "#/$defs/instant" },
+        "code": {
+          "enum": [
+            "invalid_message",
+            "clock_mismatch",
+            "clock_backwards",
+            "unknown_candidate",
+            "candidate_dismissed",
+            "already_confirmed",
+            "not_confirmed",
+            "unknown_passage",
+            "confirmed_passage",
+            "incident_closed"
+          ]
+        }
+      }
+    },
+    "closed": {
+      "description": "Every decision the incident accepted, in order, including the ones undone later.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "time_seconds", "decisions"],
+      "properties": {
+        "type": { "const": "closed" },
+        "time_seconds": { "$ref": "#/$defs/instant" },
+        "decisions": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              { "$ref": "#/$defs/confirm" },
+              { "$ref": "#/$defs/dismiss" },
+              { "$ref": "#/$defs/undo_confirmation" },
+              { "$ref": "#/$defs/remove_passage" },
+              { "$ref": "#/$defs/close" }
+            ]
+          }
+        }
+      }
+    }
+  }
+}
