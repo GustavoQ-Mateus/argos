@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0.0",
+  "position_meters": { "x": -90.0, "y": 0.0 },
+  "time_seconds": 12.0,
+  "description": {
+    "license_plate": { "characters": "ARGOS01" },
+    "vehicle_type": "VEHICLE_TYPE_CAR",
+    "body_style": "BODY_STYLE_SUV",
+    "make": "Nissan",
+    "model": "Patrol",
+    "color": "COLOR_GRAY",
+    "damages": [{ "kind": "dent", "region": "VEHICLE_REGION_REAR_LEFT" }],
+    "defects": [{ "kind": "tail light off", "region": "VEHICLE_REGION_REAR_RIGHT" }],
+    "part_anomalies": [
+      { "part": "door", "anomaly": "another color", "region": "VEHICLE_REGION_LEFT_SIDE", "color": "COLOR_WHITE" }
+    ],
+    "wheels": { "color": "COLOR_BLACK", "style": "five spokes" },
+    "window_tint": "WINDOW_TINT_DARK",
+    "accessories": [{ "kind": "roof rack", "region": "VEHICLE_REGION_ROOF" }],
+    "stickers": [{ "description": "sports stripe", "region": "VEHICLE_REGION_RIGHT_SIDE" }],
+    "cargo": { "region": "VEHICLE_REGION_ROOF", "present": true, "kind": "box" },
+    "conditions": ["VEHICLE_CONDITION_DIRTY"]
+  },
+  "text": "SUV cinza com caixa no teto"
+}

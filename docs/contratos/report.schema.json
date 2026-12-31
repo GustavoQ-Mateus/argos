@@ -1,0 +1,231 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Argos report",
+  "description": "What the owner reported: place, time and vehicle features. The names inside description are the ones of the JSON of VehicleDescription in vision.proto. At least one feature is required, and an empty one, such as an empty list, does not count.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "position_meters", "time_seconds", "description"],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "position_meters": {
+      "description": "Place in the simulated city.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y"],
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        }
+      }
+    },
+    "time_seconds": {
+      "description": "Instant of the scenario.",
+      "type": "number",
+      "minimum": 0
+    },
+    "description": {
+      "$ref": "#/$defs/vehicle_description"
+    },
+    "text": {
+      "description": "Optional free phrase. It may carry a plate, so it never goes to a log, an error or an output.",
+      "type": "string",
+      "maxLength": 500
+    }
+  },
+  "$defs": {
+    "words": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "color": {
+      "enum": [
+        "COLOR_BLACK",
+        "COLOR_WHITE",
+        "COLOR_GRAY",
+        "COLOR_SILVER",
+        "COLOR_RED",
+        "COLOR_BLUE",
+        "COLOR_GREEN",
+        "COLOR_YELLOW",
+        "COLOR_ORANGE",
+        "COLOR_BROWN"
+      ]
+    },
+    "region": {
+      "enum": [
+        "VEHICLE_REGION_ROOF",
+        "VEHICLE_REGION_FRONT",
+        "VEHICLE_REGION_REAR",
+        "VEHICLE_REGION_LEFT_SIDE",
+        "VEHICLE_REGION_RIGHT_SIDE",
+        "VEHICLE_REGION_FRONT_LEFT",
+        "VEHICLE_REGION_FRONT_RIGHT",
+        "VEHICLE_REGION_REAR_LEFT",
+        "VEHICLE_REGION_REAR_RIGHT"
+      ]
+    },
+    "vehicle_description": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "license_plate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["characters"],
+          "properties": {
+            "characters": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "vehicle_type": {
+          "enum": [
+            "VEHICLE_TYPE_CAR",
+            "VEHICLE_TYPE_MOTORCYCLE",
+            "VEHICLE_TYPE_TRUCK",
+            "VEHICLE_TYPE_BUS",
+            "VEHICLE_TYPE_VAN",
+            "VEHICLE_TYPE_UTILITY"
+          ]
+        },
+        "body_style": {
+          "enum": [
+            "BODY_STYLE_SUV",
+            "BODY_STYLE_HATCHBACK",
+            "BODY_STYLE_SEDAN",
+            "BODY_STYLE_COUPE",
+            "BODY_STYLE_WAGON"
+          ]
+        },
+        "make": {
+          "$ref": "#/$defs/words"
+        },
+        "model": {
+          "$ref": "#/$defs/words"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "damages": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/mark"
+          }
+        },
+        "defects": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/mark"
+          }
+        },
+        "part_anomalies": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["part", "anomaly", "region"],
+            "properties": {
+              "part": {
+                "$ref": "#/$defs/words"
+              },
+              "anomaly": {
+                "$ref": "#/$defs/words"
+              },
+              "region": {
+                "$ref": "#/$defs/region"
+              },
+              "color": {
+                "$ref": "#/$defs/color"
+              }
+            }
+          }
+        },
+        "wheels": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "color": {
+              "$ref": "#/$defs/color"
+            },
+            "style": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "window_tint": {
+          "enum": ["WINDOW_TINT_NONE", "WINDOW_TINT_LIGHT", "WINDOW_TINT_DARK"]
+        },
+        "accessories": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/mark"
+          }
+        },
+        "stickers": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["description", "region"],
+            "properties": {
+              "description": {
+                "$ref": "#/$defs/words"
+              },
+              "region": {
+                "$ref": "#/$defs/region"
+              }
+            }
+          }
+        },
+        "cargo": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["region", "present"],
+          "properties": {
+            "region": {
+              "$ref": "#/$defs/region"
+            },
+            "present": {
+              "type": "boolean"
+            },
+            "kind": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "conditions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "enum": ["VEHICLE_CONDITION_DIRTY", "VEHICLE_CONDITION_WORN", "VEHICLE_CONDITION_FADED_PAINT"]
+          }
+        }
+      }
+    },
+    "mark": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "region"],
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/words"
+        },
+        "region": {
+          "$ref": "#/$defs/region"
+        }
+      }
+    }
+  }
+}
