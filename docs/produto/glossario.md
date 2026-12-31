@@ -18,7 +18,7 @@ Nomes de classes, módulos, tabelas, eventos e rotas vêm da coluna **No código
 | Termo | No código | Definição |
 |---|---|---|
 | Denúncia | `Report` | Local, horário e características informados pelo proprietário. Exige pelo menos uma característica e não muda depois de registrada |
-| Ocorrência | `Incident` | Busca aberta a partir de uma denúncia, com estado, candidatos, confirmação e trajetória |
+| Ocorrência | `Incident` | Busca aberta a partir de uma denúncia, com estado, candidatos e confirmação. Guarda só o identificador da trajetória, que é de `routing` |
 | Proprietário | `owner` | Pessoa fictícia que faz a denúncia. O sistema não guarda dado de identificação dela |
 | Operador | `Operator` | Pessoa fictícia que acompanha a ocorrência e confirma ou descarta o que o sistema sugere |
 | Veículo procurado | `WantedVehicle` | Veículo descrito pela denúncia |
@@ -87,9 +87,12 @@ Nomes de classes, módulos, tabelas, eventos e rotas vêm da coluna **No código
 |---|---|---|
 | Câmera | `Camera` | Ponto de observação com posição, direção e área visível. No MVP é simulada |
 | Câmeras próximas | `nearby_cameras` | Câmeras que o veículo poderia alcançar a partir do local e do horário da denúncia |
+| Mapa das câmeras | `camera_network` | Posição de cada câmera, as saídas dela e a distância pela rua de cada saída até as outras câmeras. São dados do mapa, e não das rotas de um cenário |
+| Saída da câmera | `CameraExit` | Região do quadro por onde um veículo deixa a câmera, ligada às câmeras alcançáveis por ela |
 | Grafo de câmeras | `CameraGraph` | Câmeras ligadas pelas ruas, com o tempo de deslocamento entre elas |
 | Tempo de deslocamento | `TravelTime` | Intervalo plausível para ir de uma câmera a outra, com mínimo e máximo |
 | Passagem | `Passage` | Um veículo atravessando a área de uma câmera, com início, fim e rastro |
+| Passagem sugerida | `SuggestedPassage` | Passagem que entra sozinha na trajetória depois da confirmação, com a confiança. O operador pode removê-la |
 | Trajetória | `Trajectory` | Sequência de passagens atribuídas ao veículo procurado, em ordem de horário |
 | Câmera prevista | `PredictedCamera` | Câmera em que o veículo deve aparecer em seguida, com a confiança e a janela de chegada |
 | Janela de chegada | `ArrivalWindow` | Intervalo de horário em que o veículo deve chegar à câmera prevista |
