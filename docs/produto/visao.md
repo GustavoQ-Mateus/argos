@@ -34,7 +34,7 @@ Nenhuma característica é obrigatória, mas a denúncia precisa de pelo menos u
 
 **Exemplo:** HB20 preto, rodas prateadas, vidros com fumê escuro, lanterna traseira queimada e a placa. É um exemplo, não uma lista fechada. O CARLA não tem HB20, então a simulação usa um Mini Cooper preto, o hatch compacto do catálogo.
 
-A busca aceita texto desde a 0.2.0 e foto do veículo a partir da etapa 2.
+A busca aceita texto desde a 0.2.0 e foto do veículo a partir da 0.6.0.
 
 ## Regras da identificação
 - A placa é a pista mais forte, mas nunca decide sozinha.
@@ -57,20 +57,22 @@ O projeto cobre carro, moto, caminhão, ônibus, van e utilitário. O que entra 
 | Utilitário e picape | Nenhum | Não. Depende de um modelo 3D ou de imagens de outra fonte com licença compatível |
 
 ## Como o projeto evolui
-Cada etapa funciona sozinha e termina em algo que dá para ver.
+O núcleo vem primeiro: da denúncia à próxima câmera. Depois, cada parte é melhorada na ordem que a medição pedir. A ordem das specs está no [roadmap](../roadmap.md).
 
 | Momento | Entrega |
 |---|---|
 | Spec 0.1.0 | Alicerce do repositório, sem funcionalidade de produto |
 | Spec 0.2.0 | Um SUV com carga no teto encontrado num vídeo simulado por uma descrição em texto |
-| Etapa 1 | Busca completa num vídeo, por texto e por características como danos, rodas e acessórios. Termina com a leitura de placa, em spec própria |
-| Etapa 2 | O mesmo veículo reconhecido em duas câmeras, com o acerto medido pelo gabarito, e a busca a partir de uma foto |
-| Etapa 3 | Denúncia, trajetória entre câmeras e previsão da próxima, num mapa. **Fim do MVP** |
+| Spec 0.3.0 | Denúncia, trajetória entre câmeras e previsão da próxima, no terminal |
+| Da 0.4.0 à 0.10.0 | Treino das características, painel com o mapa, reconhecimento pela aparência entre câmeras, busca por foto, caixas nas peças, mais características e leitura de placa |
+| Spec 1.0.0 | **Fim do MVP**, com o conjunto inteiro medido |
 | Etapa 4 | Vigilância contínua com lista de procurados e alertas, ingestão das câmeras em Go, Kafka, Kubernetes e plataforma completa, com perfis de acesso e auditoria |
 | Etapa 5 | Assistente com IA, operação completa e escala na nuvem |
 
+Documentos anteriores a 2026-12-31 citam as etapas 1 a 3, da ordem antiga: a 1 era a busca completa num vídeo, com os treinos, a 2, o reconhecimento entre câmeras, e a 3, o núcleo com o painel, até o MVP.
+
 ## MVP
-O MVP é a **busca imediata** e vai até a **etapa 3**, em ambiente simulado no CARLA, com poucas câmeras. Nele, o operador:
+O MVP é a **busca imediata** e vai até a **spec 1.0.0**, em ambiente simulado no CARLA, com poucas câmeras. Nele, o operador:
 1. registra uma denúncia com as características do veículo, o local e o horário;
 2. vê os veículos mais parecidos nas câmeras próximas, com o que bateu, o que divergiu e o que não foi observado em cada um, e confirma qual é o procurado;
 3. acompanha no mapa as passagens do veículo, com o horário e a confiança de cada uma;
