@@ -187,14 +187,15 @@ Versões e licenças conferidas no NuGet e no PyPI em 2026-12-31.
 
 | Dependência | Para quê | Licença |
 |---|---|---|
-| `Grpc.Net.Client` 2.85.0 | Cliente da visão, com nova tentativa própria | Apache-2.0 |
+| `Grpc.Net.Client` 2.85.0 | Cliente da visão | Apache-2.0 |
 | `Google.Protobuf` 3.37.1 | Mensagens do contrato | BSD-3-Clause |
 | `Grpc.Tools` 2.86.0 | Gerar os tipos, só na compilação | Apache-2.0 |
 | `xunit.v3` 4.0.4, `xunit.runner.visualstudio` 4.0.2 e `Microsoft.NET.Test.Sdk` 18.13.0 | Testes | Apache-2.0 e MIT |
 | `TngTech.ArchUnitNET.xUnitV3` 0.13.5 | Teste de arquitetura | Apache-2.0 |
+| `Grpc.AspNetCore.Server` 2.85.0 | Servidor falso dos testes do cliente, só no projeto de testes | Apache-2.0 |
 | `grpcio` 1.86.1 | Servidor da visão. Hoje só há o `grpcio-tools`, de desenvolvimento | Apache-2.0 |
 
-A compatibilidade entre elas é confirmada na implementação. O Polly, previsto no roadmap, não entra, porque o cliente gRPC já faz a nova tentativa.
+A compatibilidade entre elas é confirmada na implementação. O Polly, previsto no roadmap, não entra. A nova tentativa é um laço curto no adaptador. A do próprio cliente gRPC não serve, porque o tempo limite dela soma todas as tentativas, e uma visão lenta nunca seria chamada de novo.
 
 ## Metas
 São propostas, ainda sem medição. Só mudam antes da avaliação, com o motivo registrado.
@@ -263,11 +264,12 @@ Logs em JSON nas duas aplicações, com o identificador da ocorrência. O OpenTe
 ## Verificação
 A verificação da 0.2.0, sem repetir o `argos evaluate`, mais:
 ```
-dotnet format core --verify-no-changes
-dotnet build core -warnaserror
-dotnet test core
+dotnet format --verify-no-changes
+dotnet build -warnaserror
+dotnet test
 uv run argos evaluate-tracking
 ```
+Os comandos `dotnet` rodam dentro de `core/`, e o `uv`, dentro de `vision/`.
 O CI ganha o `ci-dotnet.yml` do padrão e o CodeQL de C#. A seção 15 do `AGENTS.md` ganha os comandos de `core/`. A aprovação desta spec autoriza essas duas mudanças.
 
 O fluxo real: registrar no terminal uma denúncia de um cenário de avaliação, confirmar o procurado, remover uma passagem, desfazer a confirmação e encerrar.
@@ -291,7 +293,8 @@ Os três da ordem 2 podem andar ao mesmo tempo. O núcleo não espera a AWS.
 5. Depois do merge do CI de .NET, rodar `scripts/configurar-repo.sh` com os checks novos.
 
 ## Referências
-- gRPC, nova tentativa e tempo limite no .NET, https://learn.microsoft.com/en-us/aspnet/core/grpc/retries
+- gRPC, nova tentativa no .NET, https://learn.microsoft.com/en-us/aspnet/core/grpc/retries
+- gRPC, tempo limite no .NET, https://learn.microsoft.com/en-us/aspnet/core/grpc/deadlines-cancellation
 - Buf, regras de lint, https://buf.build/docs/lint/rules/
 - CARLA, API do Python, https://carla-ue5.readthedocs.io/en/latest/python_api/
 - Agregados, https://martinfowler.com/bliki/DDD_Aggregate.html

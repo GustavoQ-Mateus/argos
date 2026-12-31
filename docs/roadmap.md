@@ -93,7 +93,7 @@ Momento em que cada tecnologia deve entrar. É previsão, não compromisso: cada
 | ASP.NET Core, EF Core e PostgreSQL | 0.5.0 | ADR 0010 |
 | Testcontainers e SonarCloud | 0.5.0 | Docker em execução |
 | NSubstitute | 0.5.0 | Só se um falso escrito à mão não bastar |
-| Polly | Sem data | O cliente gRPC já faz a nova tentativa. Só entra se faltar algo |
+| Polly | Sem data | Um laço curto no adaptador já faz a nova tentativa. Só entra se faltar algo |
 | CQRS | 0.5.0 | Só se leitura e escrita precisarem de modelos diferentes |
 | Teste de mutação | 0.5.0 | Regra de trajetória e previsão |
 | React, TanStack Query, MapLibre, SignalR, Vitest e Playwright | 0.5.0 | Confirmados na spec |

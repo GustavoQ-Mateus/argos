@@ -83,14 +83,19 @@ Formato das linhas de JSON do modo `--json`, por onde o operador simulado da ava
 | Sentido | Mensagens |
 |---|---|
 | Do operador para o núcleo | `confirm`, `dismiss`, `undo_confirmation`, `remove_passage`, `advance_clock` e `close` |
-| Do núcleo para o operador | `candidates`, `trajectory`, `prediction`, `vision_unavailable`, `rejected` e `closed` |
+| Do núcleo para o operador | `candidates`, `trajectory`, `prediction`, `no_new_passages`, `vision_unavailable`, `rejected` e `closed` |
 
 - Toda mensagem traz `type` e `time_seconds`.
-- `candidates` traz até cinco candidatos, as câmeras e a janela procuradas e as câmeras não procuradas. A lista vazia quer dizer que nada foi encontrado.
-- `trajectory` traz as passagens em ordem, cada uma marcada como confirmada ou sugerida, com a confiança.
+- `candidates` traz até cinco candidatos, as câmeras e a janela procuradas e as câmeras não procuradas. Sem candidato e com câmeras procuradas, nada foi encontrado. Sem câmera procurada, nenhuma era alcançável ainda, e a janela não vem.
+- `trajectory` traz as passagens em ordem, cada uma marcada como confirmada ou sugerida, com a confiança, e as câmeras não procuradas.
 - `prediction` traz de uma a duas câmeras, com a janela de chegada e o instante em que foi feita.
+- `no_new_passages` avisa que todas as janelas venceram, e a busca segue até o operador encerrar.
+- `closed` traz o histórico das decisões do operador, cada uma com o horário, inclusive as desfeitas.
 - `rejected` traz um `code` estável, para comando que a ocorrência não aceita.
 - Placa nunca aparece sem máscara.
+
+### Exemplos
+Um exemplo completo de cada formato fica em `docs/contratos/exemplos/`. Os testes em Python e em C# leem os mesmos arquivos, para as duas aplicações não entenderem o formato de jeitos diferentes.
 
 ### Glossário
 - **Entram:** saída da câmera, `CameraExit`, passagem sugerida, `SuggestedPassage`, e mapa das câmeras, `camera_network`.
