@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0.0",
+  "scenario": "core01",
+  "cameras": [
+    {
+      "camera_id": "core01-cam01",
+      "position_meters": { "x": 0.0, "y": 0.0 },
+      "exits": [
+        {
+          "exit_id": "north",
+          "region": { "left": 720, "top": 0, "width": 480, "height": 260 },
+          "routes": [
+            { "camera_id": "core01-cam02", "distance_meters": 162.5 },
+            { "camera_id": "core01-cam03", "distance_meters": 318.0 }
+          ]
+        },
+        {
+          "exit_id": "east",
+          "region": { "left": 1560, "top": 380, "width": 360, "height": 420 },
+          "routes": [{ "camera_id": "core01-cam04", "distance_meters": 184.0 }]
+        }
+      ]
+    },
+    {
+      "camera_id": "core01-cam02",
+      "position_meters": { "x": 0.0, "y": 160.0 },
+      "exits": [
+        {
+          "exit_id": "east",
+          "region": { "left": 1540, "top": 300, "width": 380, "height": 440 },
+          "routes": [{ "camera_id": "core01-cam03", "distance_meters": 155.5 }]
+        }
+      ]
+    },
+    {
+      "camera_id": "core01-cam03",
+      "position_meters": { "x": 150.0, "y": 160.0 },
+      "exits": [
+        {
+          "exit_id": "south",
+          "region": { "left": 600, "top": 820, "width": 720, "height": 260 },
+          "routes": [{ "camera_id": "core01-cam04", "distance_meters": 171.0 }]
+        }
+      ]
+    },
+    {
+      "camera_id": "core01-cam04",
+      "position_meters": { "x": 180.0, "y": 0.0 },
+      "exits": [
+        {
+          "exit_id": "west",
+          "region": { "left": 0, "top": 360, "width": 340, "height": 420 },
+          "routes": [{ "camera_id": "core01-cam01", "distance_meters": 184.0 }]
+        }
+      ]
+    }
+  ]
+}
