@@ -27,9 +27,9 @@ A visão é a que já existe, sem treino. A saída é o terminal, sem painel.
 |---|---|---|---|
 | T-07 | Quanto tempo leva gravar 4 câmeras de um cenário e tirar o gabarito das posições? | Até 3 vezes a duração do cenário | Grava 2 câmeras por vez, se o T-08 passar, ou reduz a duração |
 | T-08 | A mesma semente repete as rotas quando mudam as câmeras? | Diferença de até 10 centímetros em todo quadro, com veículos que andaram pelo menos 50 metros | Cada cenário é gravado de uma vez só |
-| T-09 | O mapa tem 4 pontos de câmera com pelo menos uma bifurcação entre eles, e a direção de saída aparece no vídeo? | Dois caminhos diferentes a partir de uma mesma câmera, com a saída visível nas caixas | A posição das câmeras é revista. Sem bifurcação, a previsão não é medida, e a spec volta ao autor |
+| T-09 | O mapa tem 4 pontos de câmera com pelo menos uma bifurcação entre eles, e a direção de saída aparece no vídeo? | Dois caminhos diferentes a partir de uma mesma câmera, com a saída visível nas caixas. A distância pela rua entre as câmeras também é medida, porque abaixo de 130 metros a primeira previsão pode sair atrasada por causa do mapa | A posição das câmeras é revista. Sem bifurcação, a previsão não é medida, e a spec volta ao autor |
 | T-10 | A carga encosta na lataria? | Folga de até 3 centímetros, medida na imagem e conferida a olho, nos dois SUVs e nas três cargas | A carga sai dos cenários, e o procurado difere dos parecidos na cor |
-| T-11 | Dá para prender uma placa própria no veículo com `World.spawn_custom_mesh`? | Placa legível de perto em pelo menos um modelo | Registra. A spec de placa e as metas de placa do MVP são revistas |
+| T-11 | Dá para prender uma placa própria no veículo, num objeto plano com a imagem da placa? | Placa legível de perto em pelo menos um modelo | Registra. A spec de placa e as metas de placa do MVP são revistas |
 
 O T-11 não afeta esta spec. Ele aproveita a sessão, porque a resposta muda a visão do produto e o roadmap.
 
