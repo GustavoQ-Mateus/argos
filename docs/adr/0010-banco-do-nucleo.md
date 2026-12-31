@@ -2,6 +2,7 @@
 
 Status: Aceita
 Data: 2026-12-17
+Substituída em parte por: ADR 0015, no momento em que o núcleo entra
 
 ## Contexto
 Na etapa 3, o núcleo em C# passa a guardar denúncias, ocorrências, candidatos, confirmações, câmeras, trajetórias e previsões. Esses dados precisam sobreviver a uma reinicialização e respeitar regras, como uma confirmação só existir para um candidato da mesma ocorrência.

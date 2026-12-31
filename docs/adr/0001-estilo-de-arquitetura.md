@@ -2,6 +2,7 @@
 
 Status: Aceita
 Data: 2026-12-16
+Substituída em parte por: ADR 0015, no momento em que o núcleo entra
 
 ## Contexto
 O Argos junta dois problemas diferentes. Um é visão computacional, que depende de GPU e de bibliotecas de modelos. O outro é a regra da busca: denúncia, confirmação do operador, câmeras alcançáveis, trajetória e previsão. Essa regra precisa ser testada sem GPU, vídeo nem banco.

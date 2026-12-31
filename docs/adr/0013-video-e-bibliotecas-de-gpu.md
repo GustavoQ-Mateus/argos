@@ -2,6 +2,7 @@
 
 Status: Aceita
 Data: 2026-12-20
+Substituída em parte por: ADR 0015, no trabalho marcado para a 0.3.0
 
 ## Contexto
 A parte 2 da spec 0.2.0 precisa ler vídeo, para a visão processar os quadros e para o `argos play` tocar o original. Ela também roda modelos na placa de vídeo. As duas coisas trazem licenças que a ADR 0003 não previu.

@@ -2,6 +2,7 @@
 
 Status: Aceita
 Data: 2026-12-20
+Substituída em parte por: ADR 0015, no trabalho marcado para a 0.3.0
 Complementa: ADR 0004, com o detector de peças, ADR 0005, com a posição das características, e ADR 0006, com a região opcional no contrato
 
 ## Contexto
