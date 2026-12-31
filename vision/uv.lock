@@ -119,6 +119,7 @@ name = "argos"
 version = "0.2.0"
 source = { editable = "." }
 dependencies = [
+    { name = "grpcio" },
     { name = "mlflow" },
     { name = "numpy" },
     { name = "protobuf" },
@@ -156,6 +157,7 @@ gpu = [
 
 [package.metadata]
 requires-dist = [
+    { name = "grpcio", specifier = "==1.86.1" },
     { name = "mlflow", specifier = "==3.18.2" },
     { name = "numpy", specifier = "==2.5.5" },
     { name = "protobuf", specifier = "==7.37.0" },
