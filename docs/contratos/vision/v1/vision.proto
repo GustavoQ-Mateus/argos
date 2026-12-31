@@ -220,6 +220,8 @@ message Candidate {
   optional double similarity = 5;
 }
 
+// Only passages that ended between start_seconds and end_seconds enter the result, both limits included.
+// A missing limit does not filter, and an empty camera list means every camera.
 message SearchQuery {
   string text = 1;
   VehicleDescription description = 2;
@@ -251,4 +253,20 @@ message SearchResult {
   repeated string unrecognized_text = 5;
   repeated VideoInfo videos = 6;
   repeated Candidate candidates = 7;
+}
+
+message SearchRequest {
+  SearchQuery query = 1;
+}
+
+message SearchResponse {
+  SearchResult result = 1;
+  // Requested cameras that have no index, so they were not searched.
+  repeated string cameras_without_index = 2;
+}
+
+// A query without any feature or text is INVALID_ARGUMENT, and a service that is not ready is UNAVAILABLE.
+// The optional call metadata argos-incident-id carries the incident identifier, only for the log.
+service VisionService {
+  rpc Search(SearchRequest) returns (SearchResponse);
 }

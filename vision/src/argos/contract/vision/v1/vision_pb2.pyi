@@ -429,3 +429,17 @@ class SearchResult(_message.Message):
     videos: _containers.RepeatedCompositeFieldContainer[VideoInfo]
     candidates: _containers.RepeatedCompositeFieldContainer[Candidate]
     def __init__(self, contract_version: _Optional[str] = ..., models: _Optional[_Iterable[_Union[ModelVersion, _Mapping]]] = ..., query: _Optional[_Union[SearchQuery, _Mapping]] = ..., understood: _Optional[_Union[VehicleDescription, _Mapping]] = ..., unrecognized_text: _Optional[_Iterable[str]] = ..., videos: _Optional[_Iterable[_Union[VideoInfo, _Mapping]]] = ..., candidates: _Optional[_Iterable[_Union[Candidate, _Mapping]]] = ...) -> None: ...
+
+class SearchRequest(_message.Message):
+    __slots__ = ("query",)
+    QUERY_FIELD_NUMBER: _ClassVar[int]
+    query: SearchQuery
+    def __init__(self, query: _Optional[_Union[SearchQuery, _Mapping]] = ...) -> None: ...
+
+class SearchResponse(_message.Message):
+    __slots__ = ("result", "cameras_without_index")
+    RESULT_FIELD_NUMBER: _ClassVar[int]
+    CAMERAS_WITHOUT_INDEX_FIELD_NUMBER: _ClassVar[int]
+    result: SearchResult
+    cameras_without_index: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, result: _Optional[_Union[SearchResult, _Mapping]] = ..., cameras_without_index: _Optional[_Iterable[str]] = ...) -> None: ...
