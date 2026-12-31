@@ -5,7 +5,7 @@ Ficha de divulgação. Atualizada ao fechar cada spec, é a base dos posts no Li
 ## Estado atual
 - **Em uma frase:** projeto de estudo que encontra, num vídeo simulado, o veículo descrito por uma frase em português ou inglês, como "SUV cinza com carga no teto", e mostra num player o que bateu, o que divergiu e o que não foi observado.
 - **Última spec concluída:** 0.2.0, Primeiro veículo encontrado, entregue em 2026-12-22. Cinco metas e a comparação com a busca só por texto não foram atingidas, e o autor aceitou entregar assim, com as falhas à vista.
-- **Próxima spec:** 0.3.0, Detector próprio e de peças, ainda não escrita.
+- **Próxima spec:** 0.3.0, Da denúncia à próxima câmera, com a spec aprovada e ainda sem código.
 - **Situação do projeto:** ativo.
 
 ## O que mudou na última spec
@@ -33,7 +33,7 @@ Um cruzamento simulado, com 14 veículos. A denúncia é "SUV cinza com carga no
 | O veículo certo ficou em primeiro em 16 de 20 cenários em inglês e em 15 de 20 em português, e entre os cinco primeiros em todos | Uma porcentagem sem dizer que são 20 cenários simulados |
 | No vídeo, carroceria e cor bateram, e a carga não foi confirmada | Que o sistema reconheceu a mala do vídeo, ou que separou os SUVs cinza iguais por causa dela |
 | Detecção com AP50 de 0,976 e rastreamento com HOTA de 0,852, em simulação | Que a busca completa é melhor que a busca só pela semelhança do texto. Ela empatou em inglês e perdeu por um cenário em português |
-| Ler cor e carga no teto é o ponto mais fraco, e o treino próprio é a próxima etapa | Que o modelo foi treinado neste projeto. A 0.2.0 usa modelos prontos, sem ajuste |
+| Ler cor e carga no teto é o ponto mais fraco, e o treino próprio está previsto para a 0.4.0 | Que o modelo foi treinado neste projeto. A 0.2.0 usa modelos prontos, sem ajuste |
 | O projeto é de estudo, com vídeos do CARLA | Que lê placa, dano, marca ou modelo, ou que acompanha o veículo entre câmeras. Isso é das próximas specs |
 
 Todo post leva o crédito do CARLA e o aviso do Unreal Engine, que já estão nos créditos do vídeo e nos avisos do README. O GIF não mostra os créditos, então o texto do post precisa trazê-los.
@@ -78,7 +78,7 @@ A busca completa também não superou a referência que usa só a semelhança do
 - **Regras de arquitetura que falham de verdade.** Cada regra tem um teste que cria um pacote temporário com o import proibido e confere que a verificação quebra.
 - **Um erro de conta achado no resumo público.** A avaliação oficial publicou 100% de passagens partidas, porque a conta juntou os 20 cenários e os nomes dos veículos se repetem entre eles. O resumo original foi mantido como saiu, um teste reproduz o erro, e o valor certo, 6,0%, foi recalculado dos índices gravados e publicado num arquivo de correção à parte, sem rodar nenhum modelo de novo.
 - **Uma avaliação que não se deixa ajustar.** O conjunto dos 20 cenários foi fixado por hash antes da primeira medição, e o comando recusa rodar de novo, depois de um resumo publicado, com limites ou commit diferentes. Por isso o resultado ruim em cor e em carga no teto ficou registrado como falha, e não foi corrigido por ajuste.
-- **Um defeito que a trava automática não viu.** O gerador apoia a carga no topo da caixa que envolve o veículo, e não na lataria. A trava mede contra a mesma caixa e aprovou, mas no vídeo a mala flutua um pouco. O defeito foi visto a olho, está registrado, e a correção está prevista para a 0.3.0, antes do treino.
+- **Um defeito que a trava automática não viu.** O gerador apoia a carga no topo da caixa que envolve o veículo, e não na lataria. A trava mede contra a mesma caixa e aprovou, mas no vídeo a mala flutua um pouco. O defeito foi visto a olho, está registrado, e a correção está prevista para a 0.3.0, antes de gerar vídeos novos.
 - **Um player só com a biblioteca padrão.** O player em `tkinter` toca o vídeo original numa janela de 1920x1080, com caixas, alerta, foto do veículo e linha do tempo, sem gravar nada e sem dependência nova. Em média, pintar um quadro leva 2,7 ms e atualizar a janela, 5,6 ms, de um orçamento de 33 ms por quadro.
 - **A visão não lê o gabarito.** Um teste de arquitetura e uma execução sem o gabarito garantem que a visão só recebe o vídeo, e os pesos têm o hash conferido antes de serem abertos.
 

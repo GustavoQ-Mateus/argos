@@ -2,7 +2,7 @@
 
 Status: Aceita
 Data: 2026-12-17
-Substituída em parte por: ADR 0011, no trecho sobre arquivo já borrado
+Substituída em parte por: ADR 0011, no trecho sobre arquivo já borrado, e ADR 0015, no momento em que o núcleo entra
 
 ## Contexto
 A visão é feita em Python e entrega resultados para partes em outras linguagens: o núcleo em C# na etapa 3 e os eventos do Kafka na etapa 4. O contrato existe desde a 0.2.0, quando só há a linha de comando, para essas partes entrarem sem reescrever a visão.

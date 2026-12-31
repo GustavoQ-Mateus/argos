@@ -2,6 +2,7 @@
 
 Status: Aceita
 Data: 2026-12-17
+Substituída em parte por: ADR 0015, no momento em que o núcleo entra
 
 ## Contexto
 A ADR 0001 separa o Argos em serviço de visão e núcleo, com um painel no navegador e, na etapa 4, a ingestão das câmeras. Cada parte tem uma necessidade diferente:
