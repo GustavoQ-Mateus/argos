@@ -238,6 +238,7 @@ Se uma meta não for atingida, o resultado é registrado como está, e o autor d
 ## Impacto em contrato e schema
 - Serviço e mensagens novas em `docs/contratos/vision/v1/`, compatíveis com a versão atual.
 - Formato novo de `camera-network.json`, com schema em `docs/contratos/`.
+- Formatos novos da denúncia e da sessão do núcleo, no modo `--json`, com schema em `docs/contratos/`. A avaliação é em Python e o núcleo em C#, e os dois precisam do mesmo formato. Acréscimo aprovado pelo autor em 2026-12-31, antes do código.
 - O índice em SQLite não muda.
 - **Glossário:** entram a saída da câmera e a passagem sugerida, e a trajetória passa para `routing` também na definição de ocorrência.
 - **C4:** o núcleo e o serviço de visão passam a entrar na 0.3.0.
